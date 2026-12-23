@@ -1,0 +1,400 @@
+{
+ "commit": "f203c3f72329eafd4dafb1941ad975524aa85b9f",
+ "uncommitted_changes": false,
+ "source_sha256": "3696301215d6956462e2dcc8002fcf999b7e9590e820f8d2f673a7214d34ebb9",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "scenarios": {
+  "base": {
+   "name": "base",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "reserves 2%": {
+   "name": "reserves 2%",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.02,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "reserves 6%": {
+   "name": "reserves 6%",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.06,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "reserves 8%": {
+   "name": "reserves 8%",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.08,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "reserves 12%": {
+   "name": "reserves 12%",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.12,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "equal reserves": {
+   "name": "equal reserves",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 0.0,
+   "equity_share": 0.1
+  },
+  "concentrated reserves": {
+   "name": "concentrated reserves",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.5,
+   "equity_share": 0.1
+  },
+  "decisions every 1 min": {
+   "name": "decisions every 1 min",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 60,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "decisions every 2 min": {
+   "name": "decisions every 2 min",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 120,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "decisions every 10 min": {
+   "name": "decisions every 10 min",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 600,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "decisions every 30 min": {
+   "name": "decisions every 30 min",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 1800,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "10 banks": {
+   "name": "10 banks",
+   "seed": 20261223,
+   "banks": 10,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "30 banks": {
+   "name": "30 banks",
+   "seed": 20261223,
+   "banks": 30,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "more equal banks": {
+   "name": "more equal banks",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 0.5,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "more concentrated banks": {
+   "name": "more concentrated banks",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.5,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "larger daily shocks": {
+   "name": "larger daily shocks",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 1.0,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "late arrivals": {
+   "name": "late arrivals",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 2.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "less varied payments": {
+   "name": "less varied payments",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.0,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  },
+  "more varied payments": {
+   "name": "more varied payments",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 2.0,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  }
+ },
+ "days": {
+  "base": [
+   1000,
+   1199
+  ],
+  "reserves 2%": [
+   1000,
+   1099
+  ],
+  "reserves 6%": [
+   1000,
+   1099
+  ],
+  "reserves 8%": [
+   1000,
+   1099
+  ],
+  "reserves 12%": [
+   1000,
+   1099
+  ],
+  "equal reserves": [
+   1000,
+   1099
+  ],
+  "concentrated reserves": [
+   1000,
+   1099
+  ],
+  "decisions every 1 min": [
+   1000,
+   1099
+  ],
+  "decisions every 2 min": [
+   1000,
+   1099
+  ],
+  "decisions every 10 min": [
+   1000,
+   1099
+  ],
+  "decisions every 30 min": [
+   1000,
+   1099
+  ],
+  "10 banks": [
+   1000,
+   1099
+  ],
+  "30 banks": [
+   1000,
+   1099
+  ],
+  "more equal banks": [
+   1000,
+   1099
+  ],
+  "more concentrated banks": [
+   1000,
+   1099
+  ],
+  "larger daily shocks": [
+   1000,
+   1099
+  ],
+  "late arrivals": [
+   1000,
+   1099
+  ],
+  "less varied payments": [
+   1000,
+   1099
+  ],
+  "more varied payments": [
+   1000,
+   1099
+  ]
+ },
+ "outputs": {
+  "days.csv": "cbd2fef5c9b9b78acafab73595a73bc64cf47f02b7720f9e00fa271ad124f544"
+ }
+}
