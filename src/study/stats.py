@@ -29,6 +29,15 @@ def difference(baseline: Sequence[float], policy: Sequence[float]) -> Interval:
     return _interval(np.mean(policy) - np.mean(baseline), means[:, 1] - means[:, 0])
 
 
+def share_closed(start: Sequence[float], rule: Sequence[float], goal: Sequence[float]) -> Interval:
+    """How much of the distance from `start` to `goal` the rule covers, in means."""
+    means = _resampled_means(start, rule, goal)
+    s, r, g = means.T
+    return _interval(
+        (np.mean(start) - np.mean(rule)) / (np.mean(start) - np.mean(goal)), (s - r) / (s - g)
+    )
+
+
 def conclusion(delay: Interval, tail: Interval) -> str:
     """The decision rule fixed in docs/SPEC.md before any result was seen."""
     if delay.low > MATERIAL:
@@ -42,9 +51,9 @@ def conclusion(delay: Interval, tail: Interval) -> str:
     return "Inconclusive"
 
 
-def _resampled_means(baseline: Sequence[float], policy: Sequence[float]) -> np.ndarray:
-    """Means over whole days drawn with replacement, keeping each day's pair together."""
-    pairs = np.column_stack((baseline, policy))
+def _resampled_means(*policies: Sequence[float]) -> np.ndarray:
+    """Means over whole days drawn with replacement, keeping each day's figures together."""
+    pairs = np.column_stack(policies)
     rng = np.random.default_rng(0)
     picks = rng.integers(0, len(pairs), size=(RESAMPLES, len(pairs)))
     means: np.ndarray = pairs[picks].mean(axis=1)

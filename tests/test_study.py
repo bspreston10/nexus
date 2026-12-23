@@ -182,6 +182,33 @@ def test_the_decision_rule(low: float, high: float, tail: float, expected: str) 
     assert conclusion(Interval((low + high) / 2, low, high), Interval(0, 0, tail)) == expected
 
 
+def test_share_of_a_gap_closed() -> None:
+    halfway = stats.share_closed([0.6, 0.4], [0.5, 0.3], [0.4, 0.2])
+    assert (halfway.estimate, halfway.low, halfway.high) == pytest.approx((0.5, 0.5, 0.5))
+    past = stats.share_closed([0.6, 0.4], [0.3, 0.1], [0.4, 0.2])
+    assert past.estimate == pytest.approx(1.5)
+
+
+def test_a_study_can_name_its_own_policies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(runner, "_git", lambda *_: "")
+    hashed = runner.source_hash()
+    monkeypatch.setattr(runner, "source_hash", lambda: hashed)
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    arms = ("LSM+", "Swap, smallest", "NEXUS")
+    tasks = [runner.Task(SMALL, d, arms) for d in range(2)]
+    rows, timing = runner.execute("t", tasks, 2)
+    assert [r["policy"] for r in rows] == [*arms, *arms]
+    assert timing["decision_seconds"]["base"].keys() == set(arms)
+    path = runner.save("t", tasks, rows, timing)
+    assert runner.tasks_from(json.loads(path.read_text())) == tasks
+    cli.verify("t", 1, 2)
+    assert "6 of 6 rows reproduced" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="other settings"):
+        runner.execute("t", [replace(tasks[0], arms=arms[:2])], 1)
+
+
 def test_variants_change_only_what_they_name() -> None:
     raw = tomllib.loads(STUDY.read_text())["variants"]
     base, *variants = runner.scenarios(STUDY).values()

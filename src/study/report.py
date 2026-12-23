@@ -17,7 +17,7 @@ MILLION = 100 * 1_000_000  # one million currency units, in minor units
 type Table = dict[str, dict[str, dict[int, dict[str, str]]]]
 
 
-def tabulate(rows: Sequence[dict[str, str]]) -> Table:
+def tabulate(rows: Sequence[dict[str, str]], policies: Sequence[str] = ARMS) -> Table:
     table: Table = {}
     for r in rows:
         days = table.setdefault(r["scenario"], {}).setdefault(r["policy"], {})
@@ -25,9 +25,9 @@ def tabulate(rows: Sequence[dict[str, str]]) -> Table:
             raise ValueError(f"day {r['day']} appears twice for {r['scenario']}, {r['policy']}")
         days[int(r["day"])] = r
     for scenario, arms in table.items():
-        if arms.keys() != ARMS.keys():
+        if arms.keys() != set(policies):
             raise ValueError(f"{scenario} is missing a policy")
-        inputs = [{d: r["inputs"] for d, r in arms[a].items()} for a in ARMS]
+        inputs = [{d: r["inputs"] for d, r in arms[a].items()} for a in policies]
         if any(i != inputs[0] for i in inputs):
             raise ValueError(f"{scenario}: policies did not face the same days")
     return table

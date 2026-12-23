@@ -1,0 +1,12 @@
+# Can a better simple rule match NEXUS? See docs/PLAN_SIMPLE_RULE.md.
+study = "study.toml"
+
+[choice]  # development days, never used in a result
+seed = 1
+first_day = 100
+days = 40
+
+[test]  # new base-case days
+first_day = 2000
+days = 200
+# policy = "..."  # set from the choice and committed before any test day is run

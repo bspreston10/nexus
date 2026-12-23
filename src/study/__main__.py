@@ -46,7 +46,7 @@ def verify(name: str, every: int, processes: int) -> None:
         for r in runner.read_rows(folder / "days.csv")
     }
     everything = runner.tasks_from(manifest)
-    if len(everything) * len(runner.ARMS) != len(saved):
+    if sum(len(t.arms) for t in everything) != len(saved):
         raise SystemExit("days.csv does not hold the days the manifest lists")
     tasks = everything[::every]
     rows, _ = runner.execute(f"{name}-check", tasks, processes)

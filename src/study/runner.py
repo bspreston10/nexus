@@ -14,6 +14,7 @@ import time
 import tomllib
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass, replace
+from functools import partial
 from importlib.metadata import version
 from multiprocessing import get_context
 from pathlib import Path
@@ -27,18 +28,29 @@ from gaia.scenario import Scenario, load
 from nexus.fifo import Fifo
 from nexus.lsm import Lsm, LsmPlus
 from nexus.optimizer import Nexus
+from nexus.swap import Swap, best_placed, least_value, newest, smallest
 from study.metrics import measure
 
 ROOT = Path(__file__).parents[2]
 
+SWAP_METHODS = {
+    "newest": newest,
+    "least value": least_value,
+    "smallest": smallest,
+    "best-placed receiver": best_placed,
+}
+
 # name: policy, and whether it decides after every release instead of at decision times
-ARMS: dict[str, tuple[Callable[[], Policy], bool]] = {
+POLICIES: dict[str, tuple[Callable[[], Policy], bool]] = {
     "FIFO RTGS": (Fifo, True),
     "FIFO": (Fifo, False),
     "LSM": (Lsm, False),
     "LSM+": (LsmPlus, False),
     "NEXUS": (Nexus, False),
+    **{f"Swap, {n}": (partial(Swap, m), False) for n, m in SWAP_METHODS.items()},
+    **{f"No swaps, {n}": (partial(Swap, m, swaps=False), False) for n, m in SWAP_METHODS.items()},
 }
+ARMS = ("FIFO RTGS", "FIFO", "LSM", "LSM+", "NEXUS")  # the policies V1 compares
 
 type Row = dict[str, Any]
 
@@ -47,6 +59,7 @@ type Row = dict[str, Any]
 class Task:
     scenario: Scenario
     day: int
+    arms: tuple[str, ...] = ARMS
 
     @property
     def key(self) -> tuple[str, int]:
@@ -82,7 +95,8 @@ def run_task(task: Task) -> tuple[list[Row], list[list[int]]]:
     day = draw_day(s, task.day)
     inputs = day.fingerprint
     rows, timings = [], []
-    for arm, (make, continuous) in ARMS.items():
+    for arm in task.arms:
+        make, continuous = POLICIES[arm]
         times = rtgs_times(day.obligations, s.day_seconds) if continuous else s.decision_times
         policy = Timed(make())
         run = run_day(
@@ -145,7 +159,8 @@ def execute(name: str, tasks: Sequence[Task], processes: int) -> tuple[list[Row]
             entry = json.loads(line)
             key = (entry["scenario"], entry["day"])
             if key in wanted:
-                if entry["settings"] != settings[key[0]]:
+                arms = tuple(row["policy"] for row in entry["rows"])
+                if entry["settings"] != settings[key[0]] or arms != wanted[key].arms:
                     raise SystemExit(f"{folder} holds {key} with other settings.")
                 done[key] = entry
     todo = [t for key, t in wanted.items() if key not in done]
@@ -179,8 +194,8 @@ def _timing(entries: Iterable[Any]) -> dict[str, dict[str, dict[str, float]]]:
     """Decision times pooled over days. They vary between runs, so nothing else depends on them."""
     pooled: dict[str, dict[str, list[int]]] = {}
     for e in entries:
-        for arm, micros in zip(ARMS, e["timings"], strict=True):
-            pooled.setdefault(e["scenario"], {}).setdefault(arm, []).extend(micros)
+        for row, micros in zip(e["rows"], e["timings"], strict=True):
+            pooled.setdefault(e["scenario"], {}).setdefault(row["policy"], []).extend(micros)
     summary: dict[str, dict[str, dict[str, float]]] = {}
     for scenario, arms in pooled.items():
         summary[scenario] = {}
@@ -209,6 +224,7 @@ def save(name: str, tasks: Sequence[Task], rows: Sequence[Row], timing: dict[str
         "environment": environment(),
         "scenarios": {t.scenario.name: asdict(t.scenario) for t in tasks},
         "days": {n: [min(d), max(d)] for n, d in days.items()},
+        "policies": tasks[0].arms,
         "outputs": {"days.csv": file_hash(folder / "days.csv")},
     }
     path = folder / "manifest.json"
@@ -218,8 +234,9 @@ def save(name: str, tasks: Sequence[Task], rows: Sequence[Row], timing: dict[str
 
 def tasks_from(manifest: dict[str, Any]) -> list[Task]:
     """The run a manifest describes. It needs no other file."""
+    arms = tuple(manifest.get("policies", ARMS))  # V1's manifests do not name them
     return [
-        Task(Scenario(**manifest["scenarios"][name]), day)
+        Task(Scenario(**manifest["scenarios"][name]), day, arms)
         for name, (first, last) in manifest["days"].items()
         for day in range(first, last + 1)
     ]
