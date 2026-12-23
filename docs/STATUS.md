@@ -10,7 +10,7 @@
 
 **Other checks**
 
-- Gates 1 and 2 still pass on the final code. The rerun of Gate 3 has not finished yet.
+- Gates 1 to 3 still pass on the final code.
 - The headline cut, bank tail and intervals were recomputed from `days.csv` by separate code with
   other random draws. The estimates were identical and the intervals agreed to within 0.05 points.
 - `verify` could have passed on rows left by an earlier check. The evaluation's repeat started from
