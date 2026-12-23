@@ -14,7 +14,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/contract", "src/gaia", "src/nexus"]
+packages = ["src/contract", "src/gaia", "src/nexus", "src/study"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

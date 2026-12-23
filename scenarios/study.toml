@@ -1,0 +1,26 @@
+# The Phase 4 study. Every variant changes the base case only in the settings listed.
+base = "base.toml"
+
+[pilot]  # sets the sample size and target delay, then is discarded
+first_day = 0
+days = 30
+
+[variants]
+"reserves 2%" = { reserve_share = 0.02 }
+"reserves 6%" = { reserve_share = 0.06 }
+"reserves 8%" = { reserve_share = 0.08 }
+"reserves 12%" = { reserve_share = 0.12 }
+"equal reserves" = { reserve_exponent = 0.0 }
+"concentrated reserves" = { reserve_exponent = 1.5 }
+"decisions every 1 min" = { decision_seconds = 60 }
+"decisions every 2 min" = { decision_seconds = 120 }
+"decisions every 10 min" = { decision_seconds = 600 }
+"decisions every 30 min" = { decision_seconds = 1800 }
+"10 banks" = { banks = 10 }
+"30 banks" = { banks = 30 }
+"more equal banks" = { size_exponent = 0.5 }
+"more concentrated banks" = { size_exponent = 1.5 }
+"larger daily shocks" = { shock_log_sd = 1.0 }
+"late arrivals" = { arrival_skew = 2.0 }
+"less varied payments" = { amount_log_sd = 1.0 }
+"more varied payments" = { amount_log_sd = 2.0 }

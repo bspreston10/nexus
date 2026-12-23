@@ -1,0 +1,56 @@
+"""Comparisons between two policies on the same simulated days."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+RESAMPLES = 10_000
+MATERIAL = 0.05  # a 5% change in mean delay
+GUARDRAIL = 0.02  # 2 percentage points of delay for the worst banks
+
+
+@dataclass(frozen=True, slots=True)
+class Interval:
+    estimate: float
+    low: float
+    high: float
+
+
+def reduction(baseline: Sequence[float], policy: Sequence[float]) -> Interval:
+    """Fractional cut in the mean, relative to the baseline. Positive is an improvement."""
+    means = _resampled_means(baseline, policy)
+    return _interval(1 - np.mean(policy) / np.mean(baseline), 1 - means[:, 1] / means[:, 0])
+
+
+def difference(baseline: Sequence[float], policy: Sequence[float]) -> Interval:
+    """Change in the mean, policy minus baseline."""
+    means = _resampled_means(baseline, policy)
+    return _interval(np.mean(policy) - np.mean(baseline), means[:, 1] - means[:, 0])
+
+
+def conclusion(delay: Interval, tail: Interval) -> str:
+    """The decision rule fixed in docs/SPEC.md before any result was seen."""
+    if delay.low > MATERIAL:
+        if tail.high <= GUARDRAIL:
+            return "Material improvement"
+        return "Delay improved materially, but the bank-tail guardrail failed"
+    if delay.high < -MATERIAL:
+        return "Material harm"
+    if delay.low >= -MATERIAL and delay.high <= MATERIAL:
+        return "No material difference"
+    return "Inconclusive"
+
+
+def _resampled_means(baseline: Sequence[float], policy: Sequence[float]) -> np.ndarray:
+    """Means over whole days drawn with replacement, keeping each day's pair together."""
+    pairs = np.column_stack((baseline, policy))
+    rng = np.random.default_rng(0)
+    picks = rng.integers(0, len(pairs), size=(RESAMPLES, len(pairs)))
+    means: np.ndarray = pairs[picks].mean(axis=1)
+    return means
+
+
+def _interval(estimate: float, resampled: np.ndarray) -> Interval:
+    low, high = np.quantile(resampled, (0.025, 0.975))
+    return Interval(float(estimate), float(low), float(high))

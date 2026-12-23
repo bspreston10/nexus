@@ -15,15 +15,23 @@ class Scenario:
     mean_amount: int  # expected payment, minor units
     amount_log_sd: float
     shock_log_sd: float  # daily shock to each bank's share of sending
+    arrival_skew: float  # 1 spreads payments evenly over the day; higher values make them later
     day_seconds: int
     decision_seconds: int
     reserve_share: float  # total opening reserves / expected daily value
+    reserve_exponent: float  # each bank's reserves are proportional to size ** reserve_exponent
     equity_share: float  # bank equity / customer deposits
 
     def __post_init__(self) -> None:
         if self.banks < 2:
             raise ValueError("need at least two banks")
-        for f in ("mean_payments", "mean_amount", "day_seconds", "decision_seconds"):
+        for f in (
+            "mean_payments",
+            "mean_amount",
+            "arrival_skew",
+            "day_seconds",
+            "decision_seconds",
+        ):
             if getattr(self, f) <= 0:
                 raise ValueError(f"{f} must be positive")
         for f in (
@@ -32,6 +40,7 @@ class Scenario:
             "amount_log_sd",
             "shock_log_sd",
             "reserve_share",
+            "reserve_exponent",
             "equity_share",
         ):
             if getattr(self, f) < 0:

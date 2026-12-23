@@ -36,8 +36,15 @@ Reversible choices, open to the owner's objection.
 | D-19 | An impossible solver answer stops the run. Running out of work falls back to LSM+ | A quiet fallback would have hidden the D-16 fault while other false proofs went into the results |
 | D-20 | HiGHS, a second solver, checks proofs in the tests only | It shares no code with OR-Tools, and enumeration cannot reach full-size queues |
 
-## Open
+## Made during Phase 4
 
-| ID | Question | Needed by |
+The owner confirmed D-13 on 23 December 2026. D-21 to D-25 were fixed before any pilot day was run.
+
+| ID | Decision | Why |
 | --- | --- | --- |
-| D-13 | Confirm the provisional values marked `*` in `scenarios/base.toml`: mean payment, amount spread (1.5), daily shock (0.5) and equity share. Phase 0 approved the shape of these draws but not the numbers | Before the Phase 4 pilot |
+| D-13 | Mean payment 1 million, amount spread 1.5, daily shock 0.5 and equity share 10% stand as set in `scenarios/base.toml` | Judgments, not estimates from data. The spread and the shock are varied in the study |
+| D-21 | Bank tail is worked out within each day: the mean D of that day's worst tenth of banks, rounded up | The day is the unit of analysis, so the interval needs one figure per day |
+| D-22 | A payment is passed when a newer one from its bank settles at an earlier decision. Payments settled together do not pass each other | Only an earlier settlement delays anyone |
+| D-23 | Concentrated reserves follow size^1.5, more and less concentrated banks follow rank^-1.5 and rank^-0.5, and larger shocks double the log spread | The spec names these cases without numbers |
+| D-24 | Late arrivals make the arrival rate rise in a straight line from zero, so half the payments come in the last 29% of the day | One simple case of late inflows |
+| D-25 | Two more variants change the amount spread to 1.0 and 2.0 | Agreed with the owner alongside D-13. A few very large payments could drive the result |

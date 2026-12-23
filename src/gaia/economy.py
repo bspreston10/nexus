@@ -44,7 +44,9 @@ def draw_day(scenario: Scenario, index: int) -> Day:
     sending = sizes * np.exp(s.shock_log_sd * shocks.standard_normal(s.banks))
 
     count = int(arrivals.poisson(s.mean_payments))
-    times = np.sort(arrivals.integers(0, s.day_seconds, size=count))
+    even = np.sort(arrivals.integers(0, s.day_seconds, size=count))
+    # The half second keeps rounding from moving anyone when the skew is 1.
+    times = np.floor(s.day_seconds * ((even + 0.5) / s.day_seconds) ** (1 / s.arrival_skew))
     # The -sd²/2 term keeps the mean payment at `mean_amount` whatever the spread.
     log_mean = math.log(s.mean_amount) - s.amount_log_sd**2 / 2
     values = np.exp(log_mean + s.amount_log_sd * amounts.standard_normal(count))
@@ -78,7 +80,7 @@ def _pick(weights: np.ndarray, u: float) -> int:
 
 def _opening(s: Scenario, sizes: np.ndarray, obligations: Sequence[Obligation]) -> Opening:
     expected_value = s.mean_payments * s.mean_amount
-    reserves = split(round(s.reserve_share * expected_value), sizes.tolist())
+    reserves = split(round(s.reserve_share * expected_value), (sizes**s.reserve_exponent).tolist())
     # Customer deposits cover the day's purchases, so they never block a payment. Policies cannot
     # see deposits, so this leaks nothing about future payments.
     deposits = split(round(expected_value), sizes.tolist())

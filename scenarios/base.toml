@@ -1,5 +1,5 @@
-# Base case approved in Phase 0. Entries marked * were not set there and are provisional:
-# confirm them before the Phase 4 pilot (docs/DECISIONS.md, D-13).
+# Base case approved in Phase 0. Entries marked * are judgments the owner confirmed before the
+# pilot (docs/DECISIONS.md, D-13). None is estimated from data.
 name = "base"
 seed = 20261223
 banks = 20
@@ -8,7 +8,9 @@ mean_payments = 2000
 mean_amount = 100_000_000  # * one million currency units, in minor units
 amount_log_sd = 1.5        # *
 shock_log_sd = 0.5         # *
+arrival_skew = 1.0         # payments arrive evenly through the day
 day_seconds = 36_000       # 10 hours
 decision_seconds = 300     # 5 minutes
 reserve_share = 0.04
+reserve_exponent = 1.0     # reserves in proportion to bank size
 equity_share = 0.10        # * does not affect settlement
