@@ -1,7 +1,7 @@
 # Status
 
-**Phase 4 (the experiments): finished, Gate 4 passed, awaiting the owner's sign-off.** Phases 1
-(GAIA and the ledger), 2 (FIFO, LSM and LSM+) and 3 (NEXUS) were signed off on 23 December 2026.
+**V1 is complete.** The owner signed off all four phases on 23 December 2026: GAIA and the ledger;
+FIFO, LSM and LSM+; NEXUS; and the experiments. Findings are in [RESULTS.md](RESULTS.md).
 
 | Gate 4 condition | Evidence |
 | --- | --- |
