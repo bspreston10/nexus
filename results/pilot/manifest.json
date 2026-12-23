@@ -1,0 +1,40 @@
+{
+ "commit": "bde7a8d64bddfd595172db479e1b54ba5b4a7dad",
+ "uncommitted_changes": false,
+ "source_sha256": "3696301215d6956462e2dcc8002fcf999b7e9590e820f8d2f673a7214d34ebb9",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "scenarios": {
+  "base": {
+   "name": "base",
+   "seed": 20261223,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  }
+ },
+ "days": {
+  "base": [
+   0,
+   29
+  ]
+ },
+ "outputs": {
+  "days.csv": "9f5899bd61320a43953b3edbe2516653d23917ce96fe18f16c0f81bf122e377b"
+ }
+}
