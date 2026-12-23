@@ -26,6 +26,8 @@ one of its payments, sent by bank i. That batch then holds all of i's outgoing p
 LSM's set, and no more incoming ones. So i would be short in that batch too, a contradiction. LSM's
 result therefore contains every payable batch that respects the order.
 
+Gate 2 checks this by listing every order-respecting batch on 10,000 small random queues.
+
 **When order may be broken.** Bank A holds 10 and owes B 4, 7, 5 and 3, oldest first. FIFO and LSM
 settle 4. LSM+ settles 4 and 5. NEXUS settles 7 and 3, and leaves the oldest payment unpaid.
 

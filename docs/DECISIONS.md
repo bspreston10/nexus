@@ -24,6 +24,13 @@ Reversible choices, open to the owner's objection.
 | D-11 | Bank sizes set the reserve split, before daily shocks | Reserves are committed before the day's payments are known |
 | D-12 | The gate checks the ledger against a separate model in the tests | Comparing the ledger with its own replay would miss a rule that is wrong both times |
 
+## Made during Phase 2
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-14 | Queue order is release time, then payment ID | Simultaneous releases need a fixed order. IDs carry no economic meaning |
+| D-15 | After each addition, LSM+ starts again from the oldest dropped payment | This is the literal reading of "oldest first, until none fits". The code reaches the same result faster, and the gate compares the two |
+
 ## Open
 
 | ID | Question | Needed by |

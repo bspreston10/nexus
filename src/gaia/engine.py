@@ -79,6 +79,15 @@ def run_day(
     return DayRun(ledger, tuple(decisions), tuple(refusals))
 
 
+def rtgs_times(obligations: Sequence[Obligation], cutoff: int) -> tuple[int, ...]:
+    """Decide after every release, for continuous settlement.
+
+    Nothing else can unblock a queue: once a policy has done all it can, balances stay put until
+    another payment is released.
+    """
+    return tuple(sorted({o.release_at for o in obligations if o.release_at <= cutoff} | {cutoff}))
+
+
 def _schedule(
     obligations: Sequence[Obligation], decision_times: Sequence[int], cutoff: int
 ) -> Iterator[tuple[int, Step, str, Obligation | None]]:

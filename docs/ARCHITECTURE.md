@@ -21,8 +21,14 @@ economy ──▶ engine ──snapshot──▶ policy
 | `gaia.ledger` | Checks requests and posts them, or rejects them without effect |
 | `gaia.journal` | Double-entry records, legal status changes, saving, loading and rebuilding |
 | `gaia.audit` | Checks accumulated balances against each other and against unpaid payments |
+| `nexus.fifo` | FIFO. Proposes an ordered list |
+| `nexus.lsm` | LSM and LSM+. Propose a simultaneous batch |
 
-`gaia` and `nexus` (Phase 2) may import `contract`, never each other.
+`gaia` and `nexus` may import `contract`, never each other. A test enforces this.
+
+FIFO RTGS and FIFO at decision times are the same policy on different clocks. `rtgs_times` in
+`gaia.engine` gives the first a decision after every release, which is the only event that can
+unblock a queue. All other policies use the scenario's decision times.
 
 ## Contracts
 
