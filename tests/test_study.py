@@ -259,6 +259,17 @@ def test_report_refuses_unmatched_days() -> None:
         report.tabulate([*rows, rows[0]])
 
 
+def test_variants_are_shown_beside_the_base_case_on_the_same_days() -> None:
+    def arms(days: int) -> dict[str, dict[int, dict[str, str]]]:
+        return {p: {d: {"delay": str(d)} for d in range(days)} for p in runner.ARMS}
+
+    table = {"base": arms(4), "variant": arms(2)}
+    shown = report.like_for_like(table)
+    assert list(shown) == ["base", "base, variants' days", "variant"]
+    assert shown["base, variants' days"] == arms(2)
+    assert report.like_for_like({"base": arms(2), "variant": arms(2)}).keys() == table.keys()
+
+
 def test_lowest_budget_flags_a_reversal() -> None:
     delays = {"a": 0.5, "b": 0.2, "c": 0.4}
     table = {s: {p: {0: {"delay": str(d)}} for p in runner.ARMS} for s, d in delays.items()}

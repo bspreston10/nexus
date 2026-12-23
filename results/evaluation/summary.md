@@ -6,13 +6,13 @@ Brackets hold 95% intervals from resampling whole days.
 
 ## Base case, 200 days
 
-| Policy | Delay D | Bank tail | Value settled | Payments settled | Residual value per day | Reserves drawn | Most times passed | Passed 10+ times |
+| Policy | Delay D | Bank tail | Value settled | Payments settled | Unpaid at cutoff, millions per day | Reserves drawn | Most times passed | Passed 10+ times |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FIFO RTGS | 0.6558 | 0.9154 | 28.8% | 34.9% | 142,874,999,933 | 87.6% | 0 | 0.00% |
-| FIFO | 0.6582 | 0.9161 | 28.8% | 34.9% | 142,874,999,933 | 87.1% | 0 | 0.00% |
-| LSM | 0.6098 | 0.8943 | 36.3% | 41.9% | 127,893,469,207 | 89.6% | 0 | 0.00% |
-| LSM+ | 0.5098 | 0.7837 | 46.8% | 79.6% | 106,816,992,107 | 88.5% | 509 | 22.07% |
-| NEXUS | 0.3785 | 0.6889 | 64.3% | 88.8% | 71,581,961,488 | 90.0% | 686 | 16.68% |
+| FIFO RTGS | 0.6558 | 0.9154 | 28.8% | 34.9% | 1,429 | 87.6% | 0 | 0.00% |
+| FIFO | 0.6582 | 0.9161 | 28.8% | 34.9% | 1,429 | 87.1% | 0 | 0.00% |
+| LSM | 0.6098 | 0.8943 | 36.3% | 41.9% | 1,279 | 89.6% | 0 | 0.00% |
+| LSM+ | 0.5098 | 0.7837 | 46.8% | 79.6% | 1,068 | 88.5% | 509 | 22.07% |
+| NEXUS | 0.3785 | 0.6889 | 64.3% | 88.8% | 716 | 90.0% | 686 | 16.68% |
 
 ## What each step adds, base case
 
@@ -34,6 +34,7 @@ Only the base case tests the hypothesis. The rest are descriptive.
 | Scenario | Days | D, FIFO RTGS | D, FIFO | D, LSM | D, LSM+ | D, NEXUS |
 | --- | --- | --- | --- | --- | --- | --- |
 | base | 200 | 0.6558 | 0.6582 | 0.6098 | 0.5098 | 0.3785 |
+| base, variants' days | 100 | 0.6647 | 0.6670 | 0.6115 | 0.5046 | 0.3794 |
 | reserves 2% | 100 | 0.8680 | 0.8687 | 0.7650 | 0.6081 | 0.4180 |
 | reserves 6% | 100 | 0.5498 | 0.5532 | 0.5189 | 0.4394 | 0.3485 |
 | reserves 8% | 100 | 0.4697 | 0.4737 | 0.4526 | 0.3932 | 0.3238 |
@@ -56,6 +57,7 @@ Only the base case tests the hypothesis. The rest are descriptive.
 | Scenario | Cut, FIFO RTGS → FIFO | Cut, FIFO → LSM | Cut, LSM → LSM+ | Cut, LSM+ → NEXUS | Tail, LSM+ → NEXUS |
 | --- | --- | --- | --- | --- | --- |
 | base | -0.4% (-0.4 to -0.3) | +7.4% (+6.3 to +8.5) | +16.4% (+15.2 to +17.6) | +25.7% (+24.6 to +26.9) | -9.49 (-10.32 to -8.66) |
+| base, variants' days | -0.3% (-0.4 to -0.3) | +8.3% (+6.7 to +10.1) | +17.5% (+15.8 to +19.2) | +24.8% (+23.2 to +26.5) | -8.91 (-10.17 to -7.73) |
 | reserves 2% | -0.1% (-0.1 to -0.1) | +11.9% (+10.1 to +13.9) | +20.5% (+18.7 to +22.3) | +31.3% (+29.8 to +32.8) | -11.26 (-12.48 to -10.08) |
 | reserves 6% | -0.6% (-0.7 to -0.5) | +6.2% (+4.6 to +8.1) | +15.3% (+13.5 to +17.2) | +20.7% (+19.1 to +22.3) | -7.69 (-8.82 to -6.61) |
 | reserves 8% | -0.9% (-0.9 to -0.8) | +4.5% (+3.1 to +6.1) | +13.1% (+11.3 to +15.1) | +17.7% (+16.2 to +19.2) | -6.49 (-7.51 to -5.54) |
@@ -78,6 +80,7 @@ Only the base case tests the hypothesis. The rest are descriptive.
 | Scenario | Value settled, LSM+ | Value settled, NEXUS | Most passed, LSM+ | Most passed, NEXUS | Passed 10+, LSM+ | Passed 10+, NEXUS |
 | --- | --- | --- | --- | --- | --- | --- |
 | base | 46.8% | 64.3% | 509 | 686 | 22.07% | 16.68% |
+| base, variants' days | 47.7% | 64.4% | 479 | 656 | 21.39% | 16.23% |
 | reserves 2% | 38.3% | 62.2% | 475 | 680 | 24.91% | 18.11% |
 | reserves 6% | 53.3% | 66.4% | 444 | 663 | 19.05% | 14.74% |
 | reserves 8% | 57.7% | 68.2% | 480 | 646 | 17.14% | 13.69% |

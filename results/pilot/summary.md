@@ -6,13 +6,13 @@ Brackets hold 95% intervals from resampling whole days.
 
 ## Base case, 30 days
 
-| Policy | Delay D | Bank tail | Value settled | Payments settled | Residual value per day | Reserves drawn | Most times passed | Passed 10+ times |
+| Policy | Delay D | Bank tail | Value settled | Payments settled | Unpaid at cutoff, millions per day | Reserves drawn | Most times passed | Passed 10+ times |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FIFO RTGS | 0.6439 | 0.9069 | 29.1% | 33.9% | 137,954,655,405 | 86.6% | 0 | 0.00% |
-| FIFO | 0.6464 | 0.9077 | 29.1% | 33.9% | 137,954,655,405 | 86.1% | 0 | 0.00% |
-| LSM | 0.5806 | 0.8661 | 40.7% | 44.6% | 115,297,249,828 | 89.8% | 0 | 0.00% |
-| LSM+ | 0.4742 | 0.7549 | 49.1% | 81.3% | 98,907,204,854 | 88.4% | 430 | 20.03% |
-| NEXUS | 0.3401 | 0.6482 | 68.1% | 90.2% | 62,071,984,832 | 90.5% | 576 | 14.64% |
+| FIFO RTGS | 0.6439 | 0.9069 | 29.1% | 33.9% | 1,380 | 86.6% | 0 | 0.00% |
+| FIFO | 0.6464 | 0.9077 | 29.1% | 33.9% | 1,380 | 86.1% | 0 | 0.00% |
+| LSM | 0.5806 | 0.8661 | 40.7% | 44.6% | 1,153 | 89.8% | 0 | 0.00% |
+| LSM+ | 0.4742 | 0.7549 | 49.1% | 81.3% | 989 | 88.4% | 430 | 20.03% |
+| NEXUS | 0.3401 | 0.6482 | 68.1% | 90.2% | 621 | 90.5% | 576 | 14.64% |
 
 ## What each step adds, base case
 

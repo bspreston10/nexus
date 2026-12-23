@@ -11,6 +11,7 @@ from study.stats import Interval, conclusion, difference, reduction
 
 COMPARISONS = (("FIFO RTGS", "FIFO"), ("FIFO", "LSM"), ("LSM", "LSM+"), ("LSM+", "NEXUS"))
 BASE = "base"
+MILLION = 100 * 1_000_000  # one million currency units, in minor units
 
 # scenario -> policy -> day -> row
 type Table = dict[str, dict[str, dict[int, dict[str, str]]]]
@@ -42,6 +43,19 @@ def mean(values: Sequence[float]) -> float:
 
 def ratio(arm: dict[int, dict[str, str]], top: str, bottom: str) -> float:
     return sum(column(arm, top)) / sum(column(arm, bottom))
+
+
+def residual(arm: dict[int, dict[str, str]]) -> float:
+    return mean(column(arm, "due_value")) - mean(column(arm, "settled_value"))
+
+
+def like_for_like(table: Table) -> Table:
+    """Adds the base case on the variants' days, when it was run on more of them."""
+    shared = set.intersection(*(set(arms["NEXUS"]) for arms in table.values()))
+    if shared == set(table[BASE]["NEXUS"]):
+        return table
+    same = {a: {d: r for d, r in days.items() if d in shared} for a, days in table[BASE].items()}
+    return {BASE: table[BASE], f"{BASE}, variants' days": same} | table
 
 
 def compare(arms: dict[str, Any], baseline: str, policy: str) -> tuple[Interval, Interval]:
@@ -102,7 +116,7 @@ def write(folder: Path, target: float | None) -> Path:
                 "Bank tail",
                 "Value settled",
                 "Payments settled",
-                "Residual value per day",
+                "Unpaid at cutoff, millions per day",
                 "Reserves drawn",
                 "Most times passed",
                 "Passed 10+ times",
@@ -114,7 +128,7 @@ def write(folder: Path, target: float | None) -> Path:
                     f"{mean(column(arm, 'bank_tail')):.4f}",
                     pct(ratio(arm, "settled_value", "due_value")),
                     pct(ratio(arm, "settled_count", "due_count")),
-                    f"{mean(column(arm, 'due_value')) - mean(column(arm, 'settled_value')):,.0f}",
+                    f"{residual(arm) / MILLION:,.0f}",
                     pct(ratio(arm, "drawn", "committed")),
                     f"{max(column(arm, 'passed_max')):.0f}",
                     pct(ratio(arm, "passed_often", "due_count"), 2),
@@ -138,6 +152,7 @@ def write(folder: Path, target: float | None) -> Path:
 
     out.append("## Every scenario\n")
     out.append("Only the base case tests the hypothesis. The rest are descriptive.\n")
+    shown = like_for_like(table)
     out.append(
         grid(
             ("Scenario", "Days", *(f"D, {a}" for a in ARMS)),
@@ -147,7 +162,7 @@ def write(folder: Path, target: float | None) -> Path:
                     str(len(arms["NEXUS"])),
                     *tuple(f"{mean(column(arms[a], 'delay')):.4f}" for a in ARMS),
                 )
-                for s, arms in table.items()
+                for s, arms in shown.items()
             ],
         )
     )
@@ -160,7 +175,7 @@ def write(folder: Path, target: float | None) -> Path:
                     *(span(compare(arms, a, b)[0]) for a, b in COMPARISONS),
                     span(compare(arms, "LSM+", "NEXUS")[1], 2, ""),
                 )
-                for s, arms in table.items()
+                for s, arms in shown.items()
             ],
         )
     )
@@ -185,7 +200,7 @@ def write(folder: Path, target: float | None) -> Path:
                     pct(ratio(arms["LSM+"], "passed_often", "due_count"), 2),
                     pct(ratio(arms["NEXUS"], "passed_often", "due_count"), 2),
                 )
-                for s, arms in table.items()
+                for s, arms in shown.items()
             ],
         )
     )
