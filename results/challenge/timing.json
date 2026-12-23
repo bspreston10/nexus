@@ -1,0 +1,19 @@
+{
+ "decision_seconds": {
+  "base": {
+   "LSM+": {
+    "p95": 0.000421,
+    "max": 0.00317
+   },
+   "Swap, best-placed receiver": {
+    "p95": 0.007211,
+    "max": 0.059571
+   },
+   "NEXUS": {
+    "p95": 0.437419,
+    "max": 11.908213
+   }
+  }
+ },
+ "processes": 4
+}

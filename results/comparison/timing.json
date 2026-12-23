@@ -1,0 +1,119 @@
+{
+ "decision_seconds": {
+  "base": {
+   "Swap, best-placed receiver": {
+    "p95": 0.006558,
+    "max": 0.031072
+   }
+  },
+  "reserves 2%": {
+   "Swap, best-placed receiver": {
+    "p95": 0.007453,
+    "max": 0.033755
+   }
+  },
+  "reserves 6%": {
+   "Swap, best-placed receiver": {
+    "p95": 0.006133,
+    "max": 0.039434
+   }
+  },
+  "reserves 8%": {
+   "Swap, best-placed receiver": {
+    "p95": 0.004909,
+    "max": 0.043177
+   }
+  },
+  "reserves 12%": {
+   "Swap, best-placed receiver": {
+    "p95": 0.004373,
+    "max": 0.023283
+   }
+  },
+  "equal reserves": {
+   "Swap, best-placed receiver": {
+    "p95": 0.00676,
+    "max": 0.031167
+   }
+  },
+  "concentrated reserves": {
+   "Swap, best-placed receiver": {
+    "p95": 0.006586,
+    "max": 0.056998
+   }
+  },
+  "decisions every 1 min": {
+   "Swap, best-placed receiver": {
+    "p95": 0.005916,
+    "max": 0.075388
+   }
+  },
+  "decisions every 2 min": {
+   "Swap, best-placed receiver": {
+    "p95": 0.005716,
+    "max": 0.049416
+   }
+  },
+  "decisions every 10 min": {
+   "Swap, best-placed receiver": {
+    "p95": 0.007547,
+    "max": 0.027021
+   }
+  },
+  "decisions every 30 min": {
+   "Swap, best-placed receiver": {
+    "p95": 0.012598,
+    "max": 0.030492
+   }
+  },
+  "10 banks": {
+   "Swap, best-placed receiver": {
+    "p95": 0.00902,
+    "max": 0.037782
+   }
+  },
+  "30 banks": {
+   "Swap, best-placed receiver": {
+    "p95": 0.005786,
+    "max": 0.038915
+   }
+  },
+  "more equal banks": {
+   "Swap, best-placed receiver": {
+    "p95": 0.003141,
+    "max": 0.014153
+   }
+  },
+  "more concentrated banks": {
+   "Swap, best-placed receiver": {
+    "p95": 0.016326,
+    "max": 0.074051
+   }
+  },
+  "larger daily shocks": {
+   "Swap, best-placed receiver": {
+    "p95": 0.02277,
+    "max": 0.099658
+   }
+  },
+  "late arrivals": {
+   "Swap, best-placed receiver": {
+    "p95": 0.004849,
+    "max": 0.030536
+   }
+  },
+  "less varied payments": {
+   "Swap, best-placed receiver": {
+    "p95": 0.007677,
+    "max": 0.043422
+   }
+  },
+  "more varied payments": {
+   "Swap, best-placed receiver": {
+    "p95": 0.004336,
+    "max": 0.036305
+   }
+  }
+ },
+ "processes": 4
+}
