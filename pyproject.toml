@@ -4,10 +4,10 @@ version = "0.1.0"
 description = "GAIA simulates interbank obligations and reserves; NEXUS selects which payments settle."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
-dependencies = ["numpy>=2.3"]
+dependencies = ["numpy>=2.3", "ortools==9.14.6206"]
 
 [dependency-groups]
-dev = ["hypothesis>=6.130", "mypy>=1.17", "pytest>=8.4", "ruff>=0.12"]
+dev = ["highspy>=1.11", "hypothesis>=6.130", "mypy>=1.17", "pytest>=8.4", "ruff>=0.12"]
 
 [build-system]
 requires = ["hatchling>=1.27"]

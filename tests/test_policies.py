@@ -15,31 +15,41 @@ from gaia.journal import Kind, Status, fingerprint
 from gaia.scenario import load
 from nexus.fifo import Fifo
 from nexus.lsm import Lsm, LsmPlus
+from nexus.optimizer import Nexus
 
 ROOT = Path(__file__).parent.parent
 SMALL = replace(load(ROOT / "scenarios" / "base.toml"), banks=6, mean_payments=250)
 D = 3
 CYCLE = [("ab", A, B, 10), ("bc", B, C, 10)]
 
-# name: reserves, payments oldest first, then what FIFO, LSM and LSM+ settle
-CASES: dict[str, tuple[tuple[int, ...], list[tuple[str, int, int, int]], str, str, str]] = {
-    "funded": ((10, 0), [("p", A, B, 10)], "p", "p", "p"),
-    "one short": ((9, 0), [("p", A, B, 10)], "", "", ""),
-    "unfunded head blocks the queue": ((5, 0), [("p", A, B, 8), ("q", A, B, 3)], "", "", "q"),
+# name: reserves, payments oldest first, then what FIFO, LSM, LSM+ and NEXUS settle
+CASES: dict[str, tuple[tuple[int, ...], list[tuple[str, int, int, int]], str, str, str, str]] = {
+    "funded": ((10, 0), [("p", A, B, 10)], "p", "p", "p", "p"),
+    "one short": ((9, 0), [("p", A, B, 10)], "", "", "", ""),
+    "unfunded head blocks the queue": ((5, 0), [("p", A, B, 8), ("q", A, B, 3)], "", "", "q", "q"),
     "queues retried after each receipt": (
         (0, 0, 10),
         [("ac", A, C, 10), ("ba", B, A, 10), ("cb", C, B, 10)],
         "cb ba ac",
         "ac ba cb",
         "ac ba cb",
+        "ac ba cb",
     ),
-    "uneven pair": ((6, 0), [("ab", A, B, 10), ("ba", B, A, 4)], "", "ab ba", "ab ba"),
-    "cycle of 10s": ((0, 0, 0), [*CYCLE, ("ca", C, A, 10)], "", "ab bc ca", "ab bc ca"),
-    "cycle short by 1": ((0, 0, 0), [*CYCLE, ("ca", C, A, 9)], "", "", ""),
-    "cycle topped up by 1": ((1, 0, 0), [*CYCLE, ("ca", C, A, 9)], "", "ab bc ca", "ab bc ca"),
+    "uneven pair": ((6, 0), [("ab", A, B, 10), ("ba", B, A, 4)], "", "ab ba", "ab ba", "ab ba"),
+    "cycle of 10s": ((0, 0, 0), [*CYCLE, ("ca", C, A, 10)], "", "ab bc ca", "ab bc ca", "ab bc ca"),
+    "cycle short by 1": ((0, 0, 0), [*CYCLE, ("ca", C, A, 9)], "", "", "", ""),
+    "cycle topped up by 1": (
+        (1, 0, 0),
+        [*CYCLE, ("ca", C, A, 9)],
+        "",
+        "ab bc ca",
+        "ab bc ca",
+        "ab bc ca",
+    ),
     "cycle funded in sequence": (
         (10, 0, 0),
         [*CYCLE, ("ca", C, A, 9)],
+        "ab bc ca",
         "ab bc ca",
         "ab bc ca",
         "ab bc ca",
@@ -50,11 +60,13 @@ CASES: dict[str, tuple[tuple[int, ...], list[tuple[str, int, int, int]], str, st
         "w4",
         "w4",
         "w4 y5",
+        "x7 z3",
     ),
     "separate groups of banks": (  # A and B offset; C and D are short by 1
         (0, 0, 0, 0),
         [("ab", A, B, 5), ("cd", C, D, 7), ("ba", B, A, 5), ("dc", D, C, 6)],
         "",
+        "ab ba",
         "ab ba",
         "ab ba",
     ),
@@ -64,8 +76,25 @@ CASES: dict[str, tuple[tuple[int, ...], list[tuple[str, int, int, int]], str, st
         "",
         "",
         "ac ba",
+        "ac ba",
     ),
-    "empty queue": ((5, 5), [], "", "", ""),
+    "equal value, longer wait wins": (
+        (5, 0, 0),
+        [("big", A, B, 9), ("old", A, B, 5), ("new", A, C, 5)],
+        "",
+        "",
+        "old",
+        "old",
+    ),
+    "older money beats an older payment": (  # 1+4 or 5: same value, but the 5 is older on average
+        (5, 0),
+        [("p1", A, B, 1), ("p5", A, B, 5), ("p9", A, B, 9), ("p4", A, B, 4)],
+        "p1",
+        "p1",
+        "p1 p4",
+        "p5",
+    ),
+    "empty queue": ((5, 5), [], "", "", "", ""),
 }
 
 
@@ -73,7 +102,7 @@ CASES: dict[str, tuple[tuple[int, ...], list[tuple[str, int, int, int]], str, st
 def test_hand_worked(name: str) -> None:
     reserves, payments, *expected = CASES[name]
     debts = [debt(pid, s, r, amount, at=k) for k, (pid, s, r, amount) in enumerate(payments)]
-    policies: list[Policy] = [Fifo(), Lsm(), LsmPlus()]
+    policies: list[Policy] = [Fifo(), Lsm(), LsmPlus(), Nexus()]
     for policy, settled in zip(policies, expected, strict=True):
         ledger = ledger_with(reserves, debts)
         ledger.policy_id = policy.policy_id
@@ -101,11 +130,12 @@ def test_a_blocked_payment_settles_when_the_receipt_arrives() -> None:
     assert settled_at(timetable) == settled_at(batch) == {"funding": 400, "blocked": 400}
 
 
-ARMS: dict[str, tuple[type[Fifo | Lsm | LsmPlus], bool]] = {
+ARMS: dict[str, tuple[type[Fifo | Lsm | LsmPlus | Nexus], bool]] = {
     "fifo rtgs": (Fifo, True),
     "fifo": (Fifo, False),
     "lsm": (Lsm, False),
     "lsm+": (LsmPlus, False),
+    "nexus": (Nexus, False),
 }
 
 
@@ -121,6 +151,7 @@ def test_full_days_pass_every_ledger_check(arm: str) -> None:
         )
         assert not [d for d in first.decisions if d.receipt and not d.receipt.accepted]
         assert not first.refusals
+        assert first.decisions == second.decisions
         assert fingerprint(first.ledger.journal) == fingerprint(second.ledger.journal)
 
 

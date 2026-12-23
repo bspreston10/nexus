@@ -4,14 +4,14 @@ The searches below know the rules a batch must obey, not how the policies find o
 """
 
 from collections import Counter
-from collections.abc import Iterable
-from itertools import combinations, product
+from itertools import product
 from random import Random
 
 import pytest
 from helpers import CUTOFF, debt, opening
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from markets import Batch, balances, every_payable, payable, random_snapshot, snapshot, value
 
 from contract import Policy, QueuedPayment, Snapshot
 from gaia.engine import run_day
@@ -22,42 +22,11 @@ from nexus.lsm import Lsm, LsmPlus
 QUEUES = 10_000
 SHARDS = 10
 
-type Batch = frozenset[str]
-
-
-def random_snapshot(rng: Random, prefix: str = "") -> Snapshot:
-    n = rng.randint(2, 5)
-    reserves = tuple(rng.randint(0, 15) for _ in range(n))
-    queue = []
-    for k in range(rng.randint(0, 10)):
-        sender, receiver = rng.sample(range(n), 2)
-        amount, released = rng.randint(1, 15), rng.randint(0, 5)  # ties in release time are common
-        queue.append(QueuedPayment(f"{prefix}{k}", sender, receiver, amount, released, CUTOFF))
-    return snapshot(reserves, queue)
-
-
-def snapshot(reserves: tuple[int, ...], queue: Iterable[QueuedPayment]) -> Snapshot:
-    ordered = sorted(queue, key=lambda p: (p.released_at, p.payment_id))
-    return Snapshot(1, CUTOFF, reserves, tuple(ordered))
-
 
 def chosen(policy: Policy, s: Snapshot) -> Batch:
     ids = policy.propose(s).payment_ids
     assert len(set(ids)) == len(ids)
     return frozenset(ids)
-
-
-def balances(s: Snapshot, batch: Batch) -> list[int]:
-    return [
-        reserve
-        + sum(p.amount for p in s.queue if p.payment_id in batch and p.receiver == i)
-        - sum(p.amount for p in s.queue if p.payment_id in batch and p.sender == i)
-        for i, reserve in enumerate(s.reserves)
-    ]
-
-
-def payable(s: Snapshot, batch: Batch) -> bool:
-    return min(balances(s, batch)) >= 0
 
 
 def by_sender(s: Snapshot) -> list[list[QueuedPayment]]:
@@ -103,16 +72,6 @@ def add_back_literally(s: Snapshot, batch: Batch) -> Batch:
         if bigger is None:
             return batch
         batch = bigger
-
-
-def value(s: Snapshot, batch: Batch) -> int:
-    return sum(p.amount for p in s.queue if p.payment_id in batch)
-
-
-def best_value(s: Snapshot) -> int:
-    ids = [p.payment_id for p in s.queue]
-    batches = (frozenset(c) for k in range(len(ids) + 1) for c in combinations(ids, k))
-    return max(value(s, b) for b in batches if payable(s, b))
 
 
 def check(s: Snapshot) -> tuple[Batch, Batch, Batch]:
@@ -173,7 +132,7 @@ def check_market(rng: Random) -> Counter[str]:
         {
             "batching beats FIFO": lsm > fifo,
             "skipping beats LSM": plus > lsm,
-            "optimum beats LSM+": best_value(s) > plus,
+            "optimum beats LSM+": max(value(s, b) for b in every_payable(s)) > plus,
         }
     )
 

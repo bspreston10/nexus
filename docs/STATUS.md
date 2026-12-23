@@ -1,29 +1,37 @@
 # Status
 
-**Phase 2 (FIFO, LSM and LSM+): built, Gate 2 passed, awaiting the owner's sign-off.**
-Phase 1 (GAIA and the ledger) was signed off on 23 December 2026.
+**Phase 3 (the NEXUS optimizer): built, Gate 3 passed, awaiting the owner's sign-off.**
+Phases 1 (GAIA and the ledger) and 2 (FIFO, LSM and LSM+) were signed off on 23 December 2026.
 
-| Gate 2 condition | Evidence |
+| Gate 3 condition | Evidence |
 | --- | --- |
-| Hand-worked cases match | 13 cases in `tests/test_baselines.py`, settled through the real ledger. They include the three-bank example, separate groups of banks and queue retries |
-| LSM matches the best order-respecting batch on small queues | `tests/test_gate2.py`: 10,000 random queues of up to 10 payments, against a list of every such batch |
-| FIFO and LSM+ follow their rules | Same queues. FIFO reaches the furthest state possible by single payments. LSM+ matches a literal version of its rule |
-| Policies pass the same ledger tests | Three simulated days each, audited after every event, with no rejected proposals and identical replays |
+| Value and waiting-time totals match enumeration | `tests/test_gate3.py`: 1,000 random queues of up to 12 payments, all matched and all proven. NEXUS settled more than LSM+ in 338 and the tie-break mattered in 115 |
+| Every forced timeout falls back safely | Same queues, solved again with no work allowed and with a random sliver of it. Every answer was payable, at least as good as LSM+, and never claimed a false proof |
+| At least 95% of full-size decisions proven optimal | 932 of 960 (97.1%) over eight development days, so NEXUS need not be called time-limited so far |
 
-Renumbering the banks, or adding an unconnected group of banks, never changed a result. Eight bugs
-planted in copies of the policies were each caught by the hand-worked cases, the gate or both.
+**The 97.1% is an average.** The hardest day reached 107 of 120 (89%). Where there was no proof, the
+batch was within 0.00002% of the most that could be settled. The share must be measured again on the
+study's own days, and the time-limited label applied if it falls below 95%.
 
-The Gate 2 queues also show that the policies can differ: LSM settled more than FIFO in 1,689 of
-them, LSM+ more than LSM in 2,043, and the best possible batch more than LSM+ in 2,667. These tiny
-queues are artificial, so the counts say nothing about the size of any gain on a realistic day.
+**A solver fault was found and avoided.** The newest OR-Tools release gave wrong answers on about 1%
+of full-size queues, which the 1,000 small queues did not reveal. NEXUS now uses an older release
+and stops if an answer cannot be right. A second solver, HiGHS, checked every full-size decision. It
+confirmed 917 of the 932 proofs, ran out of time on the other 15 and contradicted none. See D-16 to
+D-20 in [DECISIONS.md](DECISIONS.md).
 
-Gate 1 still passes: 10,000 random event sequences (341,004 events) with no violations, rejected
-commits without effect, identical replays, and balances rebuilt from the journal alone.
+**Other checks**
 
-A base-case day of about 2,000 payments takes about 0.1 s per policy, or 1 s for FIFO RTGS, which
-decides after every release. Auditing after every event adds several seconds.
+- NEXUS passes the same ledger tests as the other policies: full days audited after every event,
+  with no rejected proposals and identical replays.
+- Twelve bugs planted in copies of the optimizer were each caught. One got through at first because
+  the gate's payments had all waited about equally long. The gate now varies the waits widely.
+- Gates 1 and 2 still pass.
 
-**Not built:** the NEXUS optimizer, experiment runner and metrics. No research result exists yet.
+A full-size day takes NEXUS between 2 and 67 seconds. The slowest decision took about 8 seconds,
+with other work running on the same machine.
 
-**Next:** Phase 3, the NEXUS optimizer, once approved. D-13 in [DECISIONS.md](DECISIONS.md) also
-needs the owner's answer before the Phase 4 pilot.
+**Not built:** the experiment runner and metrics, including the count of how often a payment is
+passed by a newer one, which the spec requires. No research result exists yet.
+
+**Next:** Phase 4, once approved. D-13 in [DECISIONS.md](DECISIONS.md) needs the owner's answer
+before its pilot.

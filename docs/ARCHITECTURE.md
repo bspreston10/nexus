@@ -23,6 +23,7 @@ economy ──▶ engine ──snapshot──▶ policy
 | `gaia.audit` | Checks accumulated balances against each other and against unpaid payments |
 | `nexus.fifo` | FIFO. Proposes an ordered list |
 | `nexus.lsm` | LSM and LSM+. Propose a simultaneous batch |
+| `nexus.optimizer` | NEXUS. Runs LSM+, then two solver stages, and proposes the best batch found |
 
 `gaia` and `nexus` may import `contract`, never each other. A test enforces this.
 
@@ -42,6 +43,21 @@ unblock a queue. All other policies use the scenario's decision times.
 - **Errors, not rejections:** time running backwards, or a record that would break the books, raises
   an exception because it can only be a defect.
 - **Same instant:** recognitions, releases, decision and commit, cutoff. Payment ID breaks ties.
+
+## How NEXUS decides
+
+1. Run LSM+. If it pays the whole queue, stop.
+2. Ask the solver (OR-Tools CP-SAT) for the payable batch that settles the most value.
+3. If that is proven best, ask for the batch with the most value × waiting time that settles at
+   least as much.
+4. After each stage, recheck the batch in exact integers and keep it only if it beats the best so
+   far. If the solver runs out of work, the best so far stands.
+
+Each proposal records the value reached and an upper bound on what any batch could settle. The two
+are equal only when the batch is proven best. The waiting-time total has its own bound.
+
+An answer that cannot be right, such as "impossible" when LSM+ has a valid batch, raises
+`SolverError` and stops the run.
 
 ## Payment states
 

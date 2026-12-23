@@ -30,6 +30,11 @@ Reversible choices, open to the owner's objection.
 | --- | --- | --- |
 | D-14 | Queue order is release time, then payment ID | Simultaneous releases need a fixed order. IDs carry no economic meaning |
 | D-15 | After each addition, LSM+ starts again from the oldest dropped payment | This is the literal reading of "oldest first, until none fits". The code reaches the same result faster, and the gate compares the two |
+| D-16 | OR-Tools is pinned to exactly 9.14.6206 | Release 9.15.6755 called 9 of 956 full-size development queues impossible to solve, though LSM+ had already solved each one, and called one beatable batch optimal. Both faults went away with its presolve step off. Releases 9.12 and 9.14 got the failing queues right. Two of them are kept as tests: run those and the full-size gate before changing the version |
+| D-17 | Development and tuning use scenario seed 1 | The study's own seed stays unseen, so tuning cannot leak into the results. Its first four days were used earlier for timing and audit checks only, with no policy comparison |
+| D-18 | The solver may spend 5 work units per stage | On the two hardest development days this proved 223 of 240 decisions, against 211 with 1 unit. The limit was chosen on proofs and time alone, without looking at delay |
+| D-19 | An impossible solver answer stops the run. Running out of work falls back to LSM+ | A quiet fallback would have hidden the D-16 fault while other false proofs went into the results |
+| D-20 | HiGHS, a second solver, checks proofs in the tests only | It shares no code with OR-Tools, and enumeration cannot reach full-size queues |
 
 ## Open
 
