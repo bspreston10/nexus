@@ -9,4 +9,4 @@ days = 40
 [test]  # new base-case days
 first_day = 2000
 days = 200
-# policy = "..."  # set from the choice and committed before any test day is run
+policy = "Swap, best-placed receiver"  # set from the choice before any test day was run (D-28)

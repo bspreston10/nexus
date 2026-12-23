@@ -52,3 +52,13 @@ The owner confirmed D-13 on 23 December 2026. D-21 to D-25 were fixed before any
 | D-27 | Target D for the lowest-budget table is 0.48 | LSM+ averaged 0.474 in the pilot, rounded up. The table then shows the reserves each policy needs to match LSM+ in the base case |
 
 D-26 and D-27 were fixed after the pilot and committed before any evaluation day was run.
+
+## Made during Phase 5
+
+The owner approved [the plan](PLAN_SIMPLE_RULE.md) on 23 December 2026. Both entries were committed
+before any test day was run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-28 | The simple rule tested against NEXUS is "best-placed receiver", with swaps | Lowest mean delay of the four versions on 40 development days: 0.439, against 0.470 to 0.481. Leaving out its swaps gave 0.437, within noise. The plan limits the choice to the versions with swaps, so the choice stands ([figures](../results/choice/summary.md)) |
+| D-29 | The test keeps 200 days | On the development days the cut varied little enough that 200 days should give about ±0.9 points, against a goal of ±2.5 |

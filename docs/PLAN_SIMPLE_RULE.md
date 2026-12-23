@@ -1,6 +1,7 @@
 # Plan: can a better simple rule match NEXUS?
 
-**Draft for the owner's approval. Nothing here is built or run.** V1 results are in
+**Approved by the owner on 23 December 2026.** Choices made along the way are D-28 and later in
+[DECISIONS.md](DECISIONS.md). V1 results are in
 [RESULTS.md](RESULTS.md); terms and metrics are defined in [SPEC.md](SPEC.md).
 
 ## Question

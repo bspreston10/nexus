@@ -60,9 +60,10 @@ def test_a_swap_may_not_leave_the_old_receiver_short() -> None:
 
 
 def test_the_swap_that_adds_most_is_made_first() -> None:
-    # Keeps 4 and 5 with 3 to spare. 4 → 7 and 5 → 8 both add 3, and the 7 is older.
-    s = queue((12, 0), ("a4", A, B, 4), ("b5", A, B, 5), ("c7", A, B, 7), ("d8", A, B, 8))
-    assert settled(s, newest) == "b5 c7"  # taking 5 → 7 first would end at 4 and 8
+    # Keeps 2 and 3 with 3 to spare. 3 → 6 adds the most that fits and ends at 8, the best possible.
+    # Starting with a smaller swap, 3 → 4, would get stuck at 3 and 4.
+    s = queue((8, 0), ("a2", A, B, 2), ("b3", A, B, 3), ("c4", A, B, 4), ("d6", A, B, 6))
+    assert settled(s, newest) == "a2 d6"
 
 
 def test_the_bank_with_the_largest_shortfall_goes_first() -> None:

@@ -1,0 +1,52 @@
+{
+ "commit": "a51659bedad9c57ae2924fc99d9c26c392cb0886",
+ "uncommitted_changes": false,
+ "source_sha256": "c7b42fa9026d30f5967b37482cdb542bb7c3c66703f371d386fc82054b8a13c3",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "scenarios": {
+  "development": {
+   "name": "development",
+   "seed": 1,
+   "banks": 20,
+   "size_exponent": 1.0,
+   "mean_payments": 2000,
+   "mean_amount": 100000000,
+   "amount_log_sd": 1.5,
+   "shock_log_sd": 0.5,
+   "arrival_skew": 1.0,
+   "day_seconds": 36000,
+   "decision_seconds": 300,
+   "reserve_share": 0.04,
+   "reserve_exponent": 1.0,
+   "equity_share": 0.1
+  }
+ },
+ "days": {
+  "development": [
+   100,
+   139
+  ]
+ },
+ "policies": [
+  "LSM+",
+  "Swap, newest",
+  "Swap, least value",
+  "Swap, smallest",
+  "Swap, best-placed receiver",
+  "No swaps, newest",
+  "No swaps, least value",
+  "No swaps, smallest",
+  "No swaps, best-placed receiver",
+  "NEXUS"
+ ],
+ "outputs": {
+  "days.csv": "a63ba8ce52d97cf0c8a77a55b12355231c19b9f8bede4ad7adb236fc7fa2b32a"
+ }
+}

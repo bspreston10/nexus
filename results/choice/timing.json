@@ -1,0 +1,47 @@
+{
+ "decision_seconds": {
+  "development": {
+   "LSM+": {
+    "p95": 0.000425,
+    "max": 0.032082
+   },
+   "Swap, newest": {
+    "p95": 0.002325,
+    "max": 0.0069
+   },
+   "Swap, least value": {
+    "p95": 0.003069,
+    "max": 0.014731
+   },
+   "Swap, smallest": {
+    "p95": 0.006086,
+    "max": 0.027171
+   },
+   "Swap, best-placed receiver": {
+    "p95": 0.007309,
+    "max": 0.029396
+   },
+   "No swaps, newest": {
+    "p95": 0.001966,
+    "max": 0.005929
+   },
+   "No swaps, least value": {
+    "p95": 0.002908,
+    "max": 0.082715
+   },
+   "No swaps, smallest": {
+    "p95": 0.005738,
+    "max": 0.05102
+   },
+   "No swaps, best-placed receiver": {
+    "p95": 0.006956,
+    "max": 0.054323
+   },
+   "NEXUS": {
+    "p95": 0.550814,
+    "max": 9.762343
+   }
+  }
+ },
+ "processes": 4
+}
