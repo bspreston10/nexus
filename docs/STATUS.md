@@ -1,21 +1,20 @@
 # Status
 
-**V1 is complete.** The owner signed off all four phases on 23 December 2026: GAIA and the ledger;
-FIFO, LSM and LSM+; NEXUS; and the experiments. Findings are in [RESULTS.md](RESULTS.md).
+**Phase 5 (a better simple rule): finished, Gate 5 passed, awaiting the owner's sign-off.** V1,
+Phases 1 to 4, was signed off on 23 December 2026. Findings are in [RESULTS.md](RESULTS.md).
 
-| Gate 4 condition | Evidence |
+| Gate 5 condition | Evidence |
 | --- | --- |
-| A saved manifest reproduces identical outputs | `python -m study verify evaluation` repeated all 2,000 scenario-days. All 10,000 rows matched, journals included |
-| Primary result, interval, guardrail and limits are reported | [RESULTS.md](RESULTS.md) |
+| The rule is correct | `tests/test_swap.py`: hand-worked cases, and 1,000 random queues for each of the four versions against every possible batch. Eleven bugs planted in copies of the rule were each caught, two of them only after cases were added |
+| V1 is undisturbed | Gates 1 to 3 pass. On the new code, 20 of V1's saved days, one in every hundred, still reproduce exactly |
+| The test is reproducible | `python -m study verify challenge` repeated all 200 days. All 600 rows matched |
+| The finding is reported | [RESULTS.md](RESULTS.md#could-a-better-simple-rule-do-as-well) |
 
-**Other checks**
+The headline cut, bank tail and intervals of the test were also recomputed from `days.csv` by
+separate code with other random draws, and agreed.
 
-- Gates 1 to 3 still pass on the final code.
-- The headline cut, bank tail and intervals were recomputed from `days.csv` by separate code with
-  other random draws. The estimates were identical and the intervals agreed to within 0.05 points.
-- `verify` could have passed on rows left by an earlier check. The evaluation's repeat started from
-  an empty folder. Now a successful check clears its folder, and a test shows that one changed value
-  is caught.
+**V1's Gate 4.** All 2,000 days were repeated from the manifest with V1's own code, at commit
+`22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
+and still compares every value.
 
-**Next:** nothing is approved beyond Phase 4. The most useful follow-up would be a stronger simple
-rule to challenge NEXUS (see [RESULTS.md](RESULTS.md#could-a-simpler-rule-do-as-well-exploratory)).
+**Next:** nothing is approved beyond Phase 5.

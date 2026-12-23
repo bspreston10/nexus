@@ -23,12 +23,13 @@ economy ──▶ engine ──snapshot──▶ policy
 | `gaia.audit` | Checks accumulated balances against each other and against unpaid payments |
 | `nexus.fifo` | FIFO. Proposes an ordered list |
 | `nexus.lsm` | LSM and LSM+. Propose a simultaneous batch |
+| `nexus.swap` | The simple rule that challenges NEXUS. Proposes a simultaneous batch, with no solver |
 | `nexus.optimizer` | NEXUS. Runs LSM+, then two solver stages, and proposes the best batch found |
-
 | `study.runner` | Runs every policy on the same days, resumes after an interruption, saves results and the manifest |
 | `study.metrics` | Works out a day's metrics from its journal alone |
 | `study.stats` | Intervals from resampling days, and the decision rule |
 | `study.report` | Writes `summary.md` from the saved files |
+| `study.challenge` | Chooses a simple rule, then tests NEXUS against it |
 
 `gaia` and `nexus` may import `contract`, never each other. A test enforces this. `study` may import
 all three. `probes/` holds exploratory scripts that nothing else depends on.

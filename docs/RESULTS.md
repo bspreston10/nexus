@@ -5,11 +5,14 @@
 tenth of banks fell by 9.5 percentage points (8.7 to 10.3), so the guardrail held. By the rule fixed
 in [SPEC.md](SPEC.md) before any result was seen, this is a material improvement.
 
+Against a better simple rule, designed later to challenge it, the cut was 16.5% (15.6 to 17.4). See
+[below](#could-a-better-simple-rule-do-as-well).
+
 This holds for simulated banks that do not react to the policy. It does not predict savings in CHAPS
 or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
-unless it is marked exploratory.
+unless it is marked exploratory or another source is named.
 
 ## Base case
 
@@ -82,15 +85,43 @@ best that exists.
 | Decisions every 10 minutes | 92.0% |
 | 10 banks | 93.2% |
 
-## Could a simpler rule do as well? (exploratory)
+## Could a better simple rule do as well?
 
-LSM+ adds back the oldest dropped payment first, though the outcome is weighted by value. A rule that
-favours large payments might therefore close the gap. On 40 development days, adding back the largest
-first cut delay by only 0.5% (−0.2 to 1.1). NEXUS cut it by a further 26.3% (24.1 to 28.5).
+**Not the best of the four tested. NEXUS still cut delay by 16.5% (15.6 to 17.4) against it.** Delay
+at the worst-served tenth of banks was 6.5 points lower (5.9 to 7.1). By the same rule as before, with
+the same 5% bar, the solver earns its place against these rules. The test followed
+[a plan](PLAN_SIMPLE_RULE.md) approved beforehand.
 
-That rules out one simple rule, not all of them. LSM+ and this rule share the same first step, which
-drops each short bank's newest payments. A rule that also revisits that step was not tested, and is
-the most useful next challenge to this result.
+The simple rule still matters. It has no solver, and it closed 47% (44 to 50) of the gap between LSM+
+and NEXUS. So nearly half of what NEXUS gains over LSM+ can be had without one.
+
+Averages over 200 new base-case days:
+
+| Policy | Delay | Delay, worst tenth of banks | Value settled | Passed 10+ times | 95% of decisions within |
+| --- | --- | --- | --- | --- | --- |
+| LSM+ | 0.513 | 0.778 | 46.7% | 22.5% | 0.0004 s |
+| Simple rule | 0.447 | 0.742 | 54.9% | 21.9% | 0.007 s |
+| NEXUS | 0.374 | 0.678 | 65.2% | 16.6% | 0.44 s |
+
+- **How the rule works.** When a bank is short, it drops the payment whose receiver would have the
+  most reserves left. It then adds back the largest that fit, and swaps in larger ones where it can.
+- **How it was chosen.** It had the lowest delay of four versions on 40 separate development days. Its
+  swap step made no measurable difference there.
+- **NEXUS had less delay on all 200 days,** by 1% to 33%. On 6 of them the cut was under 5%.
+- **The most-overtaken payment is still worse under NEXUS:** passed by 681 newer ones, against 433
+  under the rule.
+- **More reserves shrink the advantage.** On V1's days, NEXUS's cut against the rule was 21.7% with
+  reserves of 2% of daily value and 6.2% (5.3 to 7.0) with 12%. It stayed above 5%, interval included,
+  in all 18 variants. These figures are descriptive, because the rule was chosen on the base case
+  alone.
+- **V1's main result held up on new days:** NEXUS cut delay by 27.2% (26.1 to 28.3) against LSM+.
+
+This does not show that no simple rule can match NEXUS. All four versions share one design. An earlier
+exploratory check of an even simpler rule, LSM+ with the largest payments added back first, cut
+delay by only 0.5% (−0.2 to 1.1).
+
+Tables: [test](../results/challenge/summary.md), [V1's days](../results/comparison/summary.md),
+[choice of rule](../results/choice/summary.md).
 
 ## Limits
 
@@ -117,6 +148,13 @@ This repeats the whole run, which takes about four hours on four cores:
 
 ```bash
 uv run python -m study verify evaluation
+```
+
+The test of the simple rule was also repeated in full, and all 600 rows matched. This takes about 20
+minutes:
+
+```bash
+uv run python -m study verify challenge
 ```
 
 The exploratory figures come from two scripts, which take a few minutes each:

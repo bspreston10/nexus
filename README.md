@@ -7,8 +7,9 @@ The research question: does choosing payments by optimization settle them sooner
 reserves, than simple rules do?
 
 **Answer, in this simulation: yes.** NEXUS cut value-weighted delay by 25.7% (95% interval 24.6 to
-26.9) against LSM+, the strongest simple rule in the study. The worst-served banks gained too. The
-banks are synthetic and do not react to the rule, so this does not predict savings in a real system.
+26.9) against LSM+, the strongest simple rule in the original study. Against a better rule designed to
+challenge it, the cut was still 16.5% (15.6 to 17.4). The worst-served banks gained in both. The banks
+are synthetic and do not react to the rule, so this does not predict savings in a real system.
 
 | Document | Holds |
 | --- | --- |
