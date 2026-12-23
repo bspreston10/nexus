@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import tomllib
 from pathlib import Path
 
@@ -56,6 +57,7 @@ def verify(name: str, every: int, processes: int) -> None:
     ]
     if wrong:
         raise SystemExit(f"{len(wrong)} of {len(rows)} rows differ, first {wrong[0]}")
+    shutil.rmtree(runner.ROOT / "runs" / f"{name}-check")  # so the next check starts afresh
     print(f"{len(rows)} of {len(saved)} rows reproduced exactly, journals included")
 
 

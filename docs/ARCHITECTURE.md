@@ -9,7 +9,7 @@ economy ──▶ engine ──snapshot──▶ policy
             ledger ◀──proposal─────┘
               │
               ▼
-            journal ──▶ audit, rebuild, metrics (Phase 4)
+            journal ──▶ audit, rebuild, metrics
 ```
 
 | Module | Job |
@@ -25,7 +25,13 @@ economy ──▶ engine ──snapshot──▶ policy
 | `nexus.lsm` | LSM and LSM+. Propose a simultaneous batch |
 | `nexus.optimizer` | NEXUS. Runs LSM+, then two solver stages, and proposes the best batch found |
 
-`gaia` and `nexus` may import `contract`, never each other. A test enforces this.
+| `study.runner` | Runs every policy on the same days, resumes after an interruption, saves results and the manifest |
+| `study.metrics` | Works out a day's metrics from its journal alone |
+| `study.stats` | Intervals from resampling days, and the decision rule |
+| `study.report` | Writes `summary.md` from the saved files |
+
+`gaia` and `nexus` may import `contract`, never each other. A test enforces this. `study` may import
+all three. `probes/` holds exploratory scripts that nothing else depends on.
 
 FIFO RTGS and FIFO at decision times are the same policy on different clocks. `rtgs_times` in
 `gaia.engine` gives the first a decision after every release, which is the only event that can
@@ -86,6 +92,21 @@ Modeling assumptions:
 - All customers of one bank are one entity, holding goods equal to their opening loans.
 - Loans are each bank's balancing item. The central bank's securities equal total reserves, and
   their issuer is not modeled.
+
+## A study run
+
+`scenarios/study.toml` lists the scenarios and days. Finished days go to `runs/<name>/`, which Git
+ignores. The finished run goes to `results/<name>/`:
+
+| File | Holds |
+| --- | --- |
+| `days.csv` | One row per scenario, day and policy, with fingerprints of the inputs and the journal |
+| `manifest.json` | Every setting, the days, the package versions, and hashes of the source and `days.csv` |
+| `timing.json` | Decision times. They vary between runs, so they are kept apart |
+| `summary.md` | Generated tables |
+
+`python -m study verify NAME` reruns the days from the manifest alone and compares every value in
+`days.csv`.
 
 ## Reproducibility
 

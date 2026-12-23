@@ -6,10 +6,18 @@ queued payments to settle. Only GAIA's ledger can move money.
 The research question: does choosing payments by optimization settle them sooner, for the same
 reserves, than simple rules do?
 
-GAIA, its ledger, the baseline policies (FIFO, LSM and LSM+) and the NEXUS optimizer are built. The
-experiments that compare them are not. See
-[docs/STATUS.md](docs/STATUS.md) for progress and [docs/SPEC.md](docs/SPEC.md) for the approved
-requirements.
+**Answer, in this simulation: yes.** NEXUS cut value-weighted delay by 25.7% (95% interval 24.6 to
+26.9) against LSM+, the strongest simple rule in the study. The worst-served banks gained too. The
+banks are synthetic and do not react to the rule, so this does not predict savings in a real system.
+
+| Document | Holds |
+| --- | --- |
+| [RESULTS.md](docs/RESULTS.md) | Findings, costs and limits |
+| [SPEC.md](docs/SPEC.md) | The approved question, policies, experiment and gates |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built, and the accounting |
+| [DECISIONS.md](docs/DECISIONS.md) | Choices made and why |
+| [RESEARCH.md](docs/RESEARCH.md) | Prior work |
+| [STATUS.md](docs/STATUS.md) | Progress |
 
 ## Run it
 
@@ -28,3 +36,11 @@ Run only the quick tests (about half a minute):
 ```bash
 uv run pytest -m "not gate"
 ```
+
+Repeat one evaluation day in every 100 and compare it with the saved results (a few minutes):
+
+```bash
+uv run python -m study verify evaluation --every 100
+```
+
+Leave out `--every 100` to repeat all 2,000 days. That takes about four hours on four cores.

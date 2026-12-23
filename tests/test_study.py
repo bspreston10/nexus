@@ -233,6 +233,16 @@ def test_a_saved_run_reproduces_and_resumes(
 
     cli.verify("t", 1, 2)
     assert "20 of 20 rows reproduced" in capsys.readouterr().out
+    assert not (tmp_path / "runs" / "t-check").exists()
+
+    # One changed digit is caught even when the manifest vouches for the file.
+    good_rows, good_manifest = (path.parent / "days.csv").read_bytes(), path.read_text()
+    altered = [r | {"drawn": r["drawn"] + (k == 7)} for k, r in enumerate(rows)]
+    runner.save("t", tasks, altered, timing)
+    with pytest.raises(SystemExit, match="1 of 20 rows differ"):
+        cli.verify("t", 1, 2)
+    (path.parent / "days.csv").write_bytes(good_rows)
+    path.write_text(good_manifest)
 
     csv = path.parent / "days.csv"
     csv.write_text(csv.read_text().replace(",LSM,", ",LSM ,", 1))

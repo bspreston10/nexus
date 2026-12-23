@@ -23,7 +23,7 @@ markers = ["gate: the full-size run of a phase gate"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "probes"]
 mypy_path = "src"
 
 [tool.ruff]
