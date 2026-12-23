@@ -109,14 +109,17 @@ the most useful next challenge to this result.
 
 ## Reproduce it
 
-A full repeat from the saved manifest is in progress. Until it finishes, treat these figures as
-unconfirmed.
+All 2,000 scenario-days were run a second time from the saved manifest. Every one of the 10,000 rows
+matched exactly, including the fingerprint of each day's journal. Both runs used the same machine,
+code and package versions. Other hardware has not been tried.
+
+This repeats the whole run, which takes about four hours on four cores:
 
 ```bash
 uv run python -m study verify evaluation
 ```
 
-The exploratory figures come from two scripts:
+The exploratory figures come from two scripts, which take a few minutes each:
 
 ```bash
 uv run python probes/who_waits.py
