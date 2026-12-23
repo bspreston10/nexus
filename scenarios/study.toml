@@ -5,6 +5,12 @@ base = "base.toml"
 first_day = 0
 days = 30
 
+[evaluation]  # fixed after the pilot and before any of these days were run (D-26, D-27)
+first_day = 1000
+base_days = 200
+days = 100  # each variant
+target_delay = 0.48
+
 [variants]
 "reserves 2%" = { reserve_share = 0.02 }
 "reserves 6%" = { reserve_share = 0.06 }

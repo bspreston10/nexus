@@ -48,3 +48,7 @@ The owner confirmed D-13 on 23 December 2026. D-21 to D-25 were fixed before any
 | D-23 | Concentrated reserves follow size^1.5, more and less concentrated banks follow rank^-1.5 and rank^-0.5, and larger shocks double the log spread | The spec names these cases without numbers |
 | D-24 | Late arrivals make the arrival rate rise in a straight line from zero, so half the payments come in the last 29% of the day | One simple case of late inflows |
 | D-25 | Two more variants change the amount spread to 1.0 and 2.0 | Agreed with the owner alongside D-13. A few very large payments could drive the result |
+| D-26 | The evaluation uses days 1000 to 1199 for the base case, and the first 100 of them for each variant | From the pilot, 200 days should give about ±1.4 points on the primary result and 100 days about ±2.0, against a goal of ±2.5. The spec's 200-day minimum is applied to the base case, the only one that tests the hypothesis. Fewer variant days make it practical to repeat the entire run |
+| D-27 | Target D for the lowest-budget table is 0.48 | LSM+ averaged 0.474 in the pilot, rounded up. The table then shows the reserves each policy needs to match LSM+ in the base case |
+
+D-26 and D-27 were fixed after the pilot and committed before any evaluation day was run.
