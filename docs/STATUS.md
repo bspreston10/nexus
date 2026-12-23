@@ -1,7 +1,7 @@
 # Status
 
-**Phase 5 (a better simple rule): finished, Gate 5 passed, awaiting the owner's sign-off.** V1,
-Phases 1 to 4, was signed off on 23 December 2026. Findings are in [RESULTS.md](RESULTS.md).
+**All five phases are complete.** The owner signed off V1 (Phases 1 to 4) and Phase 5, the test
+against a better simple rule, on 23 December 2026. Findings are in [RESULTS.md](RESULTS.md).
 
 | Gate 5 condition | Evidence |
 | --- | --- |
