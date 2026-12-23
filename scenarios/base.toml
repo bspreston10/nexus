@@ -1,0 +1,14 @@
+# Base case approved in Phase 0. Entries marked * were not set there and are provisional:
+# confirm them before the Phase 4 pilot (docs/DECISIONS.md, D-13).
+name = "base"
+seed = 20261223
+banks = 20
+size_exponent = 1.0
+mean_payments = 2000
+mean_amount = 100_000_000  # * one million currency units, in minor units
+amount_log_sd = 1.5        # *
+shock_log_sd = 0.5         # *
+day_seconds = 36_000       # 10 hours
+decision_seconds = 300     # 5 minutes
+reserve_share = 0.04
+equity_share = 0.10        # * does not affect settlement

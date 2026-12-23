@@ -1,0 +1,73 @@
+# Architecture
+
+Policies receive an immutable snapshot and return a proposal. Only the ledger can change a balance.
+
+```
+economy ──▶ engine ──snapshot──▶ policy
+              │                    │
+              ▼                    │
+            ledger ◀──proposal─────┘
+              │
+              ▼
+            journal ──▶ audit, rebuild, metrics (Phase 4)
+```
+
+| Module | Job |
+| --- | --- |
+| `contract` | Types shared by both sides: `Obligation`, `Snapshot`, `Proposal`, `Receipt`, `Policy` |
+| `gaia.scenario` | Settings from TOML. Every value must be present |
+| `gaia.economy` | Draws a day's trades and opening balances from separate seeded streams |
+| `gaia.engine` | Runs events in a fixed order and calls the policy |
+| `gaia.ledger` | Checks requests and posts them, or rejects them without effect |
+| `gaia.journal` | Double-entry records, legal status changes, saving, loading and rebuilding |
+| `gaia.audit` | Checks accumulated balances against each other and against unpaid payments |
+
+`gaia` and `nexus` (Phase 2) may import `contract`, never each other.
+
+## Contracts
+
+- **Version** is the number of journal records. Any new event makes an older snapshot stale, so a
+  replayed proposal is always rejected.
+- **Commit checks** run in this order: open, version, authority, mode, non-empty, unique, known,
+  eligible, funded. The first failure is the reason returned.
+- **Ordered** batches must fund every step. **Simultaneous** batches must leave every bank at or
+  above zero at the end. Each payment keeps its own postings either way.
+- **Rejections** append nothing to the journal. The engine logs them separately.
+- **Errors, not rejections:** time running backwards, or a record that would break the books, raises
+  an exception because it can only be a defect.
+- **Same instant:** recognitions, releases, decision and commit, cutoff. Payment ID breaks ties.
+
+## Payment states
+
+`recognized → eligible → settled → final`, or `residual` if unpaid at cutoff.
+
+Release is the event that makes a payment eligible. "Selected" (clearing) exists only as a proposal
+in the decision log, because it moves no money. Settlement and finality are separate journal
+records, posted together in V1.
+
+## Entries for a payment of 10 from Bank A to Bank B
+
+Customer Alpha banks at A and buys from customer Beta, who banks at B.
+
+| Step | Alpha | Bank A | Bank B | Beta | Central bank |
+| --- | --- | --- | --- | --- | --- |
+| Recognition | Dr goods, Cr trade payable | | | Dr trade receivable, Cr sales | |
+| Release | Dr payment in transit, Cr deposit | Dr deposits, Cr interbank payable | Dr interbank receivable, Cr pending credit | | |
+| Settlement | Dr trade payable, Cr payment in transit | Dr interbank payable, Cr reserves | Dr reserves, Cr interbank receivable; Dr pending credit, Cr deposits | Dr deposit, Cr trade receivable | Dr A's reserve account, Cr B's |
+
+At cutoff an unpaid payment posts nothing. Its release entries remain as the residual claim.
+
+Modeling assumptions:
+
+- Release makes A's debt to B unconditional. Real legal and accounting treatment can differ.
+- The seller's cost of goods is left out.
+- All customers of one bank are one entity, holding goods equal to their opening loans.
+- Loans are each bank's balancing item. The central bank's securities equal total reserves, and
+  their issuer is not modeled.
+
+## Reproducibility
+
+`Day.fingerprint` identifies a day's inputs and `journal.fingerprint` identifies its outcome. Both
+are SHA-256 over canonical JSON. Payment amounts pass through floating-point math before rounding,
+so another platform or NumPy version could draw different inputs. Compare input fingerprints before
+comparing results.

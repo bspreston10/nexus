@@ -1,0 +1,37 @@
+# Research notes
+
+Choosing the best set of queued payments under fixed liquidity is a known problem, so V1 is not new
+in kind. Its contribution would be a controlled breakdown of where any gain comes from, and who
+waits longer for it.
+
+Sources were read on 23 December 2026.
+
+| Source | Finding used here |
+| --- | --- |
+| [CHAPS LSM guide, 2021](https://www.bankofengland.co.uk/-/media/boe/files/payments/liquidity-saving-mechanism-user-guide.pdf), pp. 5–6, 15 | Matched payments settle gross and simultaneously, legally distinct from netting. Unfunded payments are dropped from the bottom of a sorted list. Early submission is a key benefit. A better algorithm was already planned |
+| [Bank of England, 2014](https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/2014/how-has-the-liquidity-saving-mechanism-reduced-banks-intraday-liquidity-costs-in-chaps.pdf) | Intraday liquidity averaged about £21.2bn before the LSM and £16.9bn after, on about £280bn of daily payments: roughly 7.6% and 6.0% |
+| [Galbiati and Soramäki, 2010](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2010/liquidity-saving-mechanisms-and-bank-behaviour.pdf), pp. 6, 9 | Selecting the largest payable set is computationally hard. With a strict payment order an exact method exists, credited to Bech and Soramäki |
+| [McMahon et al., 2023](https://arxiv.org/abs/2209.15392) | Reordering batches of 70 payments saved an average of C$240m in daily liquidity on Canadian data, against original order |
+| [Garratt et al., BIS, 2025](https://www.bis.org/publications/working-paper-1318-auction-based-liquidity-saving-mechanisms) | Many LSMs use fast heuristics that are generally suboptimal. The paper replaces them with auctions |
+
+Bech and Soramäki's own paper could not be opened. Its result is cited through Galbiati and
+Soramäki, and proved separately below.
+
+## Why queue order decides the result
+
+**Claim.** If each bank's payments must settle in queue order, LSM finds the largest payable batch.
+
+**Proof.** Take any payable batch that respects queue order. Suppose LSM's first mistake is to drop
+one of its payments, sent by bank i. That batch then holds all of i's outgoing payments still in
+LSM's set, and no more incoming ones. So i would be short in that batch too, a contradiction. LSM's
+result therefore contains every payable batch that respects the order.
+
+**When order may be broken.** Bank A holds 10 and owes B 4, 7, 5 and 3, oldest first. FIFO and LSM
+settle 4. LSM+ settles 4 and 5. NEXUS settles 7 and 3, and leaves the oldest payment unpaid.
+
+## Limits of V1
+
+- Banks do not react to the policy, so V1 misses the early-submission benefit of a real LSM.
+- Settling the most value now can drain a bank that needs those reserves later. NEXUS can therefore
+  lose over a whole day even though it wins each decision.
+- Payments are synthetic.
