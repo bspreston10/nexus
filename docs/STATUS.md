@@ -1,22 +1,22 @@
 # Status
 
-**Phases 1 to 5 are complete and signed off. Phase 6 is under way:** does NEXUS still win when banks
-choose their own reserves? The owner approved the [plan](PLAN_BANK_REACTION.md) on 24 December 2026.
+**Phases 1 to 5 are complete and signed off. Phase 6 is finished but did not fully pass its gate.** It
+asked whether NEXUS still wins when banks choose their own reserves. The [plan](PLAN_BANK_REACTION.md)
+was approved and carried out on 24 December 2026. **The result is inconclusive** and
+[reported as such](RESULTS.md#what-if-banks-choose-their-own-reserves).
 
-| Phase 6 step | State |
-| --- | --- |
-| Build banks' costs and the search | Done, tested |
-| Set the price of reserves | Done: 0.85, the top of the range tried |
-| Settle LSM+ and the simple rule | Done, from both starting points |
-| Settle NEXUS | Done, from both starting points |
-| Freeze the price, levels and days | Done: D-32 to D-35 in [DECISIONS.md](DECISIONS.md) |
-| Test on 200 new days | Done. **Inconclusive:** the simple rule's levels were not settled there |
-| Repeat the test | Running |
+| Gate 6 condition | Met? | Evidence |
+| --- | --- | --- |
+| The costs are right | Yes | `tests/test_reaction.py`: a hand-worked day, and a separate calculation from the journal on random days |
+| The search is right | Yes | The same file: made-up games with one, two and no settled outcomes. Of eleven bugs planted in copies of the module, ten were caught. The other still settled correctly, and a stronger version of it is now caught |
+| Levels are settled on the test days | **No** | LSM+ and NEXUS stay within 1%. The simple rule does not, at 1.21% and 1.18% |
+| Earlier phases are undisturbed | Yes | All 175 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows and 30 of Phase 5's 600 were repeated and matched |
+| The finding is reproducible and reported | Yes | `python -m study.reaction_study verify` repeated the test from scratch. All 8,200 rows matched |
 
-Search results so far are in [results/reaction-search](../results/reaction-search/summary.md). They
-use development days, so they are not findings.
+The four cuts in total cost, the bank tails and the one-bank savings were also recomputed from
+`days.csv` by separate code with other random draws, and agreed.
 
-Findings from the earlier phases are in [RESULTS.md](RESULTS.md).
+Earlier findings are in [RESULTS.md](RESULTS.md).
 
 | Gate 5 condition | Evidence |
 | --- | --- |
@@ -32,5 +32,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** finish the repeat, check the rest of Gate 6 and ask the owner how to proceed. The finding is
-in [RESULTS.md](RESULTS.md#what-if-banks-choose-their-own-reserves).
+**Next:** nothing further is approved. The owner decides whether to accept Phase 6 as inconclusive and
+whether to plan a second test, with the simple rule's levels chosen on more days.

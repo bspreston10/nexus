@@ -218,6 +218,13 @@ minutes:
 uv run python -m study verify challenge
 ```
 
+The test with chosen reserves was repeated in full too, and all 8,200 rows matched. This takes about
+four hours:
+
+```bash
+uv run python -m study.reaction_study verify
+```
+
 The exploratory figures come from three scripts. The first two take a few minutes each. The third is
 quick only if the search's saved runs are still in `runs/`, and otherwise takes over an hour:
 
