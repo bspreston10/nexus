@@ -17,4 +17,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** nothing is approved beyond Phase 5.
+**Next:** nothing is approved beyond Phase 5. A [draft plan](PLAN_BANK_REACTION.md) to let banks choose
+their reserves awaits the owner.
