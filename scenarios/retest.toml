@@ -1,0 +1,14 @@
+# The second test of banks that choose their own reserves. See docs/PLAN_REACTION_RETEST.md.
+# The simple rule and the price are those of reaction.toml.
+
+[search]  # new development days, never used in a result. For the simple rule and LSM+
+seed = 1
+first_day = 4000
+days = 1000
+first_look = 200  # days used to get close, before all 1,000 settle it
+starts = [4, 13]  # every bank at 1%, and every bank at 12% (positions in LEVELS)
+
+[test]  # new base-case days
+first_day = 5000
+days = 200          # for comparing costs
+check_days = 2000   # for checking that the simple rule's and LSM+'s levels are settled

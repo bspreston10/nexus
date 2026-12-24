@@ -1,6 +1,7 @@
 # Plan: a second test of banks that choose their own reserves
 
-**Draft, awaiting the owner. Nothing here has been run.** It repeats the test in
+**Approved by the owner on 24 December 2026.** Choices made along the way are D-36 and later in
+[DECISIONS.md](DECISIONS.md). It repeats the test in
 [PLAN_BANK_REACTION.md](PLAN_BANK_REACTION.md) with one weakness repaired. Costs, size groups, reserve
 levels, price and terms are as defined there.
 
@@ -91,7 +92,8 @@ days the interval should be about ±1 point.
 
 ## Changes to the code
 
-A second plan file in `scenarios/`, and changes to `study.reaction_study` so that it can run either test.
+A second plan file in `scenarios/`, a small module, `study.reaction_retest`, and changes to
+`study.reaction_study` so that both tests are judged by the same code.
 Banks' costs, the search method and the policies stay as they are, so the first test still reproduces. No
 new dependency.
 

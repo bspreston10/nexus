@@ -1,9 +1,20 @@
 # Status
 
-**Phases 1 to 5 are complete and signed off. Phase 6 did not fully pass its gate, and the owner accepted
-it as inconclusive** on 24 December 2026. It asked whether NEXUS still wins when banks choose their own reserves. The [plan](PLAN_BANK_REACTION.md)
-was approved and carried out on 24 December 2026. **The result is inconclusive** and
-[reported as such](RESULTS.md#what-if-banks-choose-their-own-reserves).
+**Phases 1 to 5 are complete and signed off. Phase 6 is accepted as inconclusive. Phase 7, a second test
+of the same question, is under way.** The owner accepted Phase 6 and approved the
+[plan for the second test](PLAN_REACTION_RETEST.md) on 24 December 2026.
+
+| Phase 7 step | State |
+| --- | --- |
+| Build the averaged check and the early stop | Done. Ten faults planted in copies are each caught, three of them only after the tests were tightened |
+| Choose the simple rule's and LSM+'s levels on 1,000 days | Running |
+| Freeze, check the rule on 2,000 days, test, repeat | Not started |
+
+## Phase 6
+
+Does NEXUS still win when banks choose their own reserves? The result is
+[inconclusive](RESULTS.md#what-if-banks-choose-their-own-reserves), because one gate condition was not
+met ([plan](PLAN_BANK_REACTION.md)).
 
 | Gate 6 condition | Met? | Evidence |
 | --- | --- | --- |
@@ -16,7 +27,9 @@ was approved and carried out on 24 December 2026. **The result is inconclusive**
 The four cuts in total cost, the bank tails and the one-bank savings were also recomputed from
 `days.csv` by separate code with other random draws, and agreed.
 
-Earlier findings are in [RESULTS.md](RESULTS.md).
+## Earlier phases
+
+Findings are in [RESULTS.md](RESULTS.md).
 
 | Gate 5 condition | Evidence |
 | --- | --- |
@@ -32,5 +45,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** the owner decides on a [draft plan](PLAN_REACTION_RETEST.md) for a second test. Nothing in it
-is approved or run.
+**Next:** freeze the levels once the search ends. Stop and ask if the total would pass 12 hours.

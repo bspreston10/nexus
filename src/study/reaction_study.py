@@ -58,17 +58,17 @@ class Settled:
         return reserve_share(self.profile) if self.profile else float("nan")
 
 
-def record(name: str, found: Sequence[Settled]) -> None:
+def record(name: str, found: Sequence[Settled], folder: Path = SEARCH) -> None:
     """Adds to `search.json`, replacing an earlier entry of the same name."""
-    SEARCH.mkdir(parents=True, exist_ok=True)
-    path = SEARCH / "search.json"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "search.json"
     everything = json.loads(path.read_text()) if path.exists() else {}
     everything[name] = [asdict(s) for s in found]
     path.write_text(json.dumps(everything, indent=1) + "\n")
 
 
-def recorded(name: str) -> list[Settled]:
-    entries = json.loads((SEARCH / "search.json").read_text()).get(name, [])
+def recorded(name: str, folder: Path = SEARCH) -> list[Settled]:
+    entries = json.loads((folder / "search.json").read_text()).get(name, [])
     return [
         Settled(
             **{
@@ -151,17 +151,29 @@ def test_rows(lab: Lab) -> list[dict[str, Any]]:
         cells = cells_at(policy, seed, day, profile)
         for cell, row in zip(cells, lab.run(cells), strict=True):
             moved = [b for b in range(20) if cell.levels[b] != cells[0].levels[b]]
-            line: dict[str, Any] = {
-                "policy": policy,
-                "profile": " ".join(map(str, profile)),
-                "day": day,
-                "mover": moved[0] if moved else "",
-                "level": f"{cell.levels[moved[0]]:g}" if moved else "",
-            }
-            for name in LISTS:
-                line[name] = " ".join(str(row[name][b]) for b in (moved or range(20)))
-            out.append(line | {name: row[name] for name in SINGLES})
+            level = f"{cell.levels[moved[0]]:g}" if moved else ""
+            out.append(line(policy, profile, day, row, moved, level))
     return out
+
+
+def line(
+    policy: str,
+    profile: Profile,
+    day: int,
+    row: Mapping[str, Any],
+    moved: Sequence[int] = (),
+    level: str = "",
+) -> dict[str, Any]:
+    """One row of `days.csv`."""
+    return {
+        "policy": policy,
+        "profile": " ".join(map(str, profile)),
+        "day": day,
+        "mover": moved[0] if moved else "",
+        "level": level,
+        **{name: " ".join(str(row[name][b]) for b in (moved or range(20))) for name in LISTS},
+        **{name: row[name] for name in SINGLES},
+    }
 
 
 def save_test(rows: Sequence[Mapping[str, Any]]) -> None:
@@ -202,10 +214,10 @@ def verify(processes: int) -> None:
 type Rows = list[dict[str, Any]]
 
 
-def read_test() -> dict[tuple[str, Profile], dict[int, Rows]]:
+def read_test(folder: Path | None = None) -> dict[tuple[str, Profile], dict[int, Rows]]:
     """By policy and outcome, then day: the rows in the order of `cells_at`."""
     found: dict[tuple[str, Profile], dict[int, Rows]] = {}
-    for r in runner.read_rows(TEST / "days.csv"):
+    for r in runner.read_rows((folder or TEST) / "days.csv"):
         profile = tuple(int(k) for k in r["profile"].split())
         row: dict[str, Any] = dict(r)
         for name in LISTS:
@@ -235,16 +247,49 @@ def daily(days: Mapping[int, Rows], what: str, price: float = 0) -> list[float]:
 
 def write_test() -> Path:
     price = json.loads((TEST / "manifest.json").read_text())["price"]
-    data, s = read_test(), base()
+    data = read_test()
+    unrest = {
+        key: max(max(options.values()) for options in savings(days, key[1], price))
+        for key, days in data.items()
+    }
+    calm = all(x <= TOLERANCE for x in unrest.values())
+    settled = [
+        "## Are the levels still settled?\n",
+        f"The most one bank saves by moving one level alone. The limit is {pct(TOLERANCE, 0)}.\n",
+        grid(
+            ("Outcome", "Largest saving", "Settled"),
+            [(outcome(k), pct(x, 2), "yes" if x <= TOLERANCE else "NO") for k, x in unrest.items()],
+        ),
+    ]
+    path = TEST / "summary.md"
+    path.write_text("\n".join(judged("study.reaction_study", data, price, calm, settled)))
+    return path
+
+
+def outcome(key: tuple[str, Profile]) -> str:
+    return f"{key[0]} ({levels_text(key[1])})"
+
+
+def judged(
+    module: str,
+    data: Mapping[tuple[str, Profile], Mapping[int, Rows]],
+    price: float,
+    calm: bool,
+    settled: Sequence[str],
+) -> list[str]:
+    """The report on a test. `calm` says whether the levels passed their check, and `settled` is
+    the section that shows it.
+    """
+    s = base()
     size = expected_value(s)
     lsm, rule, nexus = policies()
-    names = {key: f"{key[0]} ({levels_text(key[1])})" for key in data}
+    names = {key: outcome(key) for key in data}
     inputs = [{d: rows[0]["due"] for d, rows in days.items()} for days in data.values()]
     if any(i != inputs[0] for i in inputs):
         raise ValueError("the policies did not face the same payments")
     out = [
         "# When banks choose their own reserves\n",
-        "Generated by `python -m study.reaction_study report`. Do not edit.\n",
+        f"Generated by `python -m {module} report`. Do not edit.\n",
         "Brackets hold 95% intervals from resampling whole days. A positive cut is an improvement. "
         "A positive tail change is worse for the worst banks. Costs are per unit of expected daily "
         "value, in days.\n",
@@ -300,23 +345,9 @@ def write_test() -> Path:
         out.append(
             grid(("From", "To", "Cut in total cost", "Cut in delay", "Bank tail, points"), rows)
         )
-    unrest = {
-        key: max(max(options.values()) for options in savings(days, key[1], price))
-        for key, days in data.items()
-    }
-    calm = all(x <= TOLERANCE for x in unrest.values())
     agreed = verdicts[0] if len(set(verdicts)) == 1 and calm else "Inconclusive"
     out.append(f"**{rule} → NEXUS under the decision rule: {agreed}.**\n")
-    out.append("## Are the levels still settled?\n")
-    out.append(
-        f"The most one bank saves by moving one level alone. The limit is {pct(TOLERANCE, 0)}.\n"
-    )
-    out.append(
-        grid(
-            ("Outcome", "Largest saving", "Settled"),
-            [(names[k], pct(x, 2), "yes" if x <= TOLERANCE else "NO") for k, x in unrest.items()],
-        )
-    )
+    out.extend(settled)
     out.append("## Cost by size of bank\n")
     lines: list[tuple[str, ...]] = []
     for key, days in data.items():
@@ -328,9 +359,35 @@ def write_test() -> Path:
         if all(rows[0]["proven"] for rows in days.values()):  # blank for policies without a solver
             share = sum(daily(days, "proven")) / sum(daily(days, "decisions"))
             out.append(f"{names[key]}: {pct(share)} of decisions proven optimal.\n")
-    path = TEST / "summary.md"
-    path.write_text("\n".join(out))
-    return path
+    return out
+
+
+def search_table(found: Sequence[Settled]) -> str:
+    return grid(
+        (
+            "Policy",
+            "Price",
+            "Extra days if unpaid",
+            "Start",
+            "Settled levels",
+            "Total reserves",
+            "Most a bank saves by moving",
+            "Levels tried on all days",
+        ),
+        [
+            (
+                s.policy,
+                f"{s.price:g}",
+                f"{s.unpaid:g}",
+                f"{LEVELS[s.start]:g}%",
+                levels_text(s.profile) if s.profile else "none",
+                f"{s.share:.2f}%",
+                "" if s.unrest is None else pct(s.unrest, 2),
+                str(len(s.path)),
+            )
+            for s in found
+        ],
+    )
 
 
 def write_search() -> Path:
@@ -341,33 +398,7 @@ def write_search() -> Path:
     ]
     for name in json.loads((SEARCH / "search.json").read_text()):
         out.append(f"## {name.capitalize() if name == 'price' else name}\n")
-        out.append(
-            grid(
-                (
-                    "Policy",
-                    "Price",
-                    "Extra days if unpaid",
-                    "Start",
-                    "Settled levels",
-                    "Total reserves",
-                    "Most a bank saves by moving",
-                    "Levels tried on all days",
-                ),
-                [
-                    (
-                        s.policy,
-                        f"{s.price:g}",
-                        f"{s.unpaid:g}",
-                        f"{LEVELS[s.start]:g}%",
-                        levels_text(s.profile) if s.profile else "none",
-                        f"{s.share:.2f}%",
-                        "" if s.unrest is None else pct(s.unrest, 2),
-                        str(len(s.path)),
-                    )
-                    for s in recorded(name)
-                ],
-            )
-        )
+        out.append(search_table(recorded(name)))
     out.append(f"**Price used: {chosen_price():g}.**\n")
     path = SEARCH / "summary.md"
     path.write_text("\n".join(out))
