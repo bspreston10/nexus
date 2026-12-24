@@ -30,6 +30,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.stats` | Intervals from resampling days, and the decision rule |
 | `study.report` | Writes `summary.md` from the saved files |
 | `study.challenge` | Chooses a simple rule, then tests NEXUS against it |
+| `study.reaction` | Banks' costs, and the search for reserve levels no bank wants to leave |
+| `study.reaction_study` | Runs that search for each policy, then the test at the frozen levels |
 
 `gaia` and `nexus` may import `contract`, never each other. A test enforces this. `study` may import
 all three. `probes/` holds exploratory scripts that nothing else depends on.

@@ -1,7 +1,20 @@
 # Status
 
-**All five phases are complete.** The owner signed off V1 (Phases 1 to 4) and Phase 5, the test
-against a better simple rule, on 23 December 2026. Findings are in [RESULTS.md](RESULTS.md).
+**Phases 1 to 5 are complete and signed off. Phase 6 is under way:** does NEXUS still win when banks
+choose their own reserves? The owner approved the [plan](PLAN_BANK_REACTION.md) on 24 December 2026.
+
+| Phase 6 step | State |
+| --- | --- |
+| Build banks' costs and the search | Done, tested |
+| Set the price of reserves | Done: 0.85, the top of the range tried |
+| Settle LSM+ and the simple rule | Done, from both starting points |
+| Settle NEXUS | Running. One of two starting points finished |
+| Freeze, test on 200 new days, repeat | Not started |
+
+Search results so far are in [results/reaction-search](../results/reaction-search/summary.md). They
+use development days, so they are not findings.
+
+Findings from the earlier phases are in [RESULTS.md](RESULTS.md).
 
 | Gate 5 condition | Evidence |
 | --- | --- |
@@ -17,5 +30,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** nothing is approved beyond Phase 5. A [draft plan](PLAN_BANK_REACTION.md) to let banks choose
-their reserves awaits the owner.
+**Next:** finish the NEXUS search, then estimate the total computing time. If it passes 12 hours,
+stop and ask the owner before the test.
