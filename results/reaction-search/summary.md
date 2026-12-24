@@ -57,4 +57,11 @@ Development days only. Levels are for the 3 largest banks, the next 5 and the ot
 | Swap, best-placed receiver | 0.85 | 1 | 1% | 10% / 1% / 2% | 5.83% | 0.11% | 3 |
 | Swap, best-placed receiver | 0.85 | 1 | 12% | 16% / 4% / 12% | 12.07% | -0.43% | 8 |
 
+## NEXUS
+
+| Policy | Price | Extra days if unpaid | Start | Settled levels | Total reserves | Most a bank saves by moving | Levels tried on all days |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NEXUS | 0.85 | 0 | 1% | 1% / 0% / 1% | 0.75% | -0.40% | 2 |
+| NEXUS | 0.85 | 0 | 12% | 1% / 0.5% / 0.75% | 0.82% | 0.07% | 4 |
+
 **Price used: 0.85.**

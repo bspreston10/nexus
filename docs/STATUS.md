@@ -8,8 +8,9 @@ choose their own reserves? The owner approved the [plan](PLAN_BANK_REACTION.md) 
 | Build banks' costs and the search | Done, tested |
 | Set the price of reserves | Done: 0.85, the top of the range tried |
 | Settle LSM+ and the simple rule | Done, from both starting points |
-| Settle NEXUS | Running. One of two starting points finished |
-| Freeze, test on 200 new days, repeat | Not started |
+| Settle NEXUS | Done, from both starting points |
+| Freeze the price, levels and days | Done: D-32 to D-35 in [DECISIONS.md](DECISIONS.md) |
+| Test on 200 new days, then repeat | Running |
 
 Search results so far are in [results/reaction-search](../results/reaction-search/summary.md). They
 use development days, so they are not findings.
@@ -30,5 +31,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** finish the NEXUS search, then estimate the total computing time. If it passes 12 hours,
-stop and ask the owner before the test.
+**Next:** finish the test, repeat it, report the result and check Gate 6. The total computing time is
+estimated at 10.5 hours, under the plan's limit of 12.

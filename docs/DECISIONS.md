@@ -72,3 +72,12 @@ before NEXUS was tried with chosen reserves.
 | --- | --- | --- |
 | D-30 | The search ignores savings under 0.5%, half the tolerance | On 40 days a measured saving has a standard error of about 0.5 to 1.2 points. Chasing less than that is chasing noise. It also means settled levels are approximate, so runs from two starting points and the check on the test days matter |
 | D-31 | One bank of each group makes the trial moves each day, and they take turns | Trying every bank would take about seven times as long. Costs are divided by what the bank expects to send, so each bank counts equally |
+
+D-32 to D-35 were fixed after the search and committed before any test day was run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-32 | The price of reserves is 0.85 | Of the prices tried it brings LSM+ nearest to 4% in total: 3.42% from one start and 3.92% from the other. It is the highest of the six, but 0.8 gives 4.6% from both starts, and a rough earlier trial at 1.0 gave 2.4 to 3.1% ([figures](../results/reaction-search/summary.md)) |
+| D-33 | Two settled outcomes are tested for each policy, as listed in `scenarios/reaction.toml` | No policy ended in the same place from both starts, so the conclusion must hold for all four pairings of the simple rule and NEXUS |
+| D-34 | The test keeps 200 days | On the development days the cut varied little enough that 200 days should give about ±1 point, against a goal of ±2.5 |
+| D-35 | NEXUS is not searched again at half and double the price, or with an extra day for unpaid payments | The search, test and repeat take about 10.5 hours. Those six searches would add about as much again and pass the 12-hour limit |
