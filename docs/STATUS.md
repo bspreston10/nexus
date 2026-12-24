@@ -7,8 +7,9 @@ of the same question, is under way.** The owner accepted Phase 6 and approved th
 | Phase 7 step | State |
 | --- | --- |
 | Build the averaged check and the early stop | Done. Ten faults planted in copies are each caught, three of them only after the tests were tightened |
-| Choose the simple rule's and LSM+'s levels on 1,000 days | Running |
-| Freeze, check the rule on 2,000 days, test, repeat | Not started |
+| Choose the simple rule's and LSM+'s levels on 1,000 days | Done. Both settled from both starts ([figures](../results/reaction-retest/search.md)) |
+| Freeze the levels | Done, in `scenarios/retest.toml` (D-36) |
+| Check the rule on 2,000 days, test, repeat | Not started. Waiting for the owner, because the total would pass 12 hours |
 
 ## Phase 6
 
@@ -45,4 +46,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** freeze the levels once the search ends. Stop and ask if the total would pass 12 hours.
+**Next:** the owner decides whether the second test may take about 13 hours in all. The plan says to ask
+above 12. Then `python -m study.reaction_retest test`, which checks the simple rule first.

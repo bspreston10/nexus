@@ -1,0 +1,92 @@
+{
+ "Swap, best-placed receiver": [
+  {
+   "policy": "Swap, best-placed receiver",
+   "start": 4,
+   "price": 0.85,
+   "unpaid": 0,
+   "profile": [
+    7,
+    4,
+    4
+   ],
+   "path": [
+    [
+     7,
+     5,
+     4
+    ],
+    [
+     7,
+     4,
+     4
+    ]
+   ],
+   "unrest": 0.0024642232130167585
+  },
+  {
+   "policy": "Swap, best-placed receiver",
+   "start": 13,
+   "price": 0.85,
+   "unpaid": 0,
+   "profile": [
+    7,
+    6,
+    5
+   ],
+   "path": [
+    [
+     8,
+     6,
+     5
+    ],
+    [
+     7,
+     6,
+     5
+    ]
+   ],
+   "unrest": 0.004663942035235236
+  }
+ ],
+ "LSM+": [
+  {
+   "policy": "LSM+",
+   "start": 4,
+   "price": 0.85,
+   "unpaid": 0,
+   "profile": [
+    9,
+    5,
+    3
+   ],
+   "path": [
+    [
+     9,
+     5,
+     3
+    ]
+   ],
+   "unrest": 0.004050060098666042
+  },
+  {
+   "policy": "LSM+",
+   "start": 13,
+   "price": 0.85,
+   "unpaid": 0,
+   "profile": [
+    10,
+    6,
+    5
+   ],
+   "path": [
+    [
+     10,
+     6,
+     5
+    ]
+   ],
+   "unrest": 0.0037865323714765253
+  }
+ ]
+}

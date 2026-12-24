@@ -12,3 +12,8 @@ starts = [4, 13]  # every bank at 1%, and every bank at 12% (positions in LEVELS
 first_day = 5000
 days = 200          # for comparing costs
 check_days = 2000   # for checking that the simple rule's and LSM+'s levels are settled
+
+[test.settled]  # frozen before any test day: positions in LEVELS for the 3 largest, next 5, other 12
+"LSM+" = [[9, 5, 3], [10, 6, 5]]
+"Swap, best-placed receiver" = [[7, 4, 4], [7, 6, 5]]
+"NEXUS" = [[4, 0, 4], [4, 2, 3]]  # as in reaction.toml

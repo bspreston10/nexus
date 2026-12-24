@@ -81,3 +81,12 @@ D-32 to D-35 were fixed after the search and committed before any test day was r
 | D-33 | Two settled outcomes are tested for each policy, as listed in `scenarios/reaction.toml` | No policy ended in the same place from both starts, so the conclusion must hold for all four pairings of the simple rule and NEXUS |
 | D-34 | The test keeps 200 days | On the development days the cut varied little enough that 200 days should give about ±1 point, against a goal of ±2.5 |
 | D-35 | NEXUS is not searched again at half and double the price, or with an extra day for unpaid payments | The search, test and repeat take about 10.5 hours. Those six searches would add about as much again and pass the 12-hour limit |
+
+## Made during Phase 7
+
+The owner approved [the plan](PLAN_REACTION_RETEST.md) on 24 December 2026. This was fixed after the
+search and committed before any test day was run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-36 | Two settled outcomes are tested for each policy, as listed in `scenarios/retest.toml` | The simple rule and LSM+ settled from both starts, but in different places ([figures](../results/reaction-retest/search.md)). NEXUS keeps the first test's levels, as the plan says |
