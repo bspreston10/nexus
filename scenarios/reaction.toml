@@ -1,0 +1,15 @@
+# Banks that choose their own reserves. See docs/PLAN_BANK_REACTION.md.
+simple_rule = "Swap, best-placed receiver"
+
+[search]  # development days, never used in a result
+seed = 1
+first_day = 200
+days = 40
+first_look = 10     # days used to get close, before all 40 settle it
+starts = [4, 13]    # every bank at 1%, and every bank at 12% (positions in LEVELS)
+target_share = 4.0  # the price is set so that LSM+ comes nearest to this, % of daily value
+prices = [0.6, 0.65, 0.7, 0.75, 0.8, 0.85]
+
+[test]  # new base-case days
+first_day = 3000
+days = 200

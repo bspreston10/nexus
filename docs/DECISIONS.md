@@ -62,3 +62,13 @@ before any test day was run.
 | --- | --- | --- |
 | D-28 | The simple rule tested against NEXUS is "best-placed receiver", with swaps | Lowest mean delay of the four versions on 40 development days: 0.439, against 0.470 to 0.481. Leaving out its swaps gave 0.437, within noise. The plan limits the choice to the versions with swaps, so the choice stands ([figures](../results/choice/summary.md)) |
 | D-29 | The test keeps 200 days | On the development days the cut varied little enough that 200 days should give about ±0.9 points, against a goal of ±2.5 |
+
+## Made during Phase 6
+
+The owner approved [the plan](PLAN_BANK_REACTION.md) on 24 December 2026. D-30 and D-31 were fixed
+before NEXUS was tried with chosen reserves.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-30 | The search ignores savings under 0.5%, half the tolerance | On 40 days a measured saving has a standard error of about 0.5 to 1.2 points. Chasing less than that is chasing noise. It also means settled levels are approximate, so runs from two starting points and the check on the test days matter |
+| D-31 | One bank of each group makes the trial moves each day, and they take turns | Trying every bank would take about seven times as long. Costs are divided by what the bank expects to send, so each bank counts equally |

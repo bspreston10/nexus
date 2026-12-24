@@ -1,6 +1,7 @@
 # Plan: does NEXUS still win when banks choose their own reserves?
 
-**Draft for the owner's approval. Nothing here is built or run.** Results so far are in
+**Approved by the owner on 24 December 2026.** Choices made along the way are D-30 and later in
+[DECISIONS.md](DECISIONS.md). Results so far are in
 [RESULTS.md](RESULTS.md). "The simple rule" is the one chosen in Phase 5.
 
 ## Question
