@@ -1,0 +1,79 @@
+{
+ "source_sha256": "c7b42fa9026d30f5967b37482cdb542bb7c3c66703f371d386fc82054b8a13c30218ad2438630d396333b17972019774e922ac802c2cff5257a4c51ba15acdea",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "plan": {
+  "simple_rule": "Swap, best-placed receiver",
+  "search": {
+   "seed": 1,
+   "first_day": 200,
+   "days": 40,
+   "first_look": 10,
+   "starts": [
+    4,
+    13
+   ],
+   "target_share": 4.0,
+   "prices": [
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85
+   ]
+  },
+  "test": {
+   "first_day": 3000,
+   "days": 200,
+   "settled": {
+    "LSM+": [
+     [
+      10,
+      2,
+      4
+     ],
+     [
+      10,
+      5,
+      6
+     ]
+    ],
+    "Swap, best-placed receiver": [
+     [
+      8,
+      4,
+      3
+     ],
+     [
+      7,
+      5,
+      9
+     ]
+    ],
+    "NEXUS": [
+     [
+      4,
+      0,
+      4
+     ],
+     [
+      4,
+      2,
+      3
+     ]
+    ]
+   }
+  }
+ },
+ "price": 0.85,
+ "outputs": {
+  "days.csv": "11e48595eee0c3572a63e70aca687e6e3f02c5298c6f3c7ac959f024b0cac423"
+ }
+}
