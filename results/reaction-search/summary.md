@@ -21,4 +21,40 @@ Development days only. Levels are for the 3 largest banks, the next 5 and the ot
 | LSM+ | 0.85 | 0 | 1% | 6% / 0.5% / 1% | 3.42% | 0.23% | 5 |
 | LSM+ | 0.85 | 0 | 12% | 6% / 1.5% / 2% | 3.92% | 0.49% | 3 |
 
+## LSM+
+
+| Policy | Price | Extra days if unpaid | Start | Settled levels | Total reserves | Most a bank saves by moving | Levels tried on all days |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LSM+ | 0.85 | 0 | 1% | 6% / 0.5% / 1% | 3.42% | 0.23% | 5 |
+| LSM+ | 0.85 | 0 | 12% | 6% / 1.5% / 2% | 3.92% | 0.49% | 3 |
+
+## LSM+, sensitivity
+
+| Policy | Price | Extra days if unpaid | Start | Settled levels | Total reserves | Most a bank saves by moving | Levels tried on all days |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LSM+ | 0.425 | 0 | 1% | 16% / 5% / 3% | 10.12% | 0.33% | 8 |
+| LSM+ | 0.425 | 0 | 12% | 16% / 4% / 10% | 11.58% | 0.39% | 1 |
+| LSM+ | 1.7 | 0 | 1% | 2% / 0% / 0% | 1.02% | -0.03% | 3 |
+| LSM+ | 1.7 | 0 | 12% | 1.5% / 0.75% / 0.5% | 1.07% | 0.39% | 5 |
+| LSM+ | 0.85 | 1 | 1% | 16% / 10% / 0.75% | 10.80% | -0.10% | 4 |
+| LSM+ | 0.85 | 1 | 12% | 16% / 5% / 12% | 12.32% | -0.13% | 2 |
+
+## Swap, best-placed receiver
+
+| Policy | Price | Extra days if unpaid | Start | Settled levels | Total reserves | Most a bank saves by moving | Levels tried on all days |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Swap, best-placed receiver | 0.85 | 0 | 1% | 4% / 1% / 0.75% | 2.47% | 0.87% | 15 |
+| Swap, best-placed receiver | 0.85 | 0 | 12% | 3% / 1.5% / 5% | 3.12% | -0.81% | 3 |
+
+## Swap, best-placed receiver, sensitivity
+
+| Policy | Price | Extra days if unpaid | Start | Settled levels | Total reserves | Most a bank saves by moving | Levels tried on all days |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Swap, best-placed receiver | 0.425 | 0 | 1% | none | nan% |  | 2 |
+| Swap, best-placed receiver | 0.425 | 0 | 12% | 16% / 3% / 8% | 10.85% | 0.22% | 3 |
+| Swap, best-placed receiver | 1.7 | 0 | 1% | 1% / 0.75% / 1% | 0.94% | 0.50% | 1 |
+| Swap, best-placed receiver | 1.7 | 0 | 12% | 2% / 0% / 0% | 1.02% | -0.80% | 1 |
+| Swap, best-placed receiver | 0.85 | 1 | 1% | 10% / 1% / 2% | 5.83% | 0.11% | 3 |
+| Swap, best-placed receiver | 0.85 | 1 | 12% | 16% / 4% / 12% | 12.07% | -0.43% | 8 |
+
 **Price used: 0.85.**
