@@ -90,3 +90,4 @@ search and committed before any test day was run.
 | ID | Decision | Why |
 | --- | --- | --- |
 | D-36 | Two settled outcomes are tested for each policy, as listed in `scenarios/retest.toml` | The simple rule and LSM+ settled from both starts, but in different places ([figures](../results/reaction-retest/search.md)). NEXUS keeps the first test's levels, as the plan says |
+| D-37 | The second test may take about 13 hours in all, with a full repeat | The owner allowed it when the search showed that the plan's 12 hours would be passed |
