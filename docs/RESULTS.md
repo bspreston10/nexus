@@ -8,7 +8,11 @@ in [SPEC.md](SPEC.md) before any result was seen, this is a material improvement
 Against a better simple rule, designed later to challenge it, the cut was 16.5% (15.6 to 17.4). See
 [below](#could-a-better-simple-rule-do-as-well).
 
-This holds for simulated banks that do not react to the policy. It does not predict savings in CHAPS
+When banks choose their own reserves, the result is [formally
+inconclusive](#what-if-banks-choose-their-own-reserves), although NEXUS had the lower total cost in every
+comparison.
+
+These cuts are for simulated banks that do not react to the policy. They do not predict savings in CHAPS
 or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
@@ -123,10 +127,67 @@ delay by only 0.5% (−0.2 to 1.1).
 Tables: [test](../results/challenge/summary.md), [V1's days](../results/comparison/summary.md),
 [choice of rule](../results/choice/summary.md).
 
+## What if banks choose their own reserves?
+
+**Formally inconclusive.** NEXUS cut banks' total cost by 14% to 16% against the simple rule, well above
+the 5% bar in all four pairings, and the guardrail held. But the plan also requires that no single bank
+gain more than 1% by changing its reserves alone, and the simple rule failed that on the test days. The
+[plan](PLAN_BANK_REACTION.md) says such a failure makes the result inconclusive, so it does.
+
+Here each bank picks its reserves to keep its own cost low: a price for holding them, plus its payments'
+waiting time. Levels are "settled" when no bank wants to move. The search began from low and from high
+reserves and ended in two places for each policy, so both were tested on 200 new days.
+
+| Policy | Reserves, % of daily value | Total cost | Delay | Delay, worst tenth of banks | Most a bank saves by moving (limit 1%) |
+| --- | --- | --- | --- | --- | --- |
+| LSM+ | 3.42 / 3.92 | 0.296 / 0.290 | 0.528 / 0.508 | 0.811 / 0.796 | 0.25% / 0.81% |
+| Simple rule | 2.47 / 3.12 | 0.279 / 0.273 | 0.511 / 0.488 | 0.797 / 0.764 | **1.21% / 1.18%** |
+| NEXUS | 0.75 / 0.82 | 0.235 / 0.234 | 0.453 / 0.451 | 0.731 / 0.731 | 0.31% / 0.34% |
+
+| NEXUS against the simple rule | Lowest of the four pairings | Highest |
+| --- | --- | --- |
+| Cut in total cost | 14.0% (13.0 to 14.9) | 16.0% (15.0 to 16.9) |
+| Cut in delay | 7.2% (6.1 to 8.2) | 11.7% (10.7 to 12.8) |
+| Fall in delay at the worst tenth of banks, points | 3.3 (2.7 to 3.8) | 6.7 (6.0 to 7.3) |
+
+- **Banks hold far less under NEXUS,** about a quarter to a third of what they hold under the simple
+  rule. Between a third and a half of the cost saving is reserves, and the rest is less waiting.
+- **Less of the gain shows up as speed.** With equal reserves NEXUS cut delay by 16.5%. Here it is 7% to
+  12%, because banks spend part of the gain on holding less.
+- **All three size groups had lower costs** under NEXUS in every pairing.
+- **Against LSM+** the cut in total cost was 19% to 21%, and in delay 11% to 15%.
+- **The most-overtaken payment is again worse under NEXUS:** passed by up to 680 newer ones, against 435.
+
+**Why the check failed.** In both of the simple rule's outcomes, one of the three largest banks would
+save by holding one level more. The size of that saving is uncertain: 1.21% (0.20 to 2.24) and 1.18%
+(0.09 to 2.29). So 200 days cannot say clearly which side of 1% it lies on. The levels were chosen on 40
+days, where the measured savings were noisier still.
+
+**Would better levels for the rule change the picture? (Exploratory, designed after the result.)**
+Probably not at this price. Of the 36 sets of levels tried for the simple rule on all 40 development
+days, even the cheapest for all banks together cost more than NEXUS at its settled levels, which cut it
+by 7% (5.3 to 8.5). Banks would not stay at that set by themselves. Settled levels cost more than the
+cheapest tried by 8% to 10% under the rule, 9% to 11% under LSM+ and 2% under NEXUS, but only 6 sets were
+tried for NEXUS.
+
+**Limits of this test**
+
+- **One price.** At 0.85, the highest of the six tried, LSM+ settles nearest to V1's 4%. NEXUS was not
+  tried at other prices, because that would have passed the 12-hour limit. Lower prices raise reserves,
+  and NEXUS's advantage has been smaller where reserves are plentiful.
+- **The other checks cover LSM+ and the simple rule only.** Halving the price took reserves to 10% to
+  12%, and doubling it to about 1%. At half the price, one of the rule's two searches never settled. With
+  half the price, or an extra day's cost for unpaid payments, the largest banks usually reached 16%, the
+  top of the range, so those outcomes may understate what they would hold.
+- **Banks react in one way only.** They still send every payment at once.
+
+Tables: [test](../results/reaction/summary.md), [search](../results/reaction-search/summary.md).
+
 ## Limits
 
-- **Banks do not react.** Real banks might hold payments back, split them or commit fewer reserves
-  once they know the rule.
+- **Banks barely react.** Letting them choose their reserves gave a formally inconclusive result
+  ([above](#what-if-banks-choose-their-own-reserves)). Holding payments back or splitting them has not
+  been tried.
 - **Payments are synthetic.** Amounts, shocks and arrival patterns are judgments, not estimates from
   data.
 - **Reserves are deliberately scarce,** at 4% of daily value, and no bank can borrow during the
@@ -157,7 +218,8 @@ minutes:
 uv run python -m study verify challenge
 ```
 
-The exploratory figures come from two scripts, which take a few minutes each:
+The exploratory figures come from three scripts. The first two take a few minutes each. The third is
+quick only if the search's saved runs are still in `runs/`, and otherwise takes over an hour:
 
 ```bash
 uv run python probes/who_waits.py
@@ -165,4 +227,8 @@ uv run python probes/who_waits.py
 
 ```bash
 uv run python probes/largest_first.py
+```
+
+```bash
+uv run python probes/unsettled.py
 ```

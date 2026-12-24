@@ -10,7 +10,8 @@ choose their own reserves? The owner approved the [plan](PLAN_BANK_REACTION.md) 
 | Settle LSM+ and the simple rule | Done, from both starting points |
 | Settle NEXUS | Done, from both starting points |
 | Freeze the price, levels and days | Done: D-32 to D-35 in [DECISIONS.md](DECISIONS.md) |
-| Test on 200 new days, then repeat | Running |
+| Test on 200 new days | Done. **Inconclusive:** the simple rule's levels were not settled there |
+| Repeat the test | Running |
 
 Search results so far are in [results/reaction-search](../results/reaction-search/summary.md). They
 use development days, so they are not findings.
@@ -31,5 +32,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** finish the test, repeat it, report the result and check Gate 6. The total computing time is
-estimated at 10.5 hours, under the plan's limit of 12.
+**Next:** finish the repeat, check the rest of Gate 6 and ask the owner how to proceed. The finding is
+in [RESULTS.md](RESULTS.md#what-if-banks-choose-their-own-reserves).

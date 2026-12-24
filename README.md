@@ -8,8 +8,12 @@ reserves, than simple rules do?
 
 **Answer, in this simulation: yes.** NEXUS cut value-weighted delay by 25.7% (95% interval 24.6 to
 26.9) against LSM+, the strongest simple rule in the original study. Against a better rule designed to
-challenge it, the cut was still 16.5% (15.6 to 17.4). The worst-served banks gained in both. The banks
-are synthetic and do not react to the rule, so this does not predict savings in a real system.
+challenge it, the cut was still 16.5% (15.6 to 17.4). The worst-served banks gained in both.
+
+**When banks also choose their own reserves, the result is formally inconclusive.** NEXUS cut their total
+cost by 14% to 16% against the better rule, but that rule's reserve levels failed a check set beforehand.
+
+The banks are synthetic, so none of this predicts savings in a real system.
 
 | Document | Holds |
 | --- | --- |
