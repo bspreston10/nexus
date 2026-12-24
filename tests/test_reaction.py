@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import replace
 from itertools import product
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,6 +14,7 @@ from gaia.engine import run_day
 from gaia.journal import Kind
 from nexus.lsm import LsmPlus
 from nexus.swap import Swap, best_placed
+from study import reaction, reaction_study
 from study.reaction import (
     GROUPS,
     LEVELS,
@@ -31,6 +33,7 @@ from study.reaction import (
     run_cell,
     savings,
     settle,
+    source_hash,
     with_reserves,
 )
 
@@ -174,6 +177,19 @@ def test_the_search_can_end_in_either_of_two_settled_outcomes() -> None:
     assert settle(game(cost), (13, 13, 13)).profile == (11, 11, 11)
 
 
+def test_groups_that_circle_together_settle_when_they_move_one_at_a_time() -> None:
+    # Two groups each hold a lot when the other holds little. Moving together they overshoot
+    # forever, though one high and one low is settled.
+    def cost(g: int, p: Profile) -> float:
+        if g == 2:
+            return 100 + p[2]
+        return 20 + (p[g] - (8 if p[1 - g] <= 5 else 2)) ** 2
+
+    outcome = settle(game(cost), (4, 4, 0))
+    assert outcome.path[:3] == ((4, 4, 0), (5, 5, 0), (6, 6, 0))
+    assert outcome.profile in ((2, 8, 0), (8, 2, 0))
+
+
 def test_the_search_admits_when_nothing_settles() -> None:
     # Group 0 wants to match group 1, which wants to be one level away.
     def cost(g: int, p: Profile) -> float:
@@ -183,3 +199,48 @@ def test_the_search_admits_when_nothing_settles() -> None:
     outcome = settle(game(cost), (4, 4, 0))
     assert outcome.profile is None
     assert len(outcome.path) > 1
+
+
+def test_the_test_is_saved_repeated_and_judged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    arms = ("LSM+", "Swap, smallest", "LSM")  # LSM stands in for NEXUS, which is slow
+    settled = {a: [[8, 8, 8]] for a in arms}
+    small = {"simple_rule": arms[1], "test": {"first_day": 0, "days": 2, "settled": settled}}
+    ready = source_hash()
+    monkeypatch.setattr(reaction, "source_hash", lambda: ready)
+    for module in (reaction, reaction_study):
+        monkeypatch.setattr(module, "plan", lambda: small)
+    monkeypatch.setattr(reaction_study, "source_hash", lambda: ready)
+    monkeypatch.setattr(reaction_study, "policies", lambda: arms)
+    monkeypatch.setattr(reaction_study, "chosen_price", lambda: 0.75)
+    monkeypatch.setattr(reaction_study, "TEST", tmp_path / "results")
+    monkeypatch.setattr(reaction_study, "CHECK", tmp_path / "check")
+    with reaction.Lab(tmp_path / "runs", 2) as lab:
+        rows = reaction_study.test_rows(lab)
+    assert len(rows) == 3 * 2 * 7
+    reaction_study.save_test(rows)
+    reaction_study.verify(2)
+    assert "42 rows reproduced" in capsys.readouterr().out
+
+    data = reaction_study.read_test()
+    expected = expected_value(base())
+    for (_, profile), days in data.items():
+        for day, found in days.items():
+            stay, move = found[0], found[2]  # the second move is group 0 going up
+            assert [m.step for m in moves(profile)][:2] == [-1, 1]
+            assert sum(stay["held"]) == pytest.approx(0.04 * expected.sum())
+            bank = mover(0, day)
+            assert move["held"][bank] == pytest.approx(0.05 * expected[bank])
+    text = reaction_study.write_test().read_text()
+    # LSM strands far more than the rule, so the stand-in must be judged harmful or inconclusive.
+    assert "under the decision rule: Material improvement" not in text
+
+    days_file = tmp_path / "results" / "days.csv"
+    altered = [r | {"waited": "1"} if k == 9 else r for k, r in enumerate(rows)]
+    reaction_study.save_test(altered)
+    with pytest.raises(SystemExit, match="1 of 42 rows differ"):
+        reaction_study.verify(2)
+    days_file.write_text(days_file.read_text() + "\n")
+    with pytest.raises(SystemExit, match="not the file"):
+        reaction_study.verify(2)

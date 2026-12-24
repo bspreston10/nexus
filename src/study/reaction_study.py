@@ -7,6 +7,7 @@ import argparse
 import csv
 import json
 import os
+import shutil
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -37,6 +38,7 @@ from study.stats import conclusion, difference, reduction
 
 SEARCH = runner.ROOT / "results" / "reaction-search"
 TEST = runner.ROOT / "results" / "reaction"
+CHECK = runner.ROOT / "runs" / "reaction-check"
 LISTS = ("held", "waited", "unpaid", "due")
 SINGLES = ("delay", "bank_tail", "passed_max", "decisions", "proven", "inputs", "journal")
 
@@ -162,7 +164,7 @@ def test_rows(lab: Lab) -> list[dict[str, Any]]:
     return out
 
 
-def save_test(rows: Sequence[Mapping[str, Any]], processes: int) -> None:
+def save_test(rows: Sequence[Mapping[str, Any]]) -> None:
     TEST.mkdir(parents=True, exist_ok=True)
     with (TEST / "days.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, rows[0].keys(), lineterminator="\n")
@@ -186,11 +188,12 @@ def verify(processes: int) -> None:
     if manifest["plan"] != plan():
         raise SystemExit("the plan file has changed since the test")
     saved = runner.read_rows(TEST / "days.csv")
-    with Lab(runner.ROOT / "runs" / "reaction-check", processes) as lab:
+    with Lab(CHECK, processes) as lab:
         again = [runner.as_text(r) for r in test_rows(lab)]
     wrong = sum(a != b for a, b in zip(again, saved, strict=True))
     if wrong:
         raise SystemExit(f"{wrong} of {len(saved)} rows differ")
+    shutil.rmtree(CHECK)  # so the next check starts afresh
     print(f"{len(saved)} rows reproduced exactly, journals included")
 
 
@@ -321,12 +324,10 @@ def write_test() -> Path:
         shares = [float(by_bank[list(g)].sum() / size[list(g)].sum()) for g in GROUPS]
         lines.append((names[key], *(f"{x:.4f}" for x in shares)))
     out.append(grid(("Outcome", "3 largest", "Next 5", "Other 12"), lines))
-    proven = [
-        f"{names[k]}: {pct(sum(daily(d, 'proven')) / sum(daily(d, 'decisions')))}"
-        for k, d in data.items()
-        if k[0] == nexus
-    ]
-    out.append(f"NEXUS decisions proven optimal. {'. '.join(proven)}.\n")
+    for key, days in data.items():
+        if all(rows[0]["proven"] for rows in days.values()):  # blank for policies without a solver
+            share = sum(daily(days, "proven")) / sum(daily(days, "decisions"))
+            out.append(f"{names[key]}: {pct(share)} of decisions proven optimal.\n")
     path = TEST / "summary.md"
     path.write_text("\n".join(out))
     return path
@@ -393,7 +394,7 @@ def main() -> None:
                 settle_policy(search, nexus, also=args.step == "nexus-also")
     elif args.step == "test":
         with Lab(runner.ROOT / "runs" / "reaction", args.processes) as lab:
-            save_test(test_rows(lab), args.processes)
+            save_test(test_rows(lab))
     elif args.step == "verify":
         verify(args.processes)
         return
