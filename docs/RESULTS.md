@@ -8,9 +8,8 @@ in [SPEC.md](SPEC.md) before any result was seen, this is a material improvement
 Against a better simple rule, designed later to challenge it, the cut was 16.5% (15.6 to 17.4). See
 [below](#could-a-better-simple-rule-do-as-well).
 
-When banks choose their own reserves, the result is [formally
-inconclusive](#what-if-banks-choose-their-own-reserves), although NEXUS had the lower total cost in every
-comparison.
+When banks choose their own reserves, NEXUS cut their total cost by 17% to 19% against that rule. This
+came on a [second attempt](#what-if-banks-choose-their-own-reserves), after an inconclusive first test.
 
 These cuts are for simulated banks that do not react to the policy. They do not predict savings in CHAPS
 or any real system.
@@ -186,7 +185,8 @@ Tables: [test](../results/reaction-retest/summary.md), [search](../results/react
 
 ### First test
 
-It chose levels on 40 days and used 200 new days to check them and compare costs ([plan](PLAN_BANK_REACTION.md)).
+This test chose levels on 40 days, then used 200 new days to check them and compare costs
+([plan](PLAN_BANK_REACTION.md)).
 
 | Policy | Reserves, % of daily value | Total cost | Delay | Delay, worst tenth of banks | Most a bank saves by moving (limit 1%) |
 | --- | --- | --- | --- | --- | --- |
