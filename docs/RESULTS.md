@@ -11,8 +11,7 @@ Against a better simple rule, designed later to challenge it, the cut was 16.5% 
 When banks choose their own reserves, NEXUS cut their total cost by 17% to 19% against that rule. This
 came on a [second attempt](#what-if-banks-choose-their-own-reserves), after an inconclusive first test.
 
-These cuts are for simulated banks that do not react to the policy. They do not predict savings in CHAPS
-or any real system.
+All of these cuts are for simulated banks. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
 unless it is marked exploratory or another source is named.
