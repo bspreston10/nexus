@@ -1,0 +1,14 @@
+# Banks that hold payments back. See docs/PLAN_HOLD_BACK.md.
+simple_rule = "Swap, best-placed receiver"
+
+[search]  # new development days, never used in a result
+seed = 1
+first_day = 5000
+days = { "Swap, best-placed receiver" = 1000, "NEXUS" = 100 }
+first_look = 100  # days used to get close, before all of them settle it
+starts = [0, 3]   # nobody holds back, and everybody holds half (positions in SHARES)
+
+[test]  # new base-case days
+first_day = 7000
+days = 200          # for comparing costs, and for checking NEXUS
+check_days = 2000   # for checking the simple rule

@@ -91,3 +91,14 @@ search and committed before any test day was run.
 | --- | --- | --- |
 | D-36 | Two settled outcomes are tested for each policy, as listed in `scenarios/retest.toml` | The simple rule and LSM+ settled from both starts, but in different places ([figures](../results/reaction-retest/search.md)). NEXUS keeps the first test's levels, as the plan says |
 | D-37 | The second test may take about 13 hours in all, with a full repeat | The owner allowed it when the search showed that the plan's 12 hours would be passed |
+
+## Made during Phase 8
+
+The owner approved [the plan](PLAN_HOLD_BACK.md) on 25 December 2026. These were fixed before any long run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-38 | The search ignores savings under 1.5%, half the 3% limit | The same proportion as D-30 |
+| D-39 | Urgency is a whole number from 0 to 999, and a bank holds payments under the matching cut-off | Costs then add up exactly, so a repeat can match digit for digit. A bank that chooses 25% holds about a quarter of its payments, not exactly a quarter |
+| D-40 | Development days are 5000 onwards with seed 1, and test days 7000 onwards with the base seed | Neither set has been used before |
+| D-41 | The work is in two modules, not one | The report can then change without making saved runs invalid |

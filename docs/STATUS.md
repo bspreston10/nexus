@@ -1,7 +1,15 @@
 # Status
 
-**Every approved phase is complete. Phases 1 to 5 and 7 are signed off, and Phase 6 is accepted as
-inconclusive.** The owner signed off Phase 7, the second test of Phase 6's question, on 25 December 2026.
+**Phases 1 to 5 and 7 are complete and signed off. Phase 6 is accepted as inconclusive. Phase 8, on banks that
+hold payments back, is under way.** The owner signed off Phase 7 and approved the
+[hold-back plan](PLAN_HOLD_BACK.md) on 25 December 2026.
+
+| Phase 8 step | State |
+| --- | --- |
+| Build urgency, holding back and the new cost | Done. Seventeen faults planted in copies are each caught, one of them only after a test was added |
+| Find what banks settle on under the simple rule | Running |
+| The same under NEXUS | Not started |
+| Freeze, test, repeat | Not started |
 
 ## Phase 7
 
@@ -53,5 +61,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** the owner decides on the [draft plan](PLAN_HOLD_BACK.md) to test banks that hold payments back.
-Nothing in it has been built. The question of banks choosing their own reserves is closed.
+**Next:** `python -m study.holding_study rule`, then `nexus`. Both carry on where they stopped if interrupted.

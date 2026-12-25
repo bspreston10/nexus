@@ -140,9 +140,17 @@ def costs(row: Mapping[str, Any], price: float, day_seconds: int, unpaid: float 
 class Lab:
     """Runs cells in parallel and keeps every result, so nothing is run twice."""
 
-    def __init__(self, folder: Path, processes: int) -> None:
+    def __init__(
+        self,
+        folder: Path,
+        processes: int,
+        run_one: Callable[[Any], dict[str, Any]] | None = None,
+        source: str = "",
+    ) -> None:
+        """Runs reserve cells unless given another `run_one`, with the hash of its own code."""
+        self.run_one = run_one or run_cell
         folder.mkdir(parents=True, exist_ok=True)
-        plan = {"source": source_hash(), "environment": runner.environment()}
+        plan = {"source": source or source_hash(), "environment": runner.environment()}
         plan_file = folder / "plan.json"
         if not plan_file.exists():
             plan_file.write_text(json.dumps(plan))
@@ -163,11 +171,11 @@ class Lab:
     def __exit__(self, *_: object) -> None:
         self.pool.terminate()
 
-    def run(self, cells: Iterable[Cell]) -> list[dict[str, Any]]:
+    def run(self, cells: Iterable[Any]) -> list[dict[str, Any]]:
         cells = list(cells)
         todo = list(dict.fromkeys(c for c in cells if c.key not in self.done))
         with self.file.open("a") as out:
-            for row in self.pool.imap_unordered(run_cell, todo):
+            for row in self.pool.imap_unordered(self.run_one, todo):
                 out.write(json.dumps(row) + "\n")
                 out.flush()
                 self.done[row["key"]] = row
@@ -189,13 +197,10 @@ class Move:
     step: int
 
 
-def moves(profile: Profile) -> list[Move]:
+def moves(profile: Profile, choices: int = len(LEVELS)) -> list[Move]:
     """Every one-level move open to a single bank of each group."""
     return [
-        Move(g, step)
-        for g, k in enumerate(profile)
-        for step in (-1, 1)
-        if 0 <= k + step < len(LEVELS)
+        Move(g, step) for g, k in enumerate(profile) for step in (-1, 1) if 0 <= k + step < choices
     ]
 
 
@@ -247,20 +252,25 @@ class Outcome:
     path: tuple[Profile, ...]
 
 
-def settle(savings_at: Callable[[Profile], Savings], start: Profile) -> Outcome:
+def settle(
+    savings_at: Callable[[Profile], Savings],
+    start: Profile,
+    tolerance: float = TOLERANCE,
+    negligible: float = NEGLIGIBLE,
+) -> Outcome:
     """Let every group move to the neighbouring level its banks prefer until none wants to.
 
     If the groups start going round in circles, only the one with the most to gain moves. If that
-    goes in circles too, the most settled profile seen is used, provided it is within `TOLERANCE`.
+    goes in circles too, the most settled profile seen is used, provided it is within `tolerance`.
     """
     unrest: dict[Profile, float] = {}
     profile, together = start, True
     while True:
         best = [max(options.items(), key=lambda x: x[1]) for options in savings_at(profile)]
         unrest[profile] = max(saved for _, saved in best)
-        if unrest[profile] <= NEGLIGIBLE:
+        if unrest[profile] <= negligible:
             return Outcome(profile, tuple(unrest))
-        keen = [g for g, (_, saved) in enumerate(best) if saved > NEGLIGIBLE]
+        keen = [g for g, (_, saved) in enumerate(best) if saved > negligible]
         alone = max(keen, key=lambda g: best[g][1])
         following = _move(profile, best, keen if together else [alone])
         if together and following in unrest:
@@ -268,7 +278,7 @@ def settle(savings_at: Callable[[Profile], Savings], start: Profile) -> Outcome:
             following = _move(profile, best, [alone])
         if following in unrest:
             calmest = min(unrest, key=lambda p: unrest[p])
-            settled = unrest[calmest] <= TOLERANCE
+            settled = unrest[calmest] <= tolerance
             return Outcome(calmest if settled else None, tuple(unrest))
         profile = following
 

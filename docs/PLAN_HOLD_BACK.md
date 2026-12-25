@@ -1,7 +1,8 @@
 # Plan: does NEXUS still win when banks hold payments back?
 
-**Draft, not approved. Nothing has been built.** "The simple rule" is the one chosen in Phase 5. Results so
-far are in [RESULTS.md](RESULTS.md).
+**Approved by the owner on 25 December 2026, with the recommended choices.** Choices made along the way are
+D-38 and later in [DECISIONS.md](DECISIONS.md). Results so far are in [RESULTS.md](RESULTS.md). "The simple
+rule" is the one chosen in Phase 5.
 
 ## Question
 
@@ -113,11 +114,11 @@ A plan file in `scenarios/` and one module in `src/study/`, with its tests. It r
 Payments already carry separate arrival and sending times, so the economy, ledger and policies do not
 change. Urgency gets its own random stream, so existing days stay as they are. No new dependency.
 
-## Your choices
+## Choices the owner approved
 
-I recommend the first option in each row, and the plan above assumes it.
+The plan above assumes the first option in each row.
 
-| Choice | Recommended | Alternative |
+| Choice | Approved | Alternative |
 | --- | --- | --- |
 | Reserves | Fixed at 4% | Banks choose reserves and holding together. Closer to reality, but the search grows several times over |
 | Settled limit | 3%, with NEXUS checked on 200 days | 2%, checked on 400 days. Stricter, and about 4 to 8 hours more |

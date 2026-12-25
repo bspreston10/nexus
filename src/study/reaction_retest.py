@@ -10,7 +10,7 @@ import json
 import os
 import shutil
 import tomllib
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -138,31 +138,43 @@ def settled(saving: float) -> bool:
     return saving <= TOLERANCE
 
 
-def each_move(checks: Iterable[Mapping[str, Any]], price: float) -> dict[Key, dict[str, Interval]]:
-    """What a bank saves on average by each one-level move, as a share of its cost. Costs are
-    divided by what the bank expects to send, as in `reaction.savings`.
+def by_move(
+    checks: Iterable[Mapping[str, Any]],
+    choices: Sequence[float],
+    costs: Callable[[Mapping[str, Any]], tuple[float, float]],
+) -> dict[Key, dict[str, Interval]]:
+    """What a bank saves on average by each one-step move, as a share of its cost. `costs` gives the
+    moving bank's cost before and after, on a scale that suits banks of any size.
     """
-    s = base()
-    size = expected_value(s)
     group_of = {b: g for g, group in enumerate(GROUPS) for b in group}
     before: dict[Key, dict[str, list[float]]] = {}
     after: dict[Key, dict[str, list[float]]] = {}
     for r in checks:
-        bank = int(r["mover"])
         profile = tuple(int(k) for k in str(r["profile"]).split())
-        group = group_of[bank]
-        way = "more" if float(r["level"]) > LEVELS[profile[group]] else "less"
+        group = group_of[int(r["mover"])]
+        way = "more" if float(r["level"]) > choices[profile[group]] else "less"
         move = f"{('3 largest', 'next 5', 'other 12')[group]}, {way}"
-        for costs, held, waited in (
-            (before, r["held"], r["waited"]),
-            (after, r["held_after"], r["waited_after"]),
-        ):
-            cost = (price * int(held) + int(waited) / s.day_seconds) / float(size[bank])
-            costs.setdefault((r["policy"], profile), {}).setdefault(move, []).append(cost)
+        for found, cost in zip((before, after), costs(r), strict=True):
+            found.setdefault((r["policy"], profile), {}).setdefault(move, []).append(cost)
     return {
         key: {move: reduction(before[key][move], after[key][move]) for move in found}
         for key, found in before.items()
     }
+
+
+def each_move(checks: Iterable[Mapping[str, Any]], price: float) -> dict[Key, dict[str, Interval]]:
+    """Costs are divided by what the bank expects to send, as in `reaction.savings`."""
+    s = base()
+    size = expected_value(s)
+
+    def costs(r: Mapping[str, Any]) -> tuple[float, float]:
+        stay, moved = (
+            (price * int(r[held]) + int(r[waited]) / s.day_seconds) / float(size[int(r["mover"])])
+            for held, waited in (("held", "waited"), ("held_after", "waited_after"))
+        )
+        return stay, moved
+
+    return by_move(checks, LEVELS, costs)
 
 
 def largest(found: Mapping[Key, Mapping[str, Interval]]) -> dict[Key, Interval]:
@@ -183,43 +195,61 @@ def first_test(keys: Iterable[Key]) -> list[Row]:
 # Saving, repeating and reporting
 
 
-def save(days: Sequence[Row], checks: Sequence[Row]) -> None:
-    RESULTS.mkdir(parents=True, exist_ok=True)
+TABLES = ("days.csv", "checks.csv")
+
+
+def save_tables(
+    folder: Path, tables: Sequence[Sequence[Row]], source: str, about: Mapping[str, Any]
+) -> None:
+    """Writes both tables and a manifest that says what made them."""
+    folder.mkdir(parents=True, exist_ok=True)
     outputs = {}
-    for name, rows in (("days.csv", days), ("checks.csv", checks)):
-        with (RESULTS / name).open("w", newline="") as f:
+    for name, rows in zip(TABLES, tables, strict=True):
+        with (folder / name).open("w", newline="") as f:
             writer = csv.DictWriter(f, rows[0].keys(), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
-        outputs[name] = runner.file_hash(RESULTS / name)
+        outputs[name] = runner.file_hash(folder / name)
     manifest = {
-        "source_sha256": source_hash(),
+        "source_sha256": source,
         "environment": runner.environment(),
-        "plan": plan(),
-        "price": chosen_price(),
+        **about,
         "outputs": outputs,
     }
-    (RESULTS / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    (folder / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
 
 
-def verify(processes: int) -> None:
-    """Run the test again from scratch and compare every value."""
-    manifest = json.loads((RESULTS / "manifest.json").read_text())
+def unaltered(folder: Path, planned: Mapping[str, Any]) -> None:
+    """Stops unless the saved tables and the plan are those of the test."""
+    manifest = json.loads((folder / "manifest.json").read_text())
     for name, digest in manifest["outputs"].items():
-        if runner.file_hash(RESULTS / name) != digest:
+        if runner.file_hash(folder / name) != digest:
             raise SystemExit(f"{name} is not the file the manifest describes")
-    if manifest["plan"] != plan():
+    if manifest["plan"] != planned:
         raise SystemExit("the plan file has changed since the test")
-    with Lab(CHECK, processes) as lab:
-        again = run_test(lab)
-    for name, rows in zip(("days.csv", "checks.csv"), again, strict=True):
-        saved = runner.read_rows(RESULTS / name)
+
+
+def compare_tables(folder: Path, again: Sequence[Sequence[Row]]) -> None:
+    """Stops unless every value of the repeat matches the saved one."""
+    for name, rows in zip(TABLES, again, strict=True):
+        saved = runner.read_rows(folder / name)
         if len(rows) != len(saved):
             raise SystemExit(f"{name}: {len(rows)} rows, not {len(saved)}")
         wrong = sum(runner.as_text(a) != b for a, b in zip(rows, saved, strict=True))
         if wrong:
             raise SystemExit(f"{name}: {wrong} of {len(saved)} rows differ")
         print(f"{name}: {len(saved)} rows reproduced exactly, journals included")
+
+
+def save(days: Sequence[Row], checks: Sequence[Row]) -> None:
+    save_tables(RESULTS, (days, checks), source_hash(), {"plan": plan(), "price": chosen_price()})
+
+
+def verify(processes: int) -> None:
+    """Run the test again from scratch and compare every value."""
+    unaltered(RESULTS, plan())
+    with Lab(CHECK, processes) as lab:
+        compare_tables(RESULTS, run_test(lab))
     shutil.rmtree(CHECK)  # so the next check starts afresh
 
 

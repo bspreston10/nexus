@@ -33,6 +33,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.reaction` | Banks' costs, and the search for reserve levels no bank wants to leave |
 | `study.reaction_study` | Runs that search for each policy, then the test at the frozen levels |
 | `study.reaction_retest` | Runs the second test, with more days to choose and check levels |
+| `study.holding` | Payments with urgency, and banks that hold the least urgent back |
+| `study.holding_study` | Runs the search and the test of holding back |
 
 `gaia` and `nexus` may import `contract`, never each other. A test enforces this. `study` may import
 all three. `probes/` holds exploratory scripts that nothing else depends on.
