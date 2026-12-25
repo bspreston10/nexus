@@ -267,11 +267,15 @@ minutes:
 uv run python -m study verify challenge
 ```
 
-The test with chosen reserves was repeated in full too, and all 8,200 rows matched. This takes about
-four hours:
+Both tests with chosen reserves were repeated in full too. All 8,200 rows of the first matched, and all
+51,400 of the second. The first takes about four hours and the second about five:
 
 ```bash
 uv run python -m study.reaction_study verify
+```
+
+```bash
+uv run python -m study.reaction_retest verify
 ```
 
 The exploratory figures come from three scripts. The first two take a few minutes each. The third is

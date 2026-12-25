@@ -1,17 +1,22 @@
 # Status
 
 **Phases 1 to 5 are complete and signed off. Phase 6 is accepted as inconclusive. Phase 7, a second test
-of the same question, is under way.** The owner accepted Phase 6 and approved the
-[plan for the second test](PLAN_REACTION_RETEST.md) on 24 December 2026.
+of the same question, is finished and passes its gate. It is waiting for the owner's sign-off.**
 
-| Phase 7 step | State |
-| --- | --- |
-| Build the averaged check and the early stop | Done. Ten faults planted in copies are each caught, three of them only after the tests were tightened |
-| Choose the simple rule's and LSM+'s levels on 1,000 days | Done. Both settled from both starts ([figures](../results/reaction-retest/search.md)) |
-| Freeze the levels | Done, in `scenarios/retest.toml` (D-36) |
-| Check the rule on 2,000 days, then test | Done. The simple rule and NEXUS pass the 1% check, and NEXUS cuts total cost by 17% to 19% ([result](RESULTS.md#second-test)) |
-| Repeat from scratch | Running. The owner allowed about 13 hours in all (D-37) |
-| All tests, and samples of earlier phases | Not started |
+## Phase 7
+
+Does NEXUS still win when banks choose their own reserves? [Yes](RESULTS.md#second-test): it cut their
+total cost by 17% to 19% against the simple rule ([plan](PLAN_REACTION_RETEST.md)).
+
+| Gate 7 condition | Met? | Evidence |
+| --- | --- | --- |
+| Levels are settled | Yes | The simple rule at 0.63% and 0.65% on 2,000 days. NEXUS at 0.25% and 0.76% on both tests' 400 days, as the plan set. On the new 200 alone, its second outcome is over the limit, at 1.20% |
+| New code is right | Yes | `tests/test_retest.py`. Ten faults planted in copies of the module are each caught, three of them only after the tests were tightened |
+| Earlier phases are undisturbed | Yes | All 181 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows, 30 of Phase 5's 600 and 97 of Phase 6's 8,200 were repeated and matched |
+| The finding is reproducible and reported | Yes | `python -m study.reaction_retest verify` repeated the test from scratch. All 51,400 rows matched. Both tests are reported together |
+
+The cuts in total cost and delay, the bank tails and every one-bank saving were also recomputed from the
+saved rows by separate code with other random draws, and agreed.
 
 ## Phase 6
 
@@ -48,5 +53,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** `python -m study.reaction_retest verify`, which carries on where it stopped if interrupted. Until
-it matches, the second test's result is provisional.
+**Next:** the owner signs off Phase 7. The plan rules out a third test of this question.
