@@ -169,8 +169,9 @@ price, limit and bar, and used only new days. There will be no third attempt.
   outcome passes on each test's days separately, and NEXUS wins by as much there.
 - **The simple rule passes on the average, not beyond doubt.** Its intervals are 0.23% to 1.04% and 0.19%
   to 1.12%.
-- **I expected the gap to shrink, and it grew.** With more days to choose from, the largest banks settled
-  on 3% under the simple rule instead of 4%, so payments waited longer. The days differ as well.
+- **I expected the gap to shrink, and it grew.** With more days to choose from, banks settled on
+  lower reserves under the simple rule: 2.02% and 2.39% in total, against 2.47% and 3.12%. Payments then
+  waited longer. The days differ as well.
 
 What else it shows:
 
