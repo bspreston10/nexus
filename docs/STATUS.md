@@ -53,5 +53,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** nothing is approved. The question of banks choosing their own reserves is closed. Any new work
-needs a plan and the owner's approval.
+**Next:** the owner decides on the [draft plan](PLAN_HOLD_BACK.md) to test banks that hold payments back.
+Nothing in it has been built. The question of banks choosing their own reserves is closed.
