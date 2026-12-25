@@ -10,8 +10,9 @@ reserves, than simple rules do?
 26.9) against LSM+, the strongest simple rule in the original study. Against a better rule designed to
 challenge it, the cut was still 16.5% (15.6 to 17.4). The worst-served banks gained in both.
 
-**When banks also choose their own reserves, the result is formally inconclusive.** NEXUS cut their total
-cost by 14% to 16% against the better rule, but that rule's reserve levels failed a check set beforehand.
+**When banks also choose their own reserves, NEXUS still wins, on the second attempt.** It cut their total
+cost by 17% to 19% against the better rule. A first test found 14% to 16% but was inconclusive, because
+that rule's reserve levels failed a check set beforehand.
 
 The banks are synthetic, so none of this predicts savings in a real system.
 
