@@ -12,3 +12,7 @@ starts = [0, 3]   # nobody holds back, and everybody holds half (positions in SH
 first_day = 7000
 days = 200          # for comparing costs, and for checking NEXUS
 check_days = 2000   # for checking the simple rule
+
+[test.settled]  # frozen before any test day was run
+"Swap, best-placed receiver" = [[3, 2, 2]]
+"NEXUS" = [[2, 2, 2], [3, 2, 2]]

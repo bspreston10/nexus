@@ -102,3 +102,5 @@ The owner approved [the plan](PLAN_HOLD_BACK.md) on 25 December 2026. These were
 | D-39 | Urgency is a whole number from 0 to 999, and a bank holds payments under the matching cut-off | Costs then add up exactly, so a repeat can match digit for digit. A bank that chooses 25% holds about a quarter of its payments, not exactly a quarter |
 | D-40 | Development days are 5000 onwards with seed 1, and test days 7000 onwards with the base seed | Neither set has been used before |
 | D-41 | The work is in two modules, not one | The report can then change without making saved runs invalid |
+| D-42 | Test both of NEXUS's settled outcomes and the simple rule's one, frozen in `scenarios/holding.toml` | The [search](../results/holding/search.md) ended there, and the plan says to test every outcome |
+| D-43 | Check NEXUS on 200 days, and allow about 19 hours. Approved by the owner on 25 December 2026 | Two moves would be uncertain by more than 3 points, but both cost the bank far more than they save. By a rough estimate, 400 days would cut the chance of an unlucky failure from 1 in 20 to 1 in 40, for 9 more hours |
