@@ -1,7 +1,7 @@
 # Status
 
-**Phases 1 to 5 are complete and signed off. Phase 6 is accepted as inconclusive. Phase 7, a second test
-of the same question, is finished and passes its gate. It is waiting for the owner's sign-off.**
+**Every approved phase is complete. Phases 1 to 5 and 7 are signed off, and Phase 6 is accepted as
+inconclusive.** The owner signed off Phase 7, the second test of Phase 6's question, on 25 December 2026.
 
 ## Phase 7
 
@@ -53,4 +53,5 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** the owner signs off Phase 7. The plan rules out a third test of this question.
+**Next:** nothing is approved. The question of banks choosing their own reserves is closed. Any new work
+needs a plan and the owner's approval.
