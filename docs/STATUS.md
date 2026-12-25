@@ -7,8 +7,8 @@ hold payments back, is under way.** The owner signed off Phase 7 and approved th
 | Phase 8 step | State |
 | --- | --- |
 | Build urgency, holding back and the new cost | Done. Seventeen faults planted in copies are each caught, one of them only after a test was added |
-| Find what banks settle on under the simple rule | Running |
-| The same under NEXUS | Not started |
+| Find what banks settle on under the simple rule | Done. Both starts end with 50% / 25% / 25% held back ([figures](../results/holding/search.md)) |
+| The same under NEXUS | Running |
 | Freeze, test, repeat | Not started |
 
 ## Phase 7
@@ -61,4 +61,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** `python -m study.holding_study rule`, then `nexus`. Both carry on where they stopped if interrupted.
+**Next:** `python -m study.holding_study nexus`, which carries on where it stopped if interrupted.
