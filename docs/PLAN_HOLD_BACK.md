@@ -13,7 +13,7 @@ with. Does NEXUS still beat the simple rule once banks do this?
 
 Until now a day's wait has cost the same for every payment. **On that basis the study would be empty.** The
 queue already waits for money on a bank's behalf, so holding back only adds delay. In a quick trial, all
-seven ways of holding back that I tried cost the bank more, by 3% to 69%.
+seven ways of holding back that I tried cost the bank more, by 3% to 66%.
 
 In the literature the reason to hold back is urgency.
 [Galbiati and Soramäki (2010)](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2010/liquidity-saving-mechanisms-and-bank-behaviour.pdf)
