@@ -8,8 +8,13 @@ hold payments back, is under way.** The owner signed off Phase 7 and approved th
 | --- | --- |
 | Build urgency, holding back and the new cost | Done. Seventeen faults planted in copies are each caught, one of them only after a test was added |
 | Find what banks settle on under the simple rule | Done. Both starts end with 50% / 25% / 25% held back ([figures](../results/holding/search.md)) |
-| The same under NEXUS | Running |
-| Freeze, test, repeat | Not started |
+| The same under NEXUS | Done, with two settled outcomes. Starting from nobody holding: 25% / 25% / 25%. Starting from everyone holding half: 50% / 25% / 25% |
+| Freeze, test, repeat | Waiting for the owner. Two limits in the plan say to ask first |
+
+**The two limits.** Testing both NEXUS outcomes takes the total to about 18 to 19 hours, over the plan's 16. And
+200 days would leave two of the twelve one-bank savings uncertain by more than 3 points: ±3.9 and ±5.9.
+Both are moves that cost the bank far more than they could save, 9% and 27% on the development days.
+No choice is frozen and no test day has been run.
 
 ## Phase 7
 

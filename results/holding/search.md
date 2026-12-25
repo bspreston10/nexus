@@ -8,3 +8,5 @@ Development days only. Shares are for the 3 largest banks, the next 5 and the ot
 | --- | --- | --- | --- | --- |
 | Swap, best-placed receiver | 0% | 50% / 25% / 25% | -1.11% | 50% / 25% / 25% |
 | Swap, best-placed receiver | 50% | 50% / 25% / 25% | -1.11% | 50% / 25% / 25% |
+| NEXUS | 0% | 25% / 25% / 25% | -2.21% | 25% / 25% / 25% |
+| NEXUS | 50% | 50% / 25% / 25% | -0.46% | 50% / 25% / 25% |
