@@ -104,3 +104,17 @@ The owner approved [the plan](PLAN_HOLD_BACK.md) on 25 December 2026. These were
 | D-41 | The work is in two modules, not one | The report can then change without making saved runs invalid |
 | D-42 | Test both of NEXUS's settled outcomes and the simple rule's one, frozen in `scenarios/holding.toml` | The [search](../results/holding/search.md) ended there, and the plan says to test every outcome |
 | D-43 | Check NEXUS on 200 days, and allow about 19 hours. Approved by the owner on 25 December 2026 | Two moves would be uncertain by more than 3 points, but both cost the bank far more than they save. By a rough estimate, 400 days would cut the chance of an unlucky failure from 1 in 20 to 1 in 40, for 9 more hours |
+
+## Made during Phase 9
+
+The owner approved [the plan](PLAN_REAL_DATA.md) on 26 December 2026. All of these were committed before any test
+day was run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-44 | Receivers are drawn so that each bank receives the share it sends. Approved by the owner on 26 December 2026 | A check failed: the four largest banks sent 73.8% of value, against a minimum of 74%. A bank cannot pay itself, so drawing receivers by size gave the largest too little to receive, and balancing then cut what they sent. After the change they send 75.6% and all nine checks pass. No policies had been compared |
+| D-45 | Chart values are read from the lines inside the PDF files, not by eye | It reproduces the figures in the text: 24.5% of value submitted by 08:00, where the text says about 24% |
+| D-46 | A day's number of payments varies, with a log spread of 0.125 | Together with the luck of the largest payments, this gives the published 13.5% change in total value from day to day |
+| D-47 | Balancing tries payments in random order and reverses one only if that brings its two banks closer to balance. It stops once net payers owe 3% | The plan sets the goal but not the method. This changes only who pays whom |
+| D-48 | The simple rule is "best-placed receiver" again | Lowest mean delay of the four versions on 40 [development days](../results/chaps-development/summary.md): 0.0744, against 0.0754 to 0.0768 |
+| D-49 | The test keeps 200 days | The exploratory trial suggested an interval of about ±1 point on 40 days, against a goal of ±2.5 |

@@ -42,4 +42,5 @@ choice_days = 40           # the first of them, for choosing the simple rule
 [test]  # new days, with the base case's seed
 first_day = 10000
 days = 200
+rule = "Swap, best-placed receiver"  # set from the choice before any test day was run (D-48)
 fewer_days = { "payments from £3m" = 20 }
