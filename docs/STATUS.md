@@ -5,12 +5,25 @@ off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26
 approved and in progress.
 
 **In progress: Phase 9.** Does NEXUS still win on days built from published CHAPS figures? The owner approved
-[the plan](PLAN_REAL_DATA.md) on 26 December 2026. The new days are being built, and nothing has been tested yet.
+[the plan](PLAN_REAL_DATA.md) on 26 December 2026. The days are built. **One of the nine checks against the published
+figures failed narrowly, so work has stopped for the owner's decision.** No policies have been compared on them.
 A quick trial suggests most of the lead over the simple rule may disappear there. It is exploratory and is
 not a result.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026. [RESULTS.md](RESULTS.md) remains the full record.
+
+## Phase 9
+
+The [checks](../results/chaps-development/summary.md) used 200 development days. The four largest banks send 73.8% of
+value, and the plan accepts 74% to 82%.
+
+**Cause:** a bank cannot pay itself. Receivers are drawn in proportion to size, so the four largest receive only
+71.5% of value while sending 75.5%. Reversing payments to balance the banks then brings both to about 73.5%.
+
+**Possible fix, tried outside the project:** draw receivers so that each bank receives the same share as it
+sends. The four largest then send 75.6%, and all eight checks on the shape of the days pass. The ninth, the wait
+under LSM+, has not been repeated.
 
 ## Phase 8
 
@@ -80,4 +93,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** step 1 of the Phase 9 plan, building the days and their tests.
+**Next:** the owner's decision on the failed check.
