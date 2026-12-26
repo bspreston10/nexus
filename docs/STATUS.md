@@ -4,8 +4,8 @@
 off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. No further
 phase is approved.
 
-A short paper on the findings, for readers new to the project, is drafted as a private document outside this
-repository and awaits the owner's review. [RESULTS.md](RESULTS.md) remains the full record.
+A short paper on the findings, for readers new to the project, is kept as a private document outside this
+repository. The owner approved it on 26 December 2026. [RESULTS.md](RESULTS.md) remains the full record.
 
 ## Phase 8
 
