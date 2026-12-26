@@ -2,20 +2,32 @@
 
 **Phases 1 to 5, 7 and 8 are complete and signed off. Phase 6 is accepted as inconclusive.** The owner signed
 off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. Phase 9 is
-approved and in progress.
+finished and awaits sign-off.
 
-**In progress: Phase 9.** Does NEXUS still win on days built from published CHAPS figures ([plan](PLAN_REAL_DATA.md))?
+**Awaiting sign-off: Phase 9.** Does NEXUS still win on days built from published CHAPS figures ([plan](PLAN_REAL_DATA.md))?
 [No](RESULTS.md#does-it-hold-on-payments-shaped-like-real-ones): it cut delay by only 0.7% against the simple rule, so
-the simple rule is good enough there. The repeat matched in every row. Samples of earlier phases are still being
-checked.
+the simple rule is good enough there. Every
+Gate 9 condition is met.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
-repository. The owner approved it on 26 December 2026. [RESULTS.md](RESULTS.md) remains the full record.
+repository. The owner approved it on 26 December 2026, before
+Phase 9 was added to it. [RESULTS.md](RESULTS.md) remains the full record.
 
 ## Phase 9
 
-All nine [checks](../results/chaps-development/summary.md) against published figures pass on 200 development days.
-One failed narrowly at first and was corrected with the owner's approval (D-44).
+Does NEXUS still win on days built from published CHAPS figures?
+[No](RESULTS.md#does-it-hold-on-payments-shaped-like-real-ones): it cut delay by 0.7% (0.3 to 1.2) against the
+simple rule. The bar was 5%. None of the seven variations reaches it either.
+
+| Gate 9 condition | Met? | Evidence |
+| --- | --- | --- |
+| The days match the published figures | Yes | All nine checks pass on [200 development days](../results/chaps-development/summary.md) and again on the [200 test days](../results/chaps/summary.md). One failed narrowly at first, on development days, and was corrected with the owner's approval before the test (D-44) |
+| The new code is right | Yes | `tests/test_chaps.py`: each feature of the days, and that balancing changes only who pays whom. Thirty-three faults planted in copies are each caught, two of them only after tests were added |
+| Earlier phases are undisturbed | Yes | All 229 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 97 of Phase 6's 8,200, 69 of Phase 7's 51,400 and 39 of Phase 8's 15,400 were repeated and matched |
+| The finding is reproducible and reported | Yes | `python -m study.chaps_study verify` repeated the test from scratch. All 4,260 rows matched, and the 200 describing the days. Reported in RESULTS.md, the README and the paper |
+
+Every cut in delay and its interval was also recomputed from the saved rows by separate code with other random
+draws, and agreed.
 
 ## Phase 8
 
@@ -85,4 +97,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** finish the samples of earlier phases, then fill in Gate 9 and ask for sign-off.
+**Next:** the owner's sign-off on Phase 9. No further phase is planned.
