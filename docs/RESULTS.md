@@ -304,6 +304,9 @@ Tables: [test](../results/holding/summary.md), [search](../results/holding/searc
 fixed beforehand there is no material difference. The test followed [a plan](PLAN_REAL_DATA.md) approved
 beforehand.
 
+It was not a surprise. A rough trial on 40 separate days, before the plan was written, suggested a cut of about
+1%, and the plan says so. The test used tested code and new days.
+
 These are still simulated payments, not real ones. No public record of individual payments was found. The days
 match nine published features, among them the mean and median payment, the share of value in large payments, when
 value arrives, and how concentrated the banks are. The plan gives the sources.
@@ -409,6 +412,13 @@ about five hours:
 
 ```bash
 uv run python -m study.holding_study verify
+```
+
+The CHAPS-like test was repeated in full too, and all 4,260 rows matched, with the 200 rows describing the days.
+This takes about 20 minutes:
+
+```bash
+uv run python -m study.chaps_study verify
 ```
 
 The exploratory figures come from three scripts. The first two take a few minutes each. The third is
