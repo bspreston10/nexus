@@ -1,0 +1,45 @@
+# Days built from published CHAPS figures. Sources and reasons: docs/PLAN_REAL_DATA.md. Money is in £.
+
+[main]
+payments = 210_482         # a day on average, 2025
+median = 4_586             # 2025
+mean = 1_764_046           # £371.3bn a day / 210,482 payments, 2025
+largest = 5_000_000_000    # assumption
+smallest = 10_000_000      # payments under this are left out, for speed
+daily_log_sd = 0.125       # with the luck of the largest payments, total value varies by about 13.5%
+# Percentage of value sent by each bank, read from the lines of Chart 3, 17 May 2006.
+bank_shares = [25.45, 24.84, 15.67, 9.66, 7.63, 3.61, 3.49, 2.51, 2.60, 1.46, 1.06, 0.98, 0.57, 0.49]
+reserve_share = 0.06       # of an average day's value, 2013
+net_owed = 0.03            # assumption: what net payers owe over the day, as a share of its value
+# Percentage of value submitted by 06:00, 06:20 and so on to 16:20, read from Chart 1, 2013-14.
+submitted = [
+  1.7, 5.2, 9.3, 12.7, 17.1, 21.5, 24.5, 27.9, 30.4, 32.6, 35.9, 38.2, 40.1, 44.0, 46.4, 48.7,
+  51.6, 54.7, 57.7, 60.5, 63.2, 65.7, 68.5, 71.3, 74.8, 79.2, 84.3, 90.1, 94.2, 97.7, 99.3, 100.0,
+]
+day_seconds = 37_200       # 06:00 to 16:20
+decision_seconds = 120
+equity_share = 0.1         # as in base.toml. It affects no payment
+
+# One change at a time.
+[variants]
+"reserves 4%" = { reserve_share = 0.04 }
+"reserves 9%" = { reserve_share = 0.09 }
+"largest payment £1bn" = { largest = 1_000_000_000 }
+"net payers owe 1.5%" = { net_owed = 0.015 }
+"no balancing" = { net_owed = 1.0 }
+"V1's 20 banks" = { bank_shares = [
+  1.0, 0.5, 0.333333, 0.25, 0.2, 0.166667, 0.142857, 0.125, 0.111111, 0.1,
+  0.090909, 0.083333, 0.076923, 0.071429, 0.066667, 0.0625, 0.058824, 0.055556, 0.052632, 0.05,
+] }
+"payments from £3m" = { smallest = 3_000_000 }
+
+[development]  # never used in a result
+seed = 1
+first_day = 9100
+days = 200
+choice_days = 40           # the first of them, for choosing the simple rule
+
+[test]  # new days, with the base case's seed
+first_day = 10000
+days = 200
+fewer_days = { "payments from £3m" = 20 }
