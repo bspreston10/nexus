@@ -97,6 +97,25 @@ def fit_sizes(median: float, mean: float, largest: float) -> tuple[float, float]
     return centre(low), low
 
 
+@cache
+def receiver_weights(shares: tuple[float, ...]) -> tuple[float, ...]:
+    """Weights that make each bank receive the same share as it sends, on average.
+
+    A bank cannot pay itself, so weighting receivers by size would give the largest too little.
+    Here bank i sends a share q_i, and picks j with weight w_j among the others. Flows are then the
+    same in both directions, in proportion to w_i x w_j, if w_i x (the sum of the others) = q_i.
+    """
+    sent = np.array(shares) / sum(shares)
+    if sent.max() >= 0.5:
+        raise ValueError("a bank with half of all payments cannot receive as much as it sends")
+    w = np.sqrt(sent)
+    for _ in range(10_000):
+        w = np.sqrt(w * sent / (w.sum() - w))
+    if not np.allclose(w * (w.sum() - w), sent, rtol=1e-9):
+        raise ValueError("no weights were found for these shares")
+    return tuple(w.tolist())
+
+
 @dataclass(frozen=True, slots=True)
 class Payments:
     """Every payment of a day, in order of arrival, before any is left out or reversed."""
@@ -130,12 +149,12 @@ def draw_payments(s: Setting, seed: int, day: int) -> Payments:
     times = np.interp(even, (0.0, *s.submitted), (0.0, *marks)).astype(np.int64)
     times = np.sort(np.minimum(times, s.day_seconds - 1))
 
-    shares = np.array(s.bank_shares)
+    weights = np.array(receiver_weights(s.bank_shares))
     picks = _stream(seed, day, "banks").random((count, 2))
-    senders = _pick(shares, picks[:, 0])
+    senders = _pick(np.array(s.bank_shares), picks[:, 0])
     receivers = np.empty(count, dtype=np.int64)
-    for bank in range(len(shares)):
-        others = shares.copy()
+    for bank in range(len(weights)):
+        others = weights.copy()
         others[bank] = 0.0
         own = senders == bank
         receivers[own] = _pick(others, picks[own, 1])

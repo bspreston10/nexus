@@ -77,18 +77,29 @@ def test_payments_follow_the_settings() -> None:
         assert 100 * (times < k * 1200).mean() == pytest.approx(percent, abs=0.1)
     assert 100 * (times == 0).mean() == pytest.approx(1.7, abs=0.1)
 
-    # Receivers are chosen in proportion to size among the other banks.
+    # Each bank receives the share it sends, and each pair pays as much in both directions.
     shares = np.array(MAIN.bank_shares) / sum(MAIN.bank_shares)
     assert (senders != receivers).all()
-    for bank in range(14):
-        assert (senders == bank).mean() == pytest.approx(shares[bank], abs=0.001)
-        got = np.bincount(receivers[senders == bank], minlength=14) / (senders == bank).sum()
-        wanted = np.where(np.arange(14) == bank, 0, shares) / (1 - shares[bank])
-        assert got == pytest.approx(wanted, abs=0.01)
+    flows = np.zeros((14, 14))
+    np.add.at(flows, (senders, receivers), 1 / len(senders))
+    assert flows.sum(axis=1) == pytest.approx(shares, abs=0.001)
+    assert flows.sum(axis=0) == pytest.approx(shares, abs=0.001)
+    assert flows == pytest.approx(flows.T, abs=0.001)
+    # Leaving out one pair's flow, the choice of receiver does not depend on the sender.
+    assert flows[2, 0] / flows[2, 1] == pytest.approx(flows[5, 0] / flows[5, 1], rel=0.03)
     # Size has nothing to do with the sender or the time.
     logs = np.log(amounts)
     assert abs(np.corrcoef(logs, times)[0, 1]) < 0.002
     assert abs(np.corrcoef(logs, senders)[0, 1]) < 0.002
+
+
+def test_receiver_weights_worked_by_hand() -> None:
+    # Three banks sending 40%, 40% and 20%: each large one sends the other 30% and the
+    # small one 10%, and the small one sends 10% to each. That takes weights of 3 : 3 : 1.
+    w = chaps.receiver_weights((4.0, 4.0, 2.0))
+    assert [x / w[2] for x in w] == pytest.approx([3, 3, 1])
+    with pytest.raises(ValueError, match="half"):
+        chaps.receiver_weights((5.0, 3.0, 2.0))
 
 
 def test_sizes_over_the_limit_are_drawn_again() -> None:
