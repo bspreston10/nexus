@@ -4,6 +4,10 @@
 off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. No further
 phase is approved.
 
+**Awaiting approval:** a [draft plan](PLAN_REAL_DATA.md) to test NEXUS on days built from published CHAPS
+figures. A quick trial suggests most of its lead over the simple rule may disappear there. That trial is
+exploratory and is not a result.
+
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026. [RESULTS.md](RESULTS.md) remains the full record.
 
@@ -75,4 +79,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** `python -m study.holding_study nexus`, which carries on where it stopped if interrupted.
+**Next:** the owner's decision on the draft plan above.
