@@ -14,6 +14,7 @@ from helpers import CUTOFF, A, B, C, debt, opening
 from hypothesis import given
 from hypothesis import strategies as st
 
+from gaia import economy
 from gaia.engine import run_day
 from nexus.lsm import LsmPlus
 from nexus.swap import Swap, best_placed
@@ -88,6 +89,21 @@ def test_payments_follow_the_settings() -> None:
     logs = np.log(amounts)
     assert abs(np.corrcoef(logs, times)[0, 1]) < 0.002
     assert abs(np.corrcoef(logs, senders)[0, 1]) < 0.002
+
+
+def test_sizes_over_the_limit_are_drawn_again() -> None:
+    """With a low limit, many are over it. They must not pile up at the limit itself."""
+    low = replace(MAIN, median=10_000.0, mean=20_000.0, largest=100_000)
+    amounts = draw_payments(low, 1, 0).amounts
+    assert amounts.max() <= 100_000
+    assert 0 < (amounts > 99_000).mean() < 0.01
+    assert amounts.mean() == pytest.approx(20_000, rel=0.01)
+
+
+def test_each_source_of_randomness_has_its_own_stream() -> None:
+    used = list(chaps.STREAMS.values())
+    assert len(set(used)) == len(used)
+    assert min(used) > len(economy.STREAMS)  # the next one after those is the urgency stream
 
 
 def test_busy_days_come_as_often_as_set() -> None:
