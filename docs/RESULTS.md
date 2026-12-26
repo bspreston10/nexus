@@ -278,7 +278,7 @@ What else it shows:
 
 - **Holding back is self-defeating.** Compared with the same days when nobody held, delay rose 10.9%
   (9.2 to 12.5) under the simple rule, and 7.2% (6.4 to 8.0) or 21.9% (20.5 to 23.4) under NEXUS. Every
-  bank ended up worse off on average, yet none gains by stopping alone.
+  bank ended up worse off on average, yet none gains noticeably by holding one step less alone.
 - **More value settles by the cutoff all the same,** because a rush of payments in the last hour offsets
   well: 62.1% against 56.6% under the simple rule, and 69.0% or 69.5% against 65.6% under NEXUS.
 - **Every bank had less delay under NEXUS than under the simple rule,** on average, in both outcomes.
