@@ -11,6 +11,9 @@ Against a better simple rule, designed later to challenge it, the cut was 16.5% 
 When banks choose their own reserves, NEXUS cut their total cost by 17% to 19% against that rule. This
 came on a [second attempt](#what-if-banks-choose-their-own-reserves), after an inconclusive first test.
 
+When banks can hold payments back, NEXUS still cut delay by 6% or 17%, depending on where they settle. The
+lower figure only just [clears the bar](#what-if-banks-hold-payments-back).
+
 All of these cuts are for simulated banks. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
@@ -229,15 +232,73 @@ tried for NEXUS.
   12%, and doubling it to about 1%. At half the price, one of the rule's two searches never settled. With
   half the price, or an extra day's cost for unpaid payments, the largest banks usually reached 16%, the
   top of the range, so those outcomes may understate what they would hold.
-- **Banks still send every payment at once.**
+- **Banks send every payment at once here.** Holding back is tested [below](#what-if-banks-hold-payments-back).
 
 Tables: [test](../results/reaction/summary.md), [search](../results/reaction-search/summary.md).
 
+## What if banks hold payments back?
+
+**NEXUS still wins, by 6% or by 17%, depending on where banks settle.** Banks do hold payments back, under
+both policies, and it makes things slower for everyone. NEXUS does not prevent that. The test followed
+[a plan](PLAN_HOLD_BACK.md) approved beforehand.
+
+Here each payment has an urgency. A bank can hold its least urgent payments until the last hour, hoping to
+pay them with money it has received by then. Its cost is its payments' waiting time, weighted by value and
+urgency and counted from arrival. Reserves stay at 4%. Choices are "settled" when no single bank would
+save more than 3% by holding one step more or less.
+
+| Policy | Held back: 3 largest / next 5 / other 12 | Delay | Delay, worst tenth of banks | Value settled | Most a bank saves by moving (limit 3%) |
+| --- | --- | --- | --- | --- | --- |
+| Simple rule | 50% / 25% / 25% | 0.481 | 0.773 | 62.1% | −0.18% |
+| NEXUS, if nobody held at first | 25% / 25% / 25% | 0.397 | 0.703 | 69.0% | −3.42% |
+| NEXUS, if everyone held half at first | 50% / 25% / 25% | 0.451 | 0.738 | 69.5% | 0.65% |
+
+A negative saving means that every move would cost the bank more. Delay here is weighted by urgency, so it
+does not compare directly with the sections above.
+
+| NEXUS against the simple rule | First outcome | Second outcome | If nobody held back |
+| --- | --- | --- | --- |
+| Cut in delay (bar 5%) | 17.5% (16.7 to 18.2) | 6.1% (5.6 to 6.6) | 14.6% (13.6 to 15.6) |
+| Fall in delay at the worst tenth of banks, points | 7.0 (6.5 to 7.6) | 3.5 (3.1 to 3.9) | 5.3 (4.7 to 5.9) |
+| The same cut, with all payments equally urgent | 17.0% (16.5 to 17.5) | 4.6% (4.3 to 5.0) | 14.7% (13.8 to 15.7) |
+
+**How firm is it?** Every choice stayed settled on the new days, with room to spare. The size of the gain is
+less certain:
+
+- **The second outcome only just clears the bar.** Its interval starts at 5.6%. On 86 of the 200 days the cut
+  was under 5%, and on 2 NEXUS was worse. With every payment counted as equally urgent, which was reported
+  beside the main measure and not tested, it falls below the bar.
+- **Holding back can remove most of NEXUS's advantage.** In the second outcome banks behave exactly as they
+  do under the simple rule, and the cut is 6.1% instead of 14.6%. One likely reason is that holding
+  leaves NEXUS fewer payments to choose from for most of the day. That was not tested separately.
+- **Which NEXUS outcome would occur is unknown.** The search shows only that each is stable once reached.
+  The largest cut needs the three largest banks to hold less than they do under the simple rule.
+
+What else it shows:
+
+- **Holding back is self-defeating.** Compared with the same days when nobody held, delay rose 10.9%
+  (9.2 to 12.5) under the simple rule, and 7.2% (6.4 to 8.0) or 21.9% (20.5 to 23.4) under NEXUS. Every
+  bank ended up worse off on average, yet none gains by stopping alone.
+- **More value settles by the cutoff all the same,** because a rush of payments in the last hour offsets
+  well: 62.1% against 56.6% under the simple rule, and 69.0% or 69.5% against 65.6% under NEXUS.
+- **Every bank had less delay under NEXUS than under the simple rule,** on average, in both outcomes.
+
+**Limits of this test**
+
+- **Urgency is an assumption,** spread evenly and unrelated to a payment's size.
+- **Banks hold in one way only:** a fixed share of the least urgent, all released at the start of the last
+  hour. They cannot split payments, choose another hour or react to what others send.
+- **Reserves are fixed at 4%.** Banks do not choose reserves and holding together.
+- **The search tried two starting points and moves of one step.** Other settled outcomes may exist.
+
+Tables: [test](../results/holding/summary.md), [search](../results/holding/search.md).
+
 ## Limits
 
-- **Banks react in one way only.** They can choose their reserves
-  ([above](#what-if-banks-choose-their-own-reserves)). Holding payments back or splitting them has not
-  been tried.
+- **Banks react in two ways only, one at a time.** They can choose their reserves
+  ([above](#what-if-banks-choose-their-own-reserves)) or hold payments back
+  ([above](#what-if-banks-hold-payments-back)). Doing both together, or splitting payments, has not been
+  tried.
 - **Payments are synthetic.** Amounts, shocks and arrival patterns are judgments, not estimates from
   data.
 - **Reserves are deliberately scarce,** at 4% of daily value, and no bank can borrow during the

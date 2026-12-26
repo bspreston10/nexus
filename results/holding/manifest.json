@@ -1,0 +1,57 @@
+{
+ "source_sha256": "c7b42fa9026d30f5967b37482cdb542bb7c3c66703f371d386fc82054b8a13c343f058e52f2658c687587843f931208858f827c8e01cdea8317a9a8f1ab9b15f322f92a4874994cacc45b0ebb41a3ba3a4f0e35445db293ee8108cc9b900d240",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "plan": {
+  "simple_rule": "Swap, best-placed receiver",
+  "search": {
+   "seed": 1,
+   "first_day": 5000,
+   "days": {
+    "Swap, best-placed receiver": 1000,
+    "NEXUS": 100
+   },
+   "first_look": 100,
+   "starts": [
+    0,
+    3
+   ]
+  },
+  "test": {
+   "first_day": 7000,
+   "days": 200,
+   "check_days": 2000,
+   "settled": {
+    "Swap, best-placed receiver": [
+     [
+      3,
+      2,
+      2
+     ]
+    ],
+    "NEXUS": [
+     [
+      2,
+      2,
+      2
+     ],
+     [
+      3,
+      2,
+      2
+     ]
+    ]
+   }
+  }
+ },
+ "outputs": {
+  "days.csv": "846dc04322675d9e72ad0049da9a1a85eb73beb5c002dbeddc5d02cde227ad89",
+  "checks.csv": "8205fa60502203e38804556f3c64e02de81b1ed29cb112a6466c515cbe77f4c6"
+ }
+}

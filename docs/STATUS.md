@@ -10,7 +10,9 @@ hold payments back, is under way.** The owner signed off Phase 7 and approved th
 | Find what banks settle on under the simple rule | Done. Both starts end with 50% / 25% / 25% held back ([figures](../results/holding/search.md)) |
 | The same under NEXUS | Done, with two settled outcomes. Starting from nobody holding: 25% / 25% / 25%. Starting from everyone holding half: 50% / 25% / 25% |
 | Freeze | Done, before any test day. The owner allowed about 19 hours in total and 200 days for NEXUS (D-42, D-43) |
-| Test and repeat | Running. Resume with `python -m study.holding_study test`, then `verify` |
+| Test | Done. Every choice stayed settled, and NEXUS cut delay by 17.5% or 6.1% ([findings](RESULTS.md#what-if-banks-hold-payments-back)) |
+| Repeat | Running. **The findings are provisional until it matches.** Resume with `python -m study.holding_study verify` |
+| Final checks and Gate 8 | Not started |
 
 ## Phase 7
 

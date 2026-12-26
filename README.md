@@ -14,6 +14,9 @@ challenge it, the cut was still 16.5% (15.6 to 17.4). The worst-served banks gai
 cost by 17% to 19% against the better rule. A first test found 14% to 16% but was inconclusive, because
 that rule's reserve levels failed a check set beforehand.
 
+**When banks can hold payments back, NEXUS still wins, sometimes narrowly.** It cut delay by 17% or 6%
+against the better rule, depending on which of two stable patterns banks settle into. The bar was 5%.
+
 The banks are synthetic, so none of this predicts savings in a real system.
 
 | Document | Holds |
