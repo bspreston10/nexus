@@ -1,8 +1,8 @@
 # Status
 
-**Phases 1 to 5 and 7 are complete and signed off. Phase 6 is accepted as inconclusive. Phase 8, on banks that
-hold payments back, is finished and waiting for the owner's sign-off.** The owner signed off Phase 7 and
-approved the [hold-back plan](PLAN_HOLD_BACK.md) on 25 December 2026.
+**Phases 1 to 5, 7 and 8 are complete and signed off. Phase 6 is accepted as inconclusive.** The owner signed
+off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. No further
+phase is approved.
 
 ## Phase 8
 
