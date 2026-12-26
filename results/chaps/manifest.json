@@ -1,0 +1,138 @@
+{
+ "source_sha256": "c7b42fa9026d30f5967b37482cdb542bb7c3c66703f371d386fc82054b8a13c343f058e52f2658c687587843f931208858f827c8e01cdea8317a9a8f1ab9b15fa74ee7ced014d9c05681473d31623710d047dc93a6d8ecf5830f9d5d288c778b",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "plan": {
+  "main": {
+   "payments": 210482,
+   "median": 4586,
+   "mean": 1764046,
+   "largest": 5000000000,
+   "smallest": 10000000,
+   "daily_log_sd": 0.125,
+   "bank_shares": [
+    25.45,
+    24.84,
+    15.67,
+    9.66,
+    7.63,
+    3.61,
+    3.49,
+    2.51,
+    2.6,
+    1.46,
+    1.06,
+    0.98,
+    0.57,
+    0.49
+   ],
+   "reserve_share": 0.06,
+   "net_owed": 0.03,
+   "submitted": [
+    1.7,
+    5.2,
+    9.3,
+    12.7,
+    17.1,
+    21.5,
+    24.5,
+    27.9,
+    30.4,
+    32.6,
+    35.9,
+    38.2,
+    40.1,
+    44.0,
+    46.4,
+    48.7,
+    51.6,
+    54.7,
+    57.7,
+    60.5,
+    63.2,
+    65.7,
+    68.5,
+    71.3,
+    74.8,
+    79.2,
+    84.3,
+    90.1,
+    94.2,
+    97.7,
+    99.3,
+    100.0
+   ],
+   "day_seconds": 37200,
+   "decision_seconds": 120,
+   "equity_share": 0.1
+  },
+  "variants": {
+   "reserves 4%": {
+    "reserve_share": 0.04
+   },
+   "reserves 9%": {
+    "reserve_share": 0.09
+   },
+   "largest payment \u00a31bn": {
+    "largest": 1000000000
+   },
+   "net payers owe 1.5%": {
+    "net_owed": 0.015
+   },
+   "no balancing": {
+    "net_owed": 1.0
+   },
+   "V1's 20 banks": {
+    "bank_shares": [
+     1.0,
+     0.5,
+     0.333333,
+     0.25,
+     0.2,
+     0.166667,
+     0.142857,
+     0.125,
+     0.111111,
+     0.1,
+     0.090909,
+     0.083333,
+     0.076923,
+     0.071429,
+     0.066667,
+     0.0625,
+     0.058824,
+     0.055556,
+     0.052632,
+     0.05
+    ]
+   },
+   "payments from \u00a33m": {
+    "smallest": 3000000
+   }
+  },
+  "development": {
+   "seed": 1,
+   "first_day": 9100,
+   "days": 200,
+   "choice_days": 40
+  },
+  "test": {
+   "first_day": 10000,
+   "days": 200,
+   "rule": "Swap, best-placed receiver",
+   "fewer_days": {
+    "payments from \u00a33m": 20
+   }
+  }
+ },
+ "outputs": {
+  "days.csv": "b62ab5795b1f9a8bf939ad9a3a4dda6a066e9216850d5b7689a17f672feb0c56",
+  "checks.csv": "95d4cf51e65ce6074250cbd76a9b09596f2ffa045de306966c40a69452a5225f"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "main": {
+  "LSM+": 0.038273,
+  "Swap, best-placed receiver": 0.031317,
+  "NEXUS": 3.149945
+ },
+ "reserves 4%": {
+  "Swap, best-placed receiver": 0.030793,
+  "LSM+": 0.033869,
+  "NEXUS": 5.341537
+ },
+ "reserves 9%": {
+  "Swap, best-placed receiver": 0.036478,
+  "LSM+": 0.011513,
+  "NEXUS": 4.126637
+ },
+ "largest payment \u00a31bn": {
+  "Swap, best-placed receiver": 0.0354,
+  "LSM+": 0.003013,
+  "NEXUS": 2.345424
+ },
+ "net payers owe 1.5%": {
+  "LSM+": 0.028423,
+  "Swap, best-placed receiver": 0.032913,
+  "NEXUS": 4.698562
+ },
+ "no balancing": {
+  "LSM+": 0.034349,
+  "Swap, best-placed receiver": 0.024856,
+  "NEXUS": 4.98313
+ },
+ "V1's 20 banks": {
+  "LSM+": 0.018253,
+  "Swap, best-placed receiver": 0.042629,
+  "NEXUS": 4.329868
+ },
+ "payments from \u00a33m": {
+  "Swap, best-placed receiver": 0.021161,
+  "LSM+": 0.00169,
+  "NEXUS": 4.117389
+ }
+}
