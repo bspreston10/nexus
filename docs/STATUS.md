@@ -1,18 +1,26 @@
 # Status
 
 **Phases 1 to 5 and 7 are complete and signed off. Phase 6 is accepted as inconclusive. Phase 8, on banks that
-hold payments back, is under way.** The owner signed off Phase 7 and approved the
-[hold-back plan](PLAN_HOLD_BACK.md) on 25 December 2026.
+hold payments back, is finished and waiting for the owner's sign-off.** The owner signed off Phase 7 and
+approved the [hold-back plan](PLAN_HOLD_BACK.md) on 25 December 2026.
 
-| Phase 8 step | State |
-| --- | --- |
-| Build urgency, holding back and the new cost | Done. Seventeen faults planted in copies are each caught, one of them only after a test was added |
-| Find what banks settle on under the simple rule | Done. Both starts end with 50% / 25% / 25% held back ([figures](../results/holding/search.md)) |
-| The same under NEXUS | Done, with two settled outcomes. Starting from nobody holding: 25% / 25% / 25%. Starting from everyone holding half: 50% / 25% / 25% |
-| Freeze | Done, before any test day. The owner allowed about 19 hours in total and 200 days for NEXUS (D-42, D-43) |
-| Test | Done. Every choice stayed settled, and NEXUS cut delay by 17.5% or 6.1% ([findings](RESULTS.md#what-if-banks-hold-payments-back)) |
-| Repeat | Running. **The findings are provisional until it matches.** Resume with `python -m study.holding_study verify` |
-| Final checks and Gate 8 | Not started |
+## Phase 8
+
+Does NEXUS still win when banks can hold payments back? [Yes](RESULTS.md#what-if-banks-hold-payments-back):
+it cut delay by 17.5% or 6.1% against the simple rule, depending on where banks settle. The lower figure
+only just clears the 5% bar.
+
+| Gate 8 condition | Met? | Evidence |
+| --- | --- | --- |
+| The costs are right | Yes | `tests/test_holding.py`: a day worked by hand, and a separate calculation from the journal on random days, held payments counted from arrival |
+| Holding back is right | Yes | The same file: held payments go at the start of the last hour, none is lost, and with nobody holding the day is unchanged. Seventeen faults planted in copies are each caught, one of them only after a test was added |
+| Choices are settled | Yes | On the test days the most any bank saves by moving is −0.18% for the simple rule, and −3.42% and 0.65% for NEXUS. The limit is 3%, and every interval ends below it |
+| Earlier phases are undisturbed | Yes | All 201 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 97 of Phase 6's 8,200 and 69 of Phase 7's 51,400 were repeated and matched |
+| The finding is reproducible and reported | Yes | `python -m study.holding_study verify` repeated the test from scratch. All 15,400 rows matched |
+
+The cuts in delay, the bank tails and every one-bank saving were also recomputed from the saved rows by
+separate code with other random draws, and agreed. The long runs and checks took about 17 of the 19 hours allowed
+(D-43).
 
 ## Phase 7
 

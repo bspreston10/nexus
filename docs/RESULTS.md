@@ -340,6 +340,13 @@ uv run python -m study.reaction_study verify
 uv run python -m study.reaction_retest verify
 ```
 
+The test of holding payments back was repeated in full as well, and all 15,400 rows matched. This takes
+about five hours:
+
+```bash
+uv run python -m study.holding_study verify
+```
+
 The exploratory figures come from three scripts. The first two take a few minutes each. The third is
 quick only if the search's saved runs are still in `runs/`, and otherwise takes over an hour:
 
