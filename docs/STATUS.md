@@ -4,11 +4,9 @@
 off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. Phase 9 is
 approved and in progress.
 
-**In progress: Phase 9.** Does NEXUS still win on days built from published CHAPS figures? The owner approved
-[the plan](PLAN_REAL_DATA.md) on 26 December 2026. The days match the published figures, and the simple rule has
-been chosen. The test on 200 new days comes next.
-A quick trial suggests most of the lead over the simple rule may disappear there. It is exploratory and is
-not a result.
+**In progress: Phase 9.** Does NEXUS still win on days built from published CHAPS figures ([plan](PLAN_REAL_DATA.md))?
+[No](RESULTS.md#does-it-hold-on-payments-shaped-like-real-ones): it cut delay by only 0.7% against the simple rule, so
+the simple rule is good enough there. The repeat and the final checks are still running.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026. [RESULTS.md](RESULTS.md) remains the full record.
@@ -86,4 +84,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** `python -m study.chaps_study test`, which carries on where it stopped if interrupted.
+**Next:** `python -m study.chaps_study verify`, all tests, and samples of earlier phases. Then update the paper.

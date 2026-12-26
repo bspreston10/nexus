@@ -14,7 +14,11 @@ came on a [second attempt](#what-if-banks-choose-their-own-reserves), after an i
 When banks can hold payments back, NEXUS still cut delay by 6% or 17%, depending on where they settle. The
 lower figure only just [clears the bar](#what-if-banks-hold-payments-back).
 
-All of these cuts are for simulated banks. They do not predict savings in CHAPS or any real system.
+**On days built to look like real ones, the advantage almost disappears.** With payment sizes, timing and
+reserves taken from published CHAPS figures, NEXUS cut delay by only 0.7% (0.3 to 1.2) against the same simple
+rule. The solver is [not worth having there](#does-it-hold-on-payments-shaped-like-real-ones).
+
+All of these figures are for simulated banks. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
 unless it is marked exploratory or another source is named.
@@ -293,14 +297,74 @@ What else it shows:
 
 Tables: [test](../results/holding/summary.md), [search](../results/holding/search.md).
 
+## Does it hold on payments shaped like real ones?
+
+**No. The simple rule is good enough there.** On days built from published CHAPS figures, NEXUS cut delay by
+0.7% (0.3 to 1.2) against the simple rule. The bar was 5%, and the whole interval lies below it, so by the rule
+fixed beforehand there is no material difference. The test followed [a plan](PLAN_REAL_DATA.md) approved
+beforehand.
+
+These are still simulated payments, not real ones. No public record of individual payments was found. The days
+match nine published features, among them the mean and median payment, the share of value in large payments, when
+value arrives, and how concentrated the banks are. The plan gives the sources.
+
+Averages over 200 new days of about 3,400 payments each:
+
+| Policy | Delay | Delay, worst tenth of banks | Minutes waited per £ | Value settled |
+| --- | --- | --- | --- | --- |
+| LSM+ | 0.080 | 0.557 | 25.7 | 96.5% |
+| Simple rule | 0.075 | 0.553 | 24.1 | 96.6% |
+| NEXUS | 0.074 | 0.552 | 23.9 | 96.6% |
+
+- **Beating LSM+ is still possible, and needs no solver.** NEXUS cut delay by 6.5% (5.5 to 7.7) against LSM+. The
+  simple rule alone cut it by 5.9% (4.8 to 7.0).
+- **NEXUS was not reliably better from day to day.** It had more delay than the simple rule on 47 of the 200
+  days.
+- **The solver was not the problem.** It proved nearly every decision best, and still gained little.
+
+**Seven variations gave the same answer.** Each changes one setting. Against the simple rule, none comes near the
+5% bar:
+
+| Setting | NEXUS against LSM+ | NEXUS against the simple rule |
+| --- | --- | --- |
+| Main setting | 6.5% (5.5 to 7.7) | 0.7% (0.3 to 1.2) |
+| Reserves of 4%, not 6% | 17.7% (16.0 to 19.5) | 2.8% (2.1 to 3.5) |
+| Reserves of 9% | 2.8% (1.9 to 3.8) | 0.1% (−0.1 to 0.2) |
+| Largest payment £1bn, not £5bn | 3.0% (2.6 to 3.5) | 0.1% (−0.0 to 0.2) |
+| Banks closer to balance | 6.4% (5.1 to 7.9) | 0.8% (0.4 to 1.2) |
+| Banks not balanced at all | 10.3% (8.9 to 11.7) | 2.0% (1.4 to 2.7) |
+| V1's 20 banks | 10.5% (9.2 to 11.9) | 2.3% (1.5 to 3.1) |
+| Payments from £3m, not £10m (20 days) | 6.9% (3.7 to 11.2) | 0.2% (−0.3 to 0.6) |
+
+**A likely reason is giant payments.** About 28 a day are larger than everything their sender holds at the start
+of the day. They are 12% of the value and cause 62% of the delay under the simple rule. Each must wait for enough
+money to arrive, and choosing a better batch hardly helps with that. They are not the whole story: with a £1bn
+limit they cause 42% of the delay, and NEXUS gains even less. The test did not isolate which feature of the days
+matters most.
+
+**Limits of this test**
+
+- **It says nothing certain about the real CHAPS.** Only someone with its data could test that.
+- **Two settings are guesses:** the £5bn limit on a payment, and how nearly banks balance over a day. Both are
+  varied above.
+- **The figures come from different years:** sizes from 2025, bank shares from 2006, reserves and timing from 2012
+  to 2014.
+- **Payments under £10m are left out,** for speed. They are about 98% of payments and 12% of value.
+- **About 3% of value is unpaid at the close.** Real banks would borrow, split a giant payment or arrange an
+  offsetting one.
+- **Banks do not react.** They hold fixed reserves and send every payment at once.
+
+Tables: [test](../results/chaps/summary.md), [checks and choice of rule](../results/chaps-development/summary.md).
+
 ## Limits
 
 - **Banks react in two ways only, one at a time.** They can choose their reserves
   ([above](#what-if-banks-choose-their-own-reserves)) or hold payments back
   ([above](#what-if-banks-hold-payments-back)). Doing both together, or splitting payments, has not been
   tried.
-- **Payments are synthetic.** Amounts, shocks and arrival patterns are judgments, not estimates from
-  data.
+- **Payments are synthetic.** Outside the [CHAPS-like test](#does-it-hold-on-payments-shaped-like-real-ones),
+  amounts, shocks and arrival patterns are judgments, not estimates from data. That test shows how much this
+  matters: the advantage over the simple rule falls from 16.5% to 0.7%.
 - **Reserves are deliberately scarce,** at 4% of daily value, and no bank can borrow during the
   day. Most value stays unpaid under the simple rules, which leaves unusual room to improve.
 - **NEXUS looks at one decision at a time.** It ignores what is still to come, so these figures are

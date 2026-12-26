@@ -35,6 +35,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.reaction_retest` | Runs the second test, with more days to choose and check levels |
 | `study.holding` | Payments with urgency, and banks that hold the least urgent back |
 | `study.holding_study` | Runs the search and the test of holding back |
+| `study.chaps` | Days built from published CHAPS figures, and one day under one policy |
+| `study.chaps_study` | Checks those days against the published figures, chooses the simple rule, then runs the test |
 
 `gaia` and `nexus` may import `contract`, never each other. A test enforces this. `study` may import
 all three. `probes/` holds exploratory scripts that nothing else depends on.
