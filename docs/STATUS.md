@@ -1,12 +1,13 @@
 # Status
 
 **Phases 1 to 5, 7 and 8 are complete and signed off. Phase 6 is accepted as inconclusive.** The owner signed
-off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. No further
-phase is approved.
+off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. Phase 9 is
+approved and in progress.
 
-**Awaiting approval:** a [draft plan](PLAN_REAL_DATA.md) to test NEXUS on days built from published CHAPS
-figures. A quick trial suggests most of its lead over the simple rule may disappear there. That trial is
-exploratory and is not a result.
+**In progress: Phase 9.** Does NEXUS still win on days built from published CHAPS figures? The owner approved
+[the plan](PLAN_REAL_DATA.md) on 26 December 2026. The new days are being built, and nothing has been tested yet.
+A quick trial suggests most of the lead over the simple rule may disappear there. It is exploratory and is
+not a result.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026. [RESULTS.md](RESULTS.md) remains the full record.
@@ -79,4 +80,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** the owner's decision on the draft plan above.
+**Next:** step 1 of the Phase 9 plan, building the days and their tests.

@@ -1,7 +1,8 @@
 # Plan: does NEXUS still win on payments shaped like real ones?
 
-**Draft for the owner's approval. Nothing below has been approved or built.** "The simple rule" is the one
-chosen in Phase 5. Terms and metrics are defined in [SPEC.md](SPEC.md).
+**Approved by the owner on 26 December 2026, with the recommended choices.** Choices made along the way are
+D-44 and later in [DECISIONS.md](DECISIONS.md). "The simple rule" is the one chosen in Phase 5, until step 3
+chooses again. Terms and metrics are defined in [SPEC.md](SPEC.md).
 
 ## Question
 
@@ -141,9 +142,9 @@ report says so next to the headline. NEXUS against LSM+ is reported for context.
 | Earlier phases are undisturbed | All tests pass, and samples of earlier results still reproduce |
 | The finding is reproducible and reported | Step 7 matches in every row. The result is reported whatever it shows, in RESULTS.md, the README and the paper |
 
-## Choices for the owner
+## Choices the owner approved
 
-| Choice | Recommended | Alternative |
+| Choice | Approved | Alternative |
 | --- | --- | --- |
 | Reserves in the main setting | 6%, the published figure | 4%, as in V1. The trial favours NEXUS more there, so choosing it now would look like picking the answer |
 | Small payments | Leave out those under £10m, and check down to £3m on 20 days | Include them down to £3m throughout. More complete, but many times slower |
