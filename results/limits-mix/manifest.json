@@ -1,0 +1,73 @@
+{
+ "source_sha256": "de6c450595db2f701703b28a114445519a74e4c5740f95a5f3ec44465f40228543f058e52f2658c687587843f931208858f827c8e01cdea8317a9a8f1ab9b15fa47fae5beb44a45a9a73e2a9301b9da912fb6354312dc129cf3b03216a25012a53545734dfc8335e5a7fcc8388d23d66ba1e8683b0a97ff64fab5b20f7df42eb",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "plan": {
+  "taper": 500000000,
+  "tail_shares": [
+   0.514,
+   0.275,
+   0.11
+  ],
+  "splitting": {
+   "thresholds": [
+    100,
+    50,
+    250
+   ],
+   "extra_reserves": [
+    1.02,
+    1.05,
+    1.1,
+    1.2,
+    1.35,
+    1.5,
+    2.0,
+    3.0
+   ]
+  },
+  "map": {
+   "reserves": [
+    0.02,
+    0.04,
+    0.06,
+    0.09,
+    0.12
+   ],
+   "net_owed": [
+    0.015,
+    0.03,
+    0.06,
+    0.12,
+    0.25
+   ],
+   "shock_log_sd": 1.0
+  },
+  "development": {
+   "seed": 1,
+   "first_day": 11000,
+   "days": 200,
+   "choice_days": 40,
+   "trial_days": 20
+  },
+  "test": {
+   "rule": "Swap, best-placed receiver",
+   "first_day": 12000,
+   "days": 200,
+   "slow_days": 30,
+   "mix_first_day": 12200,
+   "mix_days": 50,
+   "map_days": 15
+  }
+ },
+ "outputs": {
+  "days.csv": "726a636608fef9adfb898b29a0da03e5ce3163cd82a32eac2df45b4fe93a9ae2",
+  "checks.csv": "a2a140e8ef453bed1d3c65e36533be277a6c87d50a72f0fb836ae79784c738ef"
+ }
+}
