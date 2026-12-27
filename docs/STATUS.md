@@ -92,4 +92,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** nothing is planned. Any further phase needs the owner's approval first.
+**Next:** a [plan for Phase 10](PLAN_WHAT_LIMITS.md) awaits the owner's approval. Nothing in it has been built.
