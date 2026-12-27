@@ -371,8 +371,10 @@ def room(arms: Arms, simple: str, name: str) -> Interval:
     return share_closed(*(column(arms[a], "delay") for a in (simple, name, "lowest")))
 
 
-def write_limits(folder: Path, simple: str) -> Path:
-    kinds = by_kind(runner.read_rows(folder / "days.csv"))
+def write_limits(folder: Path, simple: str, days: range | None = None) -> Path:
+    """Uses only the given days, if any are given. Development ran some policies on more."""
+    found = runner.read_rows(folder / "days.csv")
+    kinds = by_kind(r for r in found if days is None or int(r["day"]) in days)
     features = runner.read_rows(folder / "checks.csv")
     main = plan()["splitting"]["thresholds"][0]
     pieces = f"{simple}, split at £{main}m"
@@ -423,7 +425,7 @@ def write_development() -> Path:
     arms = by_kind(found)
     best = best_rule(arms["chaps"])
     first, last = (arms[k] for k in (MIXTURES[0], MIXTURES[-1]))
-    path = write_limits(DEVELOPMENT, best)
+    path = write_limits(DEVELOPMENT, best, development_days("trial_days"))
     text = path.read_text().replace("# What limits settlement\n", "# Development days\n", 1)
     text = text.split("## Tests 1 and 2")[0]
     choice = {r: arms["chaps"][r] for r in RULES}

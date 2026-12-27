@@ -345,6 +345,19 @@ money to arrive, and choosing a better batch hardly helps with that. They are no
 limit they cause 42% of the delay, and NEXUS gains even less. The test did not isolate which feature of the days
 matters most.
 
+**Added on 27 December 2026.** While planning Phase 10 I found
+[published figures](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2010/the-impact-of-payment-splitting-on-liquidity-requirements-in-rtgs.pdf)
+from real CHAPS payments on four days in 2008–09, which bear on this test:
+
+- **The largest payments here were too large.** About 41% of value was in payments over £500m, against 8% to 15% on
+  those days.
+- **What net payers owe, 3%, now has support.** On those days it was 1.6% to 3.1%.
+- **V1's simple days were much shorter of money than CHAPS.** Net payers there owe about 27% of the day's value, and
+  about 25% can never settle under any policy.
+
+The figures in this section stay as they were measured. Phase 10 repeats the comparison with the sizes corrected,
+and tests the explanation above ([plan](PLAN_WHAT_LIMITS.md)).
+
 **Limits of this test**
 
 - **It says nothing certain about the real CHAPS.** Only someone with its data could test that.

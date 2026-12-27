@@ -20,3 +20,12 @@ first_day = 11000
 days = 200
 choice_days = 40           # the first of them, for choosing the simple rule
 trial_days = 20            # the first of them, for measuring how much results vary
+
+[test]  # new days, with the base case's seed. Fixed before any of them was run
+rule = "Swap, best-placed receiver"
+first_day = 12000
+days = 200
+slow_days = 30             # the first of them, for NEXUS with the smallest pieces
+mix_first_day = 12200
+mix_days = 50
+map_days = 15              # the first of those
