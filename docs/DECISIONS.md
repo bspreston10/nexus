@@ -133,3 +133,9 @@ day was run.
 | D-54 | The simple rule is "best-placed receiver" again | Lowest mean delay of the four on 40 development days: 0.0243, against 0.0244 for each of the others. They are nearly tied |
 | D-55 | Part B keeps 200 days, and Part C 50 | On 20 development days the interval for splitting was about ±3 points, so 200 days should give about ±1 |
 | D-56 | Mixed days stand as built | On 160 further development days each, NEXUS cut delay by 15.1% (14.0 to 16.3) on all-simple mixed days and by 15.4% (14.3 to 16.6) on the original simple days, both deciding every 2 minutes. An earlier comparison on 20 and 40 days had looked different (20.8% and 13.6%) |
+
+Made while the test was running:
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-57 | The limit on running time rises from 14 hours to 20, with the owner's approval on 27 December 2026 | The mixtures take about seven hours, not the three or four expected. The extra time is only for repeating every row; no setting changed |
