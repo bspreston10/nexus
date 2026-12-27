@@ -1,17 +1,12 @@
 # Status
 
-**Phases 1 to 5, 7 and 8 are complete and signed off. Phase 6 is accepted as inconclusive.** The owner signed
-off Phase 8, on banks that hold payments back ([plan](PLAN_HOLD_BACK.md)), on 26 December 2026. Phase 9 is
-finished and awaits sign-off.
-
-**Awaiting sign-off: Phase 9.** Does NEXUS still win on days built from published CHAPS figures ([plan](PLAN_REAL_DATA.md))?
-[No](RESULTS.md#does-it-hold-on-payments-shaped-like-real-ones): it cut delay by only 0.7% against the simple rule, so
-the simple rule is good enough there. Every
-Gate 9 condition is met.
+**All nine phases are finished. Phases 1 to 5 and 7 to 9 are signed off, and Phase 6 is accepted as
+inconclusive.** The owner signed off Phase 9, on days built from published CHAPS figures
+([plan](PLAN_REAL_DATA.md)), on 27 December 2026 (UTC).
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
-repository. The owner approved it on 26 December 2026, before
-Phase 9 was added to it. [RESULTS.md](RESULTS.md) remains the full record.
+repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
+phase. [RESULTS.md](RESULTS.md) remains the full record.
 
 ## Phase 9
 
@@ -97,4 +92,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** the owner's sign-off on Phase 9. No further phase is planned.
+**Next:** nothing is planned. Any further phase needs the owner's approval first.
