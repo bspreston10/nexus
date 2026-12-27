@@ -118,3 +118,18 @@ day was run.
 | D-47 | Balancing tries payments in random order and reverses one only if that brings its two banks closer to balance. It stops once net payers owe 3% | The plan sets the goal but not the method. This changes only who pays whom |
 | D-48 | The simple rule is "best-placed receiver" again | Lowest mean delay of the four versions on 40 [development days](../results/chaps-development/summary.md): 0.0744, against 0.0754 to 0.0768 |
 | D-49 | The test keeps 200 days | The exploratory trial suggested an interval of about ±1 point on 40 days, against a goal of ±2.5 |
+
+## Made during Phase 10
+
+The owner approved [the plan](PLAN_WHAT_LIMITS.md) on 27 December 2026. All of these were committed before any test
+day was run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-50 | The taper is exp(−size/£500m) | One setting that brings the shares of value over £100m, £250m and £500m to 48%, 27% and 12% on 200 [development days](../results/limits-development/summary.md), against 51%, 28% and 11% in real payments |
+| D-51 | On simple and mixed days, pieces are as large against the mean payment as on CHAPS-like days | Amounts there have no real scale, so £100m means nothing by itself. It is about 1.7 mean payments |
+| D-52 | The lowest delay reported is the one proved from the solver's prices, not the one it reached | Any prices give a true limit, so an error in the solver could only make the limit too low. A gap over a millionth stops the run |
+| D-53 | NEXUS with £50m pieces runs on 30 of the 200 days, and the map on 15 days, not 30 | One such day takes the solver over two minutes, and a few of the map's settings take as long. This keeps the whole phase within 14 hours. Neither enters a test |
+| D-54 | The simple rule is "best-placed receiver" again | Lowest mean delay of the four on 40 development days: 0.0243, against 0.0244 for each of the others. They are nearly tied |
+| D-55 | Part B keeps 200 days, and Part C 50 | On 20 development days the interval for splitting was about ±3 points, so 200 days should give about ±1 |
+| D-56 | Mixed days stand as built | On 160 further development days each, NEXUS cut delay by 15.1% (14.0 to 16.3) on all-simple mixed days and by 15.4% (14.3 to 16.6) on the original simple days, both deciding every 2 minutes. An earlier comparison on 20 and 40 days had looked different (20.8% and 13.6%) |
