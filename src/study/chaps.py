@@ -205,7 +205,11 @@ def balance(
 
 
 def draw_day(s: Setting, seed: int, index: int) -> Day:
-    p = draw_payments(s, seed, index)
+    return build_day(s, seed, index, draw_payments(s, seed, index))
+
+
+def build_day(s: Setting, seed: int, index: int, p: Payments) -> Day:
+    """Leaves out the small payments, balances the banks and adds the opening balances."""
     kept = np.flatnonzero(p.amounts >= s.smallest)
     columns = (p.senders, p.receivers, p.amounts)
     trades = list(zip(*(c[kept].tolist() for c in columns), strict=True))
@@ -258,10 +262,12 @@ class Cell:
 
 
 def describe(cell: Cell) -> dict[str, Any]:
+    p = draw_payments(cell.setting, cell.seed, cell.day)
+    return describe_day(cell.setting, p, build_day(cell.setting, cell.seed, cell.day, p))
+
+
+def describe_day(s: Setting, p: Payments, day: Day) -> dict[str, Any]:
     """The day's features that have a published figure to compare with."""
-    s = cell.setting
-    p = draw_payments(s, cell.seed, cell.day)
-    day = draw_day(s, cell.seed, cell.day)
     sent, received = [0] * len(s.bank_shares), [0] * len(s.bank_shares)
     marks = np.linspace(0, s.day_seconds, len(s.submitted)).tolist()
     submitted = [0] * len(marks)
@@ -272,7 +278,7 @@ def describe(cell: Cell) -> dict[str, Any]:
         submitted[int(np.searchsorted(marks, o.release_at))] += o.amount
     return {
         "variant": s.name,
-        "day": cell.day,
+        "day": day.index,
         "payments": len(p.amounts),
         "value": int(p.amounts.sum()),
         "median": float(np.median(p.amounts)),

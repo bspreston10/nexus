@@ -17,16 +17,16 @@ class Interval:
     high: float
 
 
-def reduction(baseline: Sequence[float], policy: Sequence[float]) -> Interval:
+def reduction(baseline: Sequence[float], policy: Sequence[float], level: float = 0.95) -> Interval:
     """Fractional cut in the mean, relative to the baseline. Positive is an improvement."""
     means = _resampled_means(baseline, policy)
-    return _interval(1 - np.mean(policy) / np.mean(baseline), 1 - means[:, 1] / means[:, 0])
+    return _interval(1 - np.mean(policy) / np.mean(baseline), 1 - means[:, 1] / means[:, 0], level)
 
 
-def difference(baseline: Sequence[float], policy: Sequence[float]) -> Interval:
+def difference(baseline: Sequence[float], policy: Sequence[float], level: float = 0.95) -> Interval:
     """Change in the mean, policy minus baseline."""
     means = _resampled_means(baseline, policy)
-    return _interval(np.mean(policy) - np.mean(baseline), means[:, 1] - means[:, 0])
+    return _interval(np.mean(policy) - np.mean(baseline), means[:, 1] - means[:, 0], level)
 
 
 def share_closed(start: Sequence[float], rule: Sequence[float], goal: Sequence[float]) -> Interval:
@@ -60,6 +60,7 @@ def _resampled_means(*policies: Sequence[float]) -> np.ndarray:
     return means
 
 
-def _interval(estimate: float, resampled: np.ndarray) -> Interval:
-    low, high = np.quantile(resampled, (0.025, 0.975))
+def _interval(estimate: float, resampled: np.ndarray, level: float = 0.95) -> Interval:
+    tail = round((1 - level) / 2, 12)
+    low, high = np.quantile(resampled, (tail, 1 - tail))
     return Interval(float(estimate), float(low), float(high))

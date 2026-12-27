@@ -1,0 +1,22 @@
+# What limits settlement, and what removes NEXUS's gain. Plan: docs/PLAN_WHAT_LIMITS.md.
+
+taper = 500_000_000        # £. Payments of size x are kept with probability exp(-x / taper)
+# Share of value in payments over £100m, £250m and £500m: Denbee and Norman (2010), Tables 1 and 2, four days pooled.
+tail_shares = [0.514, 0.275, 0.110]
+
+[splitting]
+thresholds = [100, 50, 250]  # £m. The first is the main case
+# The simple rule is also run with reserves multiplied by each of these, to price each gain in reserves.
+extra_reserves = [1.02, 1.05, 1.1, 1.2, 1.35, 1.5, 2.0, 3.0]
+
+[map]
+reserves = [0.02, 0.04, 0.06, 0.09, 0.12]    # share of the day's expected value
+net_owed = [0.015, 0.03, 0.06, 0.12, 0.25]   # the most that net payers may owe, as a share of value
+shock_log_sd = 1.0                           # wide enough to reach the last of these before balancing
+
+[development]  # never used in a result
+seed = 1
+first_day = 11000
+days = 200
+choice_days = 40           # the first of them, for choosing the simple rule
+trial_days = 20            # the first of them, for measuring how much results vary

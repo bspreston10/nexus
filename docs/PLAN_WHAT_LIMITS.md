@@ -1,7 +1,7 @@
 # Plan: when is an optimizer worth having, and what limits settlement when it is not?
 
-**Proposed for Phase 10 on 27 December 2026. Not approved. Nothing here has been built.** Terms and metrics are
-defined in [SPEC.md](SPEC.md). "The simple rule" is the one chosen in Phases 5 and 9.
+**Approved by the owner on 27 December 2026 as Phase 10, with the recommended choices.** Choices made along the way
+are D-50 and later in [DECISIONS.md](DECISIONS.md). Terms and metrics are defined in [SPEC.md](SPEC.md). "The simple rule" is the one chosen in Phases 5 and 9.
 
 ## Question
 
@@ -196,9 +196,11 @@ a study tool. No other dependency.
 
 As before, faults are planted in copies of the new code and the tests must catch each one.
 
-## Decisions for the owner
+## Choices the owner approved
 
-| Decision | Recommended | Alternative |
+The owner approved the recommended choice in each row.
+
+| Choice | Approved | Alternative |
 | --- | --- | --- |
 | 1. Scope | This narrower question | All 14 features and 12 indicators. Far more running, and most are already answered or cannot matter here |
 | 2. CHAPS-like days | Correct the largest payments as in Part A, and add a dated note to RESULTS.md on the tail, the giant-payment explanation and the simple days' shortage of money | Keep Phase 9's sizes, which are known to be too large |

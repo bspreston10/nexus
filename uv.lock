@@ -226,13 +226,13 @@ name = "nexus-gaia"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "highspy" },
     { name = "numpy" },
     { name = "ortools" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "highspy" },
     { name = "hypothesis" },
     { name = "mypy" },
     { name = "pytest" },
@@ -241,13 +241,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "highspy", specifier = ">=1.11" },
     { name = "numpy", specifier = ">=2.3" },
     { name = "ortools", specifier = "==9.14.6206" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "highspy", specifier = ">=1.11" },
     { name = "hypothesis", specifier = ">=6.130" },
     { name = "mypy", specifier = ">=1.17" },
     { name = "pytest", specifier = ">=8.4" },
