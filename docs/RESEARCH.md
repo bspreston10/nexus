@@ -14,6 +14,14 @@ Sources were read on 23 December 2026.
 | [McMahon et al., 2023](https://arxiv.org/abs/2209.15392) | Reordering batches of 70 payments saved an average of C$240m in daily liquidity on Canadian data, against original order |
 | [Garratt et al., BIS, 2025](https://www.bis.org/publications/working-paper-1318-auction-based-liquidity-saving-mechanisms) | Many LSMs use fast heuristics that are generally suboptimal. The paper replaces them with auctions |
 
+Read on 27 December 2026, for [Phase 10](PLAN_WHAT_LIMITS.md):
+
+| Source | Finding used here |
+| --- | --- |
+| [Denbee and Norman, 2010](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2010/the-impact-of-payment-splitting-on-liquidity-requirements-in-rtgs.pdf), pp. 15–16, 21, 30 | Shares of value in large CHAPS payments, and what net payers owe, on four days in 2008–09. Splitting shortens queues without offsetting. Whether it helps with offsetting "would need to be demonstrated" |
+| [Beyeler and others, 2006](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr259.pdf), p. 13 | When money is short, a small flow through a lending market relieves much of the queue |
+| [Owen and Prieur, 2017](https://arxiv.org/abs/1610.02080), section 3 | Shapley values divide a total among inputs, sharing joint effects equally |
+
 Bech and Soramäki's own paper could not be opened. Its result is cited through Galbiati and
 Soramäki, and proved separately below.
 

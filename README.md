@@ -48,8 +48,10 @@ results. The first run also downloads the packages.
 - **The advantage survived when banks reacted, once only narrowly.** When banks chose their own reserves, NEXUS
   cut their total cost by 17% to 19%. That was a second attempt: the first found 14% to 16% but failed one of its
   own checks. When banks could hold payments back, it cut delay by 17% or 6%, depending on where they settled.
-- **It almost vanished on realistic days,** at 0.7% (0.3 to 1.2). A likely reason is that a few giant payments
-  cause most of the delay, and each must simply wait for money to arrive.
+- **It almost vanished on realistic days,** at 0.7% (0.3 to 1.2). The main reason is that banks there pay out and
+  receive nearly the same amount over a day. Larger reserves are the second.
+- **Splitting large payments helps there, with no solver.** On corrected realistic days, splitting payments over £100m
+  cut delay by 14.2% (13.2 to 15.3), and NEXUS by 0.2% (0.0 to 0.3).
 
 [RESULTS.md](docs/RESULTS.md) has the full findings, costs and limits.
 
@@ -60,7 +62,7 @@ results. The first run also downloads the packages.
 - **Settings were chosen on separate days** from those used for the results.
 - **Every test was repeated in full** from its saved settings, and every row matched, on one machine.
 - **The optimizer was checked** against every possible answer on 1,000 small queues.
-- **Bad results are reported,** including the inconclusive test and the final one.
+- **Bad results are reported,** including the inconclusive test, and the explanation that a later test found wrong.
 
 ## Find your way around
 

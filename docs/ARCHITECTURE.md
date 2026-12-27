@@ -37,6 +37,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.holding_study` | Runs the search and the test of holding back |
 | `study.chaps` | Days built from published CHAPS figures, and one day under one policy |
 | `study.chaps_study` | Checks those days against the published figures, chooses the simple rule, then runs the test |
+| `study.limits` | CHAPS-like days with corrected sizes, mixtures of the two kinds of day, splitting, and the lowest possible delay |
+| `study.limits_study` | Runs the tests of what limits settlement, the mixtures and the map |
 | `study.demo` | Runs one day of each kind and compares it with the saved test |
 | `study.chart` | Draws the chart in the README from the saved results |
 

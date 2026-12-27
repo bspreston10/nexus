@@ -18,6 +18,10 @@ lower figure only just [clears the bar](#what-if-banks-hold-payments-back).
 reserves taken from published CHAPS figures, NEXUS cut delay by only 0.7% (0.3 to 1.2) against the same simple
 rule. The solver is [not worth having there](#does-it-hold-on-payments-shaped-like-real-ones).
 
+**What helps on those days is splitting large payments, not choosing better.** With the largest payments corrected,
+NEXUS cut delay by 0.2% and splitting cut it by 14.2%. NEXUS's gain goes away
+[mainly because](#what-limits-settlement-then) banks there pay out and receive nearly the same amount.
+
 All of these figures are for simulated banks. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
@@ -356,7 +360,8 @@ from real CHAPS payments on four days in 2008–09, which bear on this test:
   about 25% can never settle under any policy.
 
 The figures in this section stay as they were measured. Phase 10 repeats the comparison with the sizes corrected,
-and tests the explanation above ([plan](PLAN_WHAT_LIMITS.md)).
+and tests the explanation above ([plan](PLAN_WHAT_LIMITS.md)). **It found the explanation wrong:** payment sizes
+[hardly change NEXUS's gain](#what-removes-nexuss-gain). Giant payments do cause much of the delay, but not its fall.
 
 **Limits of this test**
 
@@ -372,12 +377,109 @@ and tests the explanation above ([plan](PLAN_WHAT_LIMITS.md)).
 
 Tables: [test](../results/chaps/summary.md), [checks and choice of rule](../results/chaps-development/summary.md).
 
+## What limits settlement, then?
+
+Better choosing has little left to give on CHAPS-like days, so this test asked what else holds payments up. It
+followed [a plan](PLAN_WHAT_LIMITS.md) approved beforehand, with new days and three tests fixed in advance. The
+CHAPS-like days have smaller giant payments than before: 48% of value is in payments over £100m, against 51% in real
+payments on four days in 2008–09.
+
+**The answers**
+
+- **NEXUS makes no material difference there:** a cut of 0.2% (0.0 to 0.3) against the simple rule.
+- **Splitting large payments does,** and needs no solver: a cut of 14.2% (13.2 to 15.3).
+- **NEXUS's gain goes away mainly because banks' payments in and out nearly balance,** and partly because they hold
+  more reserves.
+
+### How much each change could save
+
+The cut in delay against the simple rule, on 200 days of each kind:
+
+| Change | CHAPS-like days | Simple days |
+| --- | --- | --- |
+| NEXUS | 0.2% (0.0 to 0.3) | 15.5% (14.5 to 16.5) |
+| Payments over £100m split, simple rule | 14.2% (13.2 to 15.3) | 19.2% (18.0 to 20.4) |
+| Payments over £100m split, NEXUS | 14.2% (13.2 to 15.3) | 27.7% (26.4 to 29.0) |
+| Best batch at each decision, splitting freely | 16.6% (15.5 to 17.7) | 30.2% (29.0 to 31.5) |
+| **Lowest possible,** splitting freely | 17.8% (16.6 to 18.9) | 34.1% (32.8 to 35.4) |
+| The same, with the same reserves placed ideally among banks | 84.8% (84.0 to 85.5) | 44.5% (43.3 to 45.8) |
+
+The lowest possible delay assumes that every payment is known in advance. No policy deciding at the same times can
+beat it, and perhaps none can reach it.
+
+- **On CHAPS-like days splitting closes 80% of the gap** between the simple rule and the lowest possible delay. NEXUS
+  closes 1%. The plan said the broader idea, that money matters more than the method of choosing, would be
+  contradicted if NEXUS closed more than half.
+- **Splitting helps the worst-off banks too.** Delay at the worst-served tenth fell by 4.1 points (3.6 to 4.6).
+- **Without splitting, the simple rule would need about 19% more reserves** to match it.
+- **The waits are short.** The average pound waits 7.6 minutes under the simple rule, and 6.5 with splitting.
+- **Where the money sits matters most there.** Ideal placement needs perfect foresight, so no
+  policy could achieve it. It is a reason to test lending between banks, not evidence that lending works.
+- **Smaller pieces add little.** At £50m the cut is 15.4%, and at £250m it is 11.3%.
+- **On simple days about 25% of value cannot settle under any policy,** because net payers owe more than they hold.
+  On CHAPS-like days it is about 1%.
+
+On simple days, pieces are as large against the average payment as £100m is on CHAPS-like days.
+
+### What removes NEXUS's gain
+
+Simple and CHAPS-like days differ in six features. All 64 mixtures of them were run on the same 50 days. NEXUS's cut
+falls from 15.0% with every feature simple to 0.1% with every feature CHAPS-like. Each feature's share of that fall
+is its effect averaged over every order of changing the six:
+
+| Feature made CHAPS-like | Change in the cut, points | Finding |
+| --- | --- | --- |
+| Banks' payments in and out nearly balance | −7.8 (−9.3 to −6.4) | Material |
+| Larger reserves | −3.3 (−3.9 to −2.8) | Material |
+| How business is spread across banks | −2.4 (−3.6 to −1.3) | Not shown either way |
+| Number of payments | −0.6 (−1.6 to 0.3) | Not material |
+| Payment sizes | −0.6 (−1.2 to 0.1) | Not material |
+| Arrival times | 0.0 (−0.4 to 0.3) | Not material |
+
+A share is material if its whole interval is beyond 2.5 points. The six intervals hold together at 98.3%.
+
+**The features overlap.** With everything else simple, balance alone takes the cut from 15.0% to 11.5%, and reserves
+alone take it to 10.6%. Together they take it to 3.1%.
+
+### Where NEXUS could still help
+
+NEXUS's cut on days that are CHAPS-like in everything but reserves and balance, 15 days for each setting:
+
+| Reserves, share of value simulated | Net payers owe up to 1.5% | 3% | 6% | 12% | 25% |
+| --- | --- | --- | --- | --- | --- |
+| 2% | 3.4% | 7.6% | 15.7% | 14.8% | 13.8% |
+| 4% | 0.7% | 1.7% | 6.0% | 11.2% | 11.7% |
+| 6% | −1.4% | 1.3% | 1.6% | 7.7% | 9.5% |
+| 9% | 0.0% | 0.1% | 0.1% | 3.6% | 8.0% |
+| 12% | −0.1% | 0.1% | 0.4% | 2.0% | 6.6% |
+
+**It helps where reserves are very small or some banks pay out much more than they receive.** The CHAPS-like days, at
+6.9% and 2.9%, are not in that region. This table is a guide, not a test: many of its intervals are 3 to 8 points
+wide.
+
+### Limits of this test
+
+- **Splitting is only simulated.** Real splitting raises legal questions if a bank fails with a payment half made.
+  Here a piece paid counts as paid, and banks do not change what they do.
+- **The shares depend on the two ends compared.** Other simple days would give other shares.
+- **"Balance" joins three settings:** a daily shock to what each bank sends, whether a bank receives on average what
+  it sends, and a limit on what net payers owe. The test does not separate them.
+- **NEXUS did not always prove its choice best.** Where payments are many and unbalanced it proved 87% to 96%, so its
+  cut there may be slightly too low. On the CHAPS-like days it proved nearly all.
+- **Two of Phase 9's checks on the days fail, as the plan expected:** payments of £1m or less are 91% of all payments,
+  just under the accepted 92%, and the average wait is about 8 minutes, not 27.
+
+**The repeat run is not finished yet,** so these figures are provisional.
+
+Tables: [test](../results/limits/summary.md), [mixtures and map](../results/limits-mix/summary.md),
+[development](../results/limits-development/summary.md).
+
 ## Limits
 
 - **Banks react in two ways only, one at a time.** They can choose their reserves
   ([above](#what-if-banks-choose-their-own-reserves)) or hold payments back
-  ([above](#what-if-banks-hold-payments-back)). Doing both together, or splitting payments, has not been
-  tried.
+  ([above](#what-if-banks-hold-payments-back)). Doing both together has not been tried, nor has any reaction to
+  splitting.
 - **Payments are synthetic.** Outside the [CHAPS-like test](#does-it-hold-on-payments-shaped-like-real-ones),
   amounts, shocks and arrival patterns are judgments, not estimates from data. That test shows how much this
   matters: the advantage over the simple rule falls from 16.5% to 0.7%.
