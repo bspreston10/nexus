@@ -92,4 +92,4 @@ separate code with other random draws, and agreed.
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
 
-**Next:** a [plan for Phase 10](PLAN_WHAT_LIMITS.md) awaits the owner's approval. Nothing in it has been built.
+**Next:** a [plan for Phase 10](PLAN_WHAT_LIMITS.md) was put to the owner. It was approved on 27 December 2026. Parts A and B have run; the mixtures, the map and the repeat runs are still to come.
