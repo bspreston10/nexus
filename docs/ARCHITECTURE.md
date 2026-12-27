@@ -37,6 +37,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.holding_study` | Runs the search and the test of holding back |
 | `study.chaps` | Days built from published CHAPS figures, and one day under one policy |
 | `study.chaps_study` | Checks those days against the published figures, chooses the simple rule, then runs the test |
+| `study.demo` | Runs one day of each kind and compares it with the saved test |
+| `study.chart` | Draws the chart in the README from the saved results |
 
 `gaia` and `nexus` may import `contract`, never each other. A test enforces this. `study` may import
 all three. `probes/` holds exploratory scripts that nothing else depends on.

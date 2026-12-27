@@ -112,7 +112,7 @@ day was run.
 
 | ID | Decision | Why |
 | --- | --- | --- |
-| D-44 | Receivers are drawn so that each bank receives the share it sends. Approved by the owner on 26 December 2026 | A check failed: the four largest banks sent 73.8% of value, against a minimum of 74%. A bank cannot pay itself, so drawing receivers by size gave the largest too little to receive, and balancing then cut what they sent. After the change they send 75.6% and all nine checks pass. No policies had been compared |
+| D-44 | Receivers are drawn so that each bank receives the share it sends. Approved by the owner on 26 December 2026 | A check failed: the four largest banks sent 73.8% of value, against a minimum of 74%. A bank cannot pay itself, so drawing receivers by size gave the largest too little to receive, and balancing then cut what they sent. After the change they send 75.6% and all nine checks pass. Apart from the plan's rough trial, no policies had been compared |
 | D-45 | Chart values are read from the lines inside the PDF files, not by eye | It reproduces the figures in the text: 24.5% of value submitted by 08:00, where the text says about 24% |
 | D-46 | A day's number of payments varies, with a log spread of 0.125 | Together with the luck of the largest payments, this gives the published 13.5% change in total value from day to day |
 | D-47 | Balancing tries payments in random order and reverses one only if that brings its two banks closer to balance. It stops once net payers owe 3% | The plan sets the goal but not the method. This changes only who pays whom |

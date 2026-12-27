@@ -1,62 +1,98 @@
-# NEXUS × GAIA
+# NEXUS × GAIA: when is an optimizer worth it?
 
-GAIA simulates banks, the debts between them and their central bank reserves. NEXUS chooses which
-queued payments to settle. Only GAIA's ledger can move money.
+Banks settle very large payments with money they hold at the central bank. When that money runs short,
+payments queue, and something must choose which go first. This project tests whether an optimizer chooses
+better than simple rules, in a simulation built for the purpose.
 
-The research question: does choosing payments by optimization settle them sooner, for the same
-reserves, than simple rules do?
+**It depends on the payments. On simple simulated days, the optimizer cut delay by 16.5% against a good simple
+rule. On days built from published figures for CHAPS, the UK's system for large payments, it cut delay by only
+0.7%.** There the simple rule is good enough, and it needs no solver.
 
-**Answer: on simple simulated days, yes. On days built to look like real ones, barely.**
-
-**On simple simulated days, NEXUS wins.** It cut value-weighted delay by 25.7% (95% interval 24.6 to
-26.9) against LSM+, the strongest simple rule in the original study. Against a better rule designed to
-challenge it, the cut was still 16.5% (15.6 to 17.4). The worst-served banks gained in both.
-
-**When banks also choose their own reserves, NEXUS still wins, on the second attempt.** It cut their total
-cost by 17% to 19% against the better rule. A first test found 14% to 16% but was inconclusive, because
-that rule's reserve levels failed a check set beforehand.
-
-**When banks can hold payments back, NEXUS still wins, sometimes narrowly.** It cut delay by 17% or 6%
-against the better rule, depending on which of two stable patterns banks settle into. The bar was 5%.
-
-**On days built from published CHAPS figures, the better rule is good enough.** CHAPS is the UK's system for large
-payments. There NEXUS cut delay by only 0.7% (0.3 to 1.2) against that rule, far below the bar. A
-[likely reason](docs/RESULTS.md#does-it-hold-on-payments-shaped-like-real-ones) is that a few giant payments
-cause most of the delay, and choosing better batches hardly helps them.
+![Chart of the cut achieved by NEXUS against the better simple rule. On simple days it is between 6.1% and 18.9%, above the 5% bar. On days built from CHAPS figures it is 0.7%, well below it.](docs/results.svg)
 
 All payments are simulated, so none of this predicts savings in a real system.
+
+## Try it
+
+You need [uv](https://docs.astral.sh/uv/), which installs the right Python for you.
+
+```bash
+git clone https://github.com/bspreston10/nexus.git
+```
+
+```bash
+cd nexus
+```
+
+```bash
+uv run python -m study.demo
+```
+
+In about half a minute, this runs one day of each kind under three policies, and checks each against the saved
+results. The first run also downloads the packages.
+
+## How it works
+
+- **GAIA** simulates the banks, their payments and their reserves. Its ledger is the only part that can move
+  money, and it rejects any batch that would overdraw a bank or pay twice.
+- **NEXUS** looks at the queue every few minutes and picks the batch that settles the most value, using Google's
+  OR-Tools solver.
+- **Simple rules** face the same days with the same reserves. LSM+ is the strongest conventional rule tested. The
+  "better simple rule" was designed afterwards, to give NEXUS a harder opponent.
+
+## What the tests found
+
+- **The optimizer beats conventional rules on simple days.** Against LSM+, NEXUS cut delay by 25.7% (95%
+  interval 24.6 to 26.9).
+- **A better simple rule gets about half of that gain.** NEXUS still cut delay by 16.5% (15.6 to 17.4) against it.
+- **The advantage survived when banks reacted, once only narrowly.** When banks chose their own reserves, NEXUS
+  cut their total cost by 17% to 19%. That was a second attempt: the first found 14% to 16% but failed one of its
+  own checks. When banks could hold payments back, it cut delay by 17% or 6%, depending on where they settled.
+- **It almost vanished on realistic days,** at 0.7% (0.3 to 1.2). A likely reason is that a few giant payments
+  cause most of the delay, and each must simply wait for money to arrive.
+
+[RESULTS.md](docs/RESULTS.md) has the full findings, costs and limits.
+
+## Why trust the numbers
+
+- **The bar came first.** A win needed the whole 95% interval above 5%, and delay at the worst-served tenth of
+  banks rising by no more than 2 points. Each test's plan was approved before it ran.
+- **Settings were chosen on separate days** from those used for the results.
+- **Every test was repeated in full** from its saved settings, and every row matched, on one machine.
+- **The optimizer was checked** against every possible answer on 1,000 small queues.
+- **Bad results are reported,** including the inconclusive test and the final one.
+
+## Find your way around
 
 | Document | Holds |
 | --- | --- |
 | [RESULTS.md](docs/RESULTS.md) | Findings, costs and limits |
-| [SPEC.md](docs/SPEC.md) | The approved question, policies, experiment and gates |
+| [SPEC.md](docs/SPEC.md) | The question, policies, experiment and decision rule |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built, and the accounting |
 | [DECISIONS.md](docs/DECISIONS.md) | Choices made and why |
 | [RESEARCH.md](docs/RESEARCH.md) | Prior work |
-| [STATUS.md](docs/STATUS.md) | Progress |
+| [STATUS.md](docs/STATUS.md) | Each phase and its evidence |
 
-## Run it
+The code is in `src/`: `gaia` is the simulator, `nexus` the policies, and `study` the experiments.
 
-```bash
-uv sync
-```
+## Run the checks
 
-Run every test, including the full phase gates (about ten minutes):
+Every test, in about 12 minutes:
 
 ```bash
 uv run pytest
 ```
 
-Run only the quick tests (about half a minute):
+Only the quick ones, in about four minutes:
 
 ```bash
 uv run pytest -m "not gate"
 ```
 
-Repeat one evaluation day in every 100 and compare it with the saved results (a few minutes):
+Repeat one day in every 100 of the first study and compare it with the saved results, in a few minutes:
 
 ```bash
 uv run python -m study verify evaluation --every 100
 ```
 
-Leave out `--every 100` to repeat all 2,000 days. That takes about four hours on four cores.
+Leave out `--every 100` to repeat all 2,000 days, which takes about four hours on four cores.
