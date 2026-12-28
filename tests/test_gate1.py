@@ -15,6 +15,7 @@ from hypothesis import strategies as st
 
 from contract import Mode, Obligation, Proposal, Reason, Receipt
 from gaia.audit import audit
+from gaia.collateral import Collateral
 from gaia.journal import dumps, fingerprint, loads, rebuild
 from gaia.ledger import Ledger, Loan
 
@@ -23,7 +24,18 @@ SHARDS = 10
 
 
 class Model:
-    def __init__(self, reserves: list[int], limits: list[int] | None = None) -> None:
+    def __init__(
+        self,
+        reserves: list[int],
+        limits: list[int] | None = None,
+        collateral: Collateral | None = None,
+    ) -> None:
+        n = len(reserves)
+        self.collateral = collateral
+        self.free = [b - p for b, p in zip(collateral.bonds, collateral.pledged, strict=True)] if (
+            collateral) else [0] * n  # fmt: skip
+        self.pledged = list(collateral.pledged) if collateral else [0] * n
+        self.moving: list[tuple[int, int, int, str]] = []  # bank, amount, due, where to
         self.limits = limits or [0] * len(reserves)
         self.owed: Counter[tuple[int, int | None]] = Counter()  # by borrower and lender
         self.reserves = reserves
@@ -110,6 +122,9 @@ class Model:
         total = sum(given.values())
         if total + sum(v for (b, _), v in self.owed.items() if b == issuer) > self.limits[issuer]:
             return Reason.OVER_LIMIT
+        central = given.get(None, 0)
+        if self.collateral and central and not self.enough(issuer, self.pledged[issuer], central):
+            return Reason.UNBACKED
         after = list(self.reserves)
         for lender, amount in given.items():
             if lender is not None:
@@ -123,6 +138,41 @@ class Model:
         self.status[pid] = "final"
         self.version += 3
         return None
+
+    def enough(self, b: int, pledged: int, more: int = 0) -> bool:
+        """Whether these bonds, less the haircut, cover what the bank owes the central bank."""
+        assert self.collateral
+        return (self.owed[b, None] + more) * 100 <= pledged * (100 - self.collateral.haircut / 100)
+
+    def move(self, b: int, amount: int, time: int, where: str) -> Reason | None:
+        if self.closed:
+            return Reason.CLOSED
+        if amount < 1 or b >= len(self.reserves):
+            return Reason.INVALID
+        source = self.free if where == "out" else self.pledged
+        if source[b] < amount:
+            return Reason.UNFUNDED
+        if where == "back" and not self.enough(b, self.pledged[b] - amount):
+            return Reason.UNBACKED
+        assert self.collateral
+        source[b] -= amount
+        self.moving.append((b, amount, time + self.collateral.wait, where))
+        self.version += 1
+        return None
+
+    def deliver(self, time: int) -> Reason | None:
+        if self.closed:
+            return Reason.CLOSED
+        for m in list(self.moving):
+            b, amount, due, where = m
+            if due <= time:
+                (self.pledged if where == "out" else self.free)[b] += amount
+                self.moving.remove(m)
+                self.version += 1
+        return None
+
+    def on_the_way(self, b: int, where: str) -> int:
+        return sum(m[1] for m in self.moving if m[0] == b and m[3] == where)
 
     def repay(self, borrower: int, loan: Loan) -> Reason | None:
         if self.closed:
@@ -168,13 +218,21 @@ def random_loans(rng: Random, o: Obligation | None, model: Model) -> tuple[Loan,
 
 
 def run_sequence(
-    rng: Random, *, check: bool = True, credit: bool = False
+    rng: Random, *, check: bool = True, credit: bool = False, bonds: bool = False
 ) -> tuple[str, Counter[str]]:
     n = rng.randint(2, 5)
     reserves = [rng.randint(0, 30) for _ in range(n)]
     limits = [rng.randint(0, 30) for _ in range(n)] if credit else None
-    ledger = Ledger(opening(*reserves), "test", CUTOFF, tuple(limits) if limits else None)
-    model = Model(list(reserves), limits)
+    collateral = None
+    if bonds:
+        owned = [rng.randint(0, 40) for _ in range(n)]
+        pledged = [rng.randint(0, b) for b in owned]
+        collateral = Collateral(tuple(owned), tuple(pledged), rng.choice([0, 100, 1500, 5000]),
+                                rng.randint(0, 60))  # fmt: skip
+    ledger = Ledger(
+        opening(*reserves), "test", CUTOFF, tuple(limits) if limits else None, collateral
+    )
+    model = Model(list(reserves), limits, collateral)
     tally: Counter[str] = Counter()
     used: list[Proposal] = []
     time = 0
@@ -189,6 +247,17 @@ def run_sequence(
         receipt: Receipt
         if step == close_at:
             op, receipt, expected = "close", ledger.close(), model.close()
+        elif bonds and rng.random() < 0.3:
+            b = rng.randrange(n + (rng.random() < 0.05))
+            where = rng.choice(["out", "back", "arrive"])
+            most = (model.free if where == "out" else model.pledged)[b] if b < n else 5
+            amount = rng.randint(0, most + (rng.random() < 0.1))
+            if where == "arrive":
+                op, receipt, expected = "deliver", ledger.deliver(time), model.deliver(time)
+            else:
+                op = "pledge" if where == "out" else "take back"
+                ask = ledger.pledge if where == "out" else ledger.take_back
+                receipt, expected = ask(time, b, amount), model.move(b, amount, time, where)
         elif credit and rng.random() < 0.3:
             waiting = [pid for pid in eligible if model.terms[pid].amount > 0]
             pid = rng.choice(waiting) if waiting and rng.random() < 0.9 else rng.choice(ids)
@@ -255,7 +324,13 @@ def run_sequence(
         for b in range(n):
             owed = {loan.lender: loan.amount for loan in ledger.debts(b)}
             assert owed == {k: v for (who, k), v in model.owed.items() if who == b and v}
-        audit(ledger.state, n, sum(reserves))
+            held = ledger.bonds(b)
+            assert (held.free, held.pledged) == (model.free[b], model.pledged[b])
+            assert (held.sent, held.returning) == (
+                model.on_the_way(b, "out"),
+                model.on_the_way(b, "back"),
+            )
+        audit(ledger.state, n, sum(reserves), collateral)
 
     if check:
         text = dumps(ledger.journal)
@@ -281,29 +356,39 @@ def test_random_sequences_keep_the_books(rng: Random) -> None:
     """A quick version for everyday runs. Hypothesis shrinks any failure to a short sequence."""
     run_sequence(rng)
     run_sequence(rng, credit=True)
+    run_sequence(rng, credit=True, bonds=True)
 
 
 @pytest.mark.gate
-@pytest.mark.parametrize("credit", [False, True])
+@pytest.mark.parametrize("extra", ["none", "credit", "bonds"])
 @pytest.mark.parametrize("shard", range(SHARDS))
-def test_gate_1(shard: int, credit: bool) -> None:
+def test_gate_1(shard: int, extra: str) -> None:
+    credit, bonds = extra != "none", extra == "bonds"
     tally: Counter[str] = Counter()
     size = SEQUENCES // SHARDS
     for seed in range(shard * size, (shard + 1) * size):
-        journal, counts = run_sequence(Random(seed), credit=credit)
-        replay, _ = run_sequence(Random(seed), check=False, credit=credit)
+        journal, counts = run_sequence(Random(seed), credit=credit, bonds=bonds)
+        replay, _ = run_sequence(Random(seed), check=False, credit=credit, bonds=bonds)
         assert journal == replay, f"seed {seed} did not replay identically"
         tally += counts
     print(f"\nshard {shard}: {size} sequences, {sum(tally.values())} events, {dict(tally)}")
     # The run proves little unless every outcome actually occurred.
     seen = {key.split(": ")[1] for key in tally}
-    never = set() if credit else {Reason.OVER_LIMIT}  # nobody tries to borrow without credit
+    # Nobody tries to borrow without credit, and nothing needs backing without bonds.
+    never = {Reason.OVER_LIMIT} if not credit else set()
+    never |= {Reason.UNBACKED} if not bonds else set()
     assert seen == {"accepted", *Reason} - never
     if credit:
         assert {k for k in tally if k.startswith("borrow")} == {
-            f"borrow: {x}" for x in ("accepted", *Reason) if x is not Reason.STALE
+            f"borrow: {x}" for x in ("accepted", *Reason) if x not in {Reason.STALE, *never}
         }
-        assert tally["borrow: accepted"] > 500
+        assert tally["borrow: accepted"] > (200 if bonds else 500)
         assert tally["repay: accepted"] and tally["repay: unfunded"] and tally["repay: invalid"]
+    if bonds:
+        moved = {"accepted", Reason.CLOSED, Reason.INVALID, Reason.UNFUNDED}
+        assert {k for k in tally if k.startswith("pledge")} == {f"pledge: {x}" for x in moved}
+        assert {k for k in tally if k.startswith("take back")} == {
+            f"take back: {x}" for x in (*moved, Reason.UNBACKED)
+        }
     for mode in Mode:
         assert tally[f"commit {mode}: accepted"] and tally[f"commit {mode}: unfunded"]

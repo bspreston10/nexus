@@ -152,3 +152,17 @@ run.
 | D-60 | Lending banks keep what their own queue needs, and those with the most idle money lend first | They would otherwise delay their own payments |
 | D-61 | The test uses 400 CHAPS-like days, not the plan's 200 | On 20 [development days](../results/credit-development/summary.md) the avoidable share of credit was 27% (18 to 38), close to the 25% bar. More days make a clear answer likelier either way. The bar does not move, and the time stays within the limit |
 | D-62 | The least credit reported is the one proved from the solver's prices | As D-52. Any prices give a true limit |
+
+## Made during Phase 12
+
+The owner approved [the plan](PLAN_COLLATERAL.md) on 28 December 2026. All of these were committed before any test day was
+run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-63 | Pledged bonds stay on the bank's own books, marked as pledged | It is how banks account for bonds they will buy back, and it keeps every claim in one place |
+| D-64 | Bonds count as set aside from when they are sent until they are back, and are of no use while they move | Otherwise a slow transfer would look cheaper than it is |
+| D-65 | A bank sends just enough bonds to back the payments it wants to borrow for, smallest first, and none that would arrive in the last hour | The simplest rule that works. It uses the borrowing order of D-59 |
+| D-66 | Bonds carry a haircut of 3.5%, the Bank of England's for UK government bonds of 5 to 10 years | One published figure. It scales every arrangement alike |
+| D-67 | Nine limits with everything pledged at the start, not the plan's five | Test 1 reads between them along straight lines, which overstates the saving a little. Closer limits reduce that |
+| D-68 | The test uses 400 CHAPS-like days, with the bars unchanged | As planned. On 20 [development days](../results/collateral-development/summary.md) the last step was worth 7.1% (6.0 to 8.8), close to its 5% bar |

@@ -59,7 +59,8 @@ def run_day(
     audit_every_step: bool = True,
 ) -> DayRun:
     """With `audit_every_step` off, the books are still audited once at the end."""
-    ledger = Ledger(opening, policy.policy_id, cutoff, credit.limits if credit else None)
+    limits, collateral = (credit.limits, credit.collateral) if credit else (None, None)
+    ledger = Ledger(opening, policy.policy_id, cutoff, limits, collateral)
     decisions: list[Decision] = []
     refusals: list[Refusal] = []
 
@@ -83,8 +84,8 @@ def run_day(
         else:
             ledger.close()
         if audit_every_step:
-            audit(ledger.state, ledger.banks, ledger.total_reserves)
-    audit(ledger.state, ledger.banks, ledger.total_reserves)
+            audit(ledger.state, ledger.banks, ledger.total_reserves, collateral)
+    audit(ledger.state, ledger.banks, ledger.total_reserves, collateral)
     return DayRun(ledger, tuple(decisions), tuple(refusals))
 
 

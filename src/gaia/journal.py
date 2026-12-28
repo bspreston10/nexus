@@ -46,6 +46,9 @@ class Kind(StrEnum):
     CUTOFF = "cutoff"
     LOAN = "loan"
     REPAYMENT = "repayment"
+    PLEDGE = "pledge"
+    TAKE_BACK = "take_back"
+    DELIVERY = "delivery"
 
 
 class Status(StrEnum):

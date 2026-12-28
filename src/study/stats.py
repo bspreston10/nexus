@@ -1,6 +1,6 @@
 """Comparisons between two policies on the same simulated days."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -36,6 +36,16 @@ def share_closed(start: Sequence[float], rule: Sequence[float], goal: Sequence[f
     return _interval(
         (np.mean(start) - np.mean(rule)) / (np.mean(start) - np.mean(goal)), (s - r) / (s - g)
     )
+
+
+def combined(
+    of_means: Callable[[np.ndarray], np.ndarray], *columns: Sequence[float], level: float = 0.95
+) -> Interval:
+    """Anything worked out from the means of several columns. `of_means` takes one row for each
+    set of means and gives one number for each.
+    """
+    estimate = of_means(np.array([[np.mean(c) for c in columns]]))
+    return _interval(float(estimate[0]), of_means(_resampled_means(*columns)), level)
 
 
 def conclusion(delay: Interval, tail: Interval) -> str:

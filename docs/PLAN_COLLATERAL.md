@@ -1,6 +1,7 @@
 # Plan: does it matter how fast collateral can move?
 
-**Proposed as Phase 12. Not yet approved, and nothing is built.** Terms and metrics are defined in [SPEC.md](SPEC.md).
+**Approved by the owner on 28 December 2026 as Phase 12, with the recommended choices.** Choices made along the way
+are D-63 and later in [DECISIONS.md](DECISIONS.md). Terms and metrics are defined in [SPEC.md](SPEC.md).
 "The simple rule" is the one from Phases 5 and 9 to 11. "Collateral" is what a bank hands over to back a loan. "Pledged"
 means handed over, so that it cannot be used elsewhere.
 
@@ -144,9 +145,11 @@ Three tests on new days, with intervals from resampling whole days, widened to 9
 
 Faults are planted in copies of the new code, and the tests must catch each one, or the miss is shown to be harmless.
 
-## Choices for the owner
+## Choices the owner approved
 
-| Choice | Recommended | Alternative |
+The owner approved the recommended choice in each row.
+
+| Choice | Approved | Alternative |
 | --- | --- | --- |
 | 1. Scope | This narrower question | All seven asset classes and ten mechanisms in the directive. Most need data or uses of collateral that the simulation does not have |
 | 2. Cleverer allocation | Do not build it. One asset type and one use leave nothing to allocate. Return to it in Phase 13, when securities trades compete for the same bonds | Add a second use now, with invented figures for what it needs |

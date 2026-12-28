@@ -17,6 +17,7 @@ from contract import (
     Receipt,
     Snapshot,
 )
+from gaia.collateral import Collateral
 from gaia.journal import (
     CENTRAL_BANK,
     Account,
@@ -59,21 +60,42 @@ class Loan:
     amount: int
 
 
+@dataclass(frozen=True, slots=True)
+class Bonds:
+    """Where one bank's bonds are, at market value."""
+
+    free: int
+    sent: int  # on their way to the central bank
+    pledged: int
+    returning: int
+
+
 class Ledger:
     def __init__(
-        self, opening: Opening, policy_id: str, cutoff: int, limits: tuple[int, ...] | None = None
+        self,
+        opening: Opening,
+        policy_id: str,
+        cutoff: int,
+        limits: tuple[int, ...] | None = None,
+        collateral: Collateral | None = None,
     ) -> None:
-        """`limits` is the most each bank may owe at once. Without it, nobody can borrow."""
+        """`limits` is the most each bank may owe at once. Without it, nobody can borrow. With
+        `collateral`, a loan from the central bank must also be backed by bonds already pledged.
+        """
         self.limits = limits or (0,) * len(opening.reserves)
         if len(self.limits) != len(opening.reserves) or min(self.limits) < 0:
             raise ValueError("need one limit for each bank, none of them negative")
+        self.collateral = collateral
+        self._moving: list[tuple[int, int, int, bool]] = []  # due, bank, amount, to be pledged
         self.banks = len(opening.reserves)
+        if collateral and len(collateral.bonds) != self.banks:
+            raise ValueError("need bonds for each bank")
         self.total_reserves = sum(opening.reserves)
         self.policy_id = policy_id
         self.cutoff = cutoff
         self.state = State()
         self._journal: list[Record] = []
-        self._append(0, Kind.OPENING, _opening_lines(opening))
+        self._append(0, Kind.OPENING, _opening_lines(opening) + _bond_lines(collateral))
 
     @property
     def version(self) -> int:
@@ -200,6 +222,11 @@ class Ledger:
         borrowed, reserves = sum(loan.amount for loan in loans), self.reserves()
         if self._owes(o.sender) + borrowed > self.limits[o.sender]:
             return self._reject(Reason.OVER_LIMIT)
+        from_central_bank = sum(loan.amount for loan in loans if loan.lender is None)
+        if from_central_bank and self._owes_central_bank(o.sender) + from_central_bank > (
+            self.backed(o.sender)
+        ):
+            return self._reject(Reason.UNBACKED)
         if any(loan.lender is not None and reserves[loan.lender] < loan.amount for loan in loans):
             return self._reject(Reason.UNFUNDED)
         if reserves[o.sender] + borrowed < o.amount:
@@ -224,6 +251,39 @@ class Ledger:
         self._append(time, Kind.REPAYMENT, _loan_lines(borrower, loan, -1))
         return Receipt(self.version)
 
+    def bonds(self, owner: int) -> Bonds:
+        balances, b = self.state.balances, bank(owner)
+        return Bonds(
+            balances.get(Account(b, "bonds"), 0),
+            balances.get(Account(b, "bonds_sent", CENTRAL_BANK), 0),
+            balances.get(Account(b, "bonds_pledged", CENTRAL_BANK), 0),
+            balances.get(Account(b, "bonds_returning", CENTRAL_BANK), 0),
+        )
+
+    def backed(self, borrower: int) -> int:
+        """The most a bank could owe the central bank, given what it has pledged."""
+        if self.collateral is None:
+            return self.limits[borrower]
+        return self.collateral.backs(self.bonds(borrower).pledged)
+
+    def pledge(self, time: int, owner: int, amount: int) -> Receipt:
+        """Send bonds to the central bank. They back nothing until `deliver` finds them there."""
+        return self._send(time, owner, amount, pledging=True)
+
+    def take_back(self, time: int, owner: int, amount: int) -> Receipt:
+        """Ask for pledged bonds back. They stop backing loans at once."""
+        return self._send(time, owner, amount, pledging=False)
+
+    def deliver(self, time: int) -> Receipt:
+        """Bonds that have been moving for long enough arrive."""
+        if self._closed_at(time):
+            return self._reject(Reason.CLOSED)
+        for move in sorted(m for m in self._moving if m[0] <= time):
+            _, owner, amount, pledging = move
+            self._append(time, Kind.DELIVERY, _arrival_lines(owner, amount, pledging))
+            self._moving.remove(move)
+        return Receipt(self.version)
+
     def close(self) -> Receipt:
         """Cutoff. Unpaid payments stay on the books as residual claims, and loans as loans."""
         if self.state.closed:
@@ -235,6 +295,27 @@ class Ledger:
         )
         self._append(self.cutoff, Kind.CUTOFF, (), unpaid)
         return Receipt(self.version)
+
+    def _send(self, time: int, owner: int, amount: int, *, pledging: bool) -> Receipt:
+        if self._closed_at(time):
+            return self._reject(Reason.CLOSED)
+        if self.collateral is None or owner not in range(self.banks):
+            return self._reject(Reason.INVALID)
+        if type(amount) is not int or amount <= 0:
+            return self._reject(Reason.INVALID)
+        held = self.bonds(owner)
+        if amount > (held.free if pledging else held.pledged):
+            return self._reject(Reason.UNFUNDED)
+        left = self.collateral.backs(held.pledged - amount)
+        if not pledging and left < self._owes_central_bank(owner):
+            return self._reject(Reason.UNBACKED)
+        kind = Kind.PLEDGE if pledging else Kind.TAKE_BACK
+        self._append(time, kind, _departure_lines(owner, amount, pledging))
+        self._moving.append((time + self.collateral.wait, owner, amount, pledging))
+        return Receipt(self.version)
+
+    def _owes_central_bank(self, borrower: int) -> int:
+        return sum(d.amount for d in self.debts(borrower) if d.lender is None)
 
     def _owes(self, borrower: int) -> int:
         return sum(d.amount for d in self.debts(borrower))
@@ -306,6 +387,34 @@ def _opening_lines(opening: Opening) -> tuple[Line, ...]:
             Line(Account(c, "equity"), -deposits),
         ]
     return tuple(lines)
+
+
+def _bond_lines(collateral: Collateral | None) -> tuple[Line, ...]:
+    """Bonds are paid for with long-term funding, whose lender is not modeled."""
+    if collateral is None:
+        return ()
+    lines = []
+    for i, (owned, pledged) in enumerate(zip(collateral.bonds, collateral.pledged, strict=True)):
+        lines += [
+            Line(Account(bank(i), "bonds"), owned - pledged),
+            Line(Account(bank(i), "bonds_pledged", CENTRAL_BANK), pledged),
+            Line(Account(bank(i), "bond_funding"), -owned),
+        ]
+    return tuple(lines)
+
+
+def _departure_lines(owner: int, amount: int, pledging: bool) -> tuple[Line, ...]:
+    b = bank(owner)
+    source = Account(b, "bonds") if pledging else Account(b, "bonds_pledged", CENTRAL_BANK)
+    moving = "bonds_sent" if pledging else "bonds_returning"
+    return Line(source, -amount), Line(Account(b, moving, CENTRAL_BANK), amount)
+
+
+def _arrival_lines(owner: int, amount: int, pledging: bool) -> tuple[Line, ...]:
+    b = bank(owner)
+    target = Account(b, "bonds_pledged", CENTRAL_BANK) if pledging else Account(b, "bonds")
+    moving = "bonds_sent" if pledging else "bonds_returning"
+    return Line(Account(b, moving, CENTRAL_BANK), -amount), Line(target, amount)
 
 
 def _recognition_lines(o: Obligation) -> tuple[Line, ...]:

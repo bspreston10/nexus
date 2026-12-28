@@ -7,6 +7,7 @@ also catches postings that balance but land in the wrong place.
 from collections import defaultdict
 from collections.abc import Mapping
 
+from gaia.collateral import Collateral
 from gaia.journal import CENTRAL_BANK, Account, State, Status, bank, customer
 
 ASSETS = frozenset(
@@ -21,6 +22,10 @@ ASSETS = frozenset(
         "payment_in_transit",
         "loans_to_banks",
         "interbank_lending",
+        "bonds",
+        "bonds_sent",
+        "bonds_pledged",
+        "bonds_returning",
     }
 )
 
@@ -37,10 +42,13 @@ class AuditError(Exception):
     pass
 
 
-def audit(state: State, banks: int, total_reserves: int) -> None:
+def audit(
+    state: State, banks: int, total_reserves: int, collateral: Collateral | None = None
+) -> None:
     """Raise `AuditError` naming the first broken invariant.
 
-    `total_reserves` is what banks held at the opening. Only central bank credit can add to it.
+    `total_reserves` is what banks held at the opening. Only central bank credit can add to it. With
+    `collateral`, central bank loans must be backed and no bank may gain or lose bonds.
     """
     balances = state.balances
     _signs_and_totals(balances)
@@ -52,6 +60,8 @@ def audit(state: State, banks: int, total_reserves: int) -> None:
             f"bank reserves total {sum(reserves)}, expected {total_reserves + created}"
         )
     _subledger(state)
+    if collateral:
+        _bonds(balances, collateral)
 
 
 def _signs_and_totals(balances: Mapping[Account, int]) -> None:
@@ -91,6 +101,18 @@ def _claims(balances: Mapping[Account, int], banks: int) -> None:
         match(f"{b} loans", get(b, "loans"), get(c, "loans_payable"))
         match(f"{c} in transit", get(c, "payment_in_transit"), sums[b, "interbank_payable"])
         match(f"{b} pending credit", sums[b, "interbank_receivable"], get(b, "pending_credit"))
+
+
+def _bonds(balances: Mapping[Account, int], collateral: Collateral) -> None:
+    for i, opening in enumerate(collateral.bonds):
+        b = bank(i)
+        owned = sum(v for a, v in balances.items() if a.entity == b and a.name.startswith("bonds"))
+        if owned != opening:
+            raise AuditError(f"{b} has bonds worth {owned}, expected {opening}")
+        pledged = balances.get(Account(b, "bonds_pledged", CENTRAL_BANK), 0)
+        owed = -balances.get(Account(b, "central_bank_borrowing", CENTRAL_BANK), 0)
+        if owed * 10_000 > pledged * (10_000 - collateral.haircut):
+            raise AuditError(f"{b} owes {owed}, backed by bonds worth only {pledged}")
 
 
 def _subledger(state: State) -> None:
