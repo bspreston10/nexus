@@ -2,8 +2,8 @@
 
 **All twelve phases are finished. Phases 1 to 5 and 7 to 12 are signed off, and Phase 6 is accepted as inconclusive.**
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), with its third test recorded as inconclusive,
-and Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), both on 28 December 2026 (UTC). No later phase
-is approved.
+and Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), both on 28 December 2026 (UTC). A
+[plan for Phase 13](PLAN_SECURITIES.md), on settling bond trades, awaits the owner's approval. Nothing in it is built.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
