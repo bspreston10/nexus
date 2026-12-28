@@ -1,6 +1,6 @@
 # Status
 
-**Phase 12, on how fast collateral can move, has its results, but its full repeat is still running.** Phases 1 to 5 and 7 to 11 are signed off, and Phase 6 is accepted as inconclusive.
+**Phase 12, on how fast collateral can move, is finished and awaits the owner's sign-off.** Phases 1 to 5 and 7 to 11 are signed off, and Phase 6 is accepted as inconclusive.
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), on 28 December 2026 (UTC), with its third test
 recorded as inconclusive. The owner approved a [plan for Phase 12](PLAN_COLLATERAL.md), on how fast collateral can
 move, on the same day. No later phase is approved.
@@ -22,11 +22,12 @@ How much less collateral do banks need if they pledge it only when needed, and h
 | Collateral off changes nothing | Yes | All 427 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 41 of Phase 6's 8,200, 41 of Phase 7's 51,400, 23 of Phase 8's 15,400, 25 of Phase 9's, 73 and 79 from the two parts of Phase 10 and 92 of Phase 11's 8,300 were repeated and matched |
 | Pledging is right | Yes | `tests/test_collateral.py`: a separate, simpler program gives the same payments, pledges and debts on 800 random days. With no wait, or everything pledged at the start, days match Phase 11's credit exactly |
 | The risk measure is right | Yes | The same file: hand-worked cases. A separate calculation from the saved form of the journal agreed on 12 days, the six largest losses included |
-| The finding is reproducible and reported | Not yet | `python -m study.collateral_study verify` is running. Reported in RESULTS.md and the README |
+| The finding is reproducible and reported | Yes | `python -m study.collateral_study verify` repeated everything from scratch. All 12,250 rows matched, and the 450 describing the days. Reported in RESULTS.md and the README |
 
 Fifty-five faults were planted in copies of the new code. The tests catch 54, four of them only after tests were
 strengthened. The last changed nothing, so the code was simplified. The savings, cuts, bank tails and
-losses were also recomputed from the saved rows by separate code with other random draws, and agreed.
+losses were also recomputed from the saved rows by separate code with other random draws, and agreed. The test and its
+repeat took about 80 minutes, of the 6 hours allowed.
 
 ## Phase 11
 

@@ -710,7 +710,8 @@ an hour:
 uv run python -m study.credit_study verify
 ```
 
-The test of collateral is being repeated. This takes about 40 minutes:
+The test of collateral was repeated in full too. All 12,250 rows matched, with the 450 describing the days. This takes
+about 40 minutes:
 
 ```bash
 uv run python -m study.collateral_study verify
