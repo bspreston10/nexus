@@ -1,12 +1,13 @@
 # Status
 
-**Phase 10 is finished and awaits the owner's sign-off. Of the nine before it, Phases 1 to 5 and 7 to 9 are signed
-off, and Phase 6 is accepted as inconclusive.** The owner signed off Phase 9, on days built from published CHAPS figures
+**All ten phases are finished. Phases 1 to 5 and 7 to 10 are signed off, and Phase 6 is accepted as
+inconclusive.** The owner signed off Phase 10, on what limits settlement ([plan](PLAN_WHAT_LIMITS.md)), on 28 December
+2026 (UTC). Nothing after it has been approved or started. The owner signed off Phase 9, on days built from published CHAPS figures
 ([plan](PLAN_REAL_DATA.md)), on 27 December 2026 (UTC).
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
-phase. [RESULTS.md](RESULTS.md) remains the full record.
+phase. It does not yet cover Phase 10. [RESULTS.md](RESULTS.md) remains the full record.
 
 ## Phase 10
 
