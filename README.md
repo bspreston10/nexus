@@ -52,6 +52,9 @@ results. The first run also downloads the packages.
   receive nearly the same amount over a day. Larger reserves are the second.
 - **Splitting large payments helps there, with no solver.** On corrected realistic days, splitting payments over £100m
   cut delay by 14.2% (13.2 to 15.3), and NEXUS by 0.2% (0.0 to 0.3).
+- **So does borrowing during the day, but loans go unpaid.** Letting banks borrow up to a quarter of their opening reserves
+  cut delay by 15.2% (14.5 to 16.0), and NEXUS added nothing to that. On 284 of 400 days some loan was unpaid at the
+  close. Whether cleverer planning of loans is worth building came out inconclusive.
 
 [RESULTS.md](docs/RESULTS.md) has the full findings, costs and limits.
 
@@ -62,7 +65,7 @@ results. The first run also downloads the packages.
 - **Settings were chosen on separate days** from those used for the results.
 - **Every test was repeated in full** from its saved settings, and every row matched, on one machine.
 - **The optimizer was checked** against every possible answer on 1,000 small queues.
-- **Bad results are reported,** including the inconclusive test, and the explanation that a later test found wrong.
+- **Bad results are reported,** including the inconclusive tests, and the explanation that a later test found wrong.
 
 ## Find your way around
 

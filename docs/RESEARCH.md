@@ -22,6 +22,14 @@ Read on 27 December 2026, for [Phase 10](PLAN_WHAT_LIMITS.md):
 | [Beyeler and others, 2006](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr259.pdf), p. 13 | When money is short, a small flow through a lending market relieves much of the queue |
 | [Owen and Prieur, 2017](https://arxiv.org/abs/1610.02080), section 3 | Shapley values divide a total among inputs, sharing joint effects equally |
 
+Read on 28 December 2026, for [Phase 11](PLAN_CREDIT.md). Page numbers are those of the PDF file:
+
+| Source | Finding used here |
+| --- | --- |
+| [Jurgilas and Žikeš, 2012](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2012/implicit-intraday-interest-rate-in-the-uk-unsecured-overnight-money-market.pdf), pp. 6–7, 9 | The UK has no explicit private market for loans within the day. Overnight loans implied 0.1 basis points an hour before the 2007 crisis and 1.56 during it. The Bank of England's intraday credit is free, against collateral |
+| [Ball and others, 2011](https://www.bankofengland.co.uk/-/media/boe/files/financial-stability-paper/2011/intraday-liquidity-risk-and-regulation), pp. 7, 21 | UK intraday credit needs eligible collateral. A bank short of cash late in the day may be unable to repay |
+| [Bank of England Settlement Accounts, 2021](https://www.bankofengland.co.uk/-/media/boe/files/payments/boesettlementaccounts), p. 13 | CHAPS settlement banks must be able to obtain intraday liquidity on demand |
+
 Bech and Soramäki's own paper could not be opened. Its result is cited through Galbiati and
 Soramäki, and proved separately below.
 

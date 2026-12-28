@@ -1,14 +1,32 @@
 # Status
 
-**All ten phases are finished. Phases 1 to 5 and 7 to 10 are signed off, and Phase 6 is accepted as
-inconclusive.** The owner signed off Phase 10, on what limits settlement ([plan](PLAN_WHAT_LIMITS.md)), on 28 December
-2026 (UTC). The owner approved a
-[plan for Phase 11](PLAN_CREDIT.md), on intraday credit, on the same day. It is being built. The owner signed off Phase 9, on days built from published CHAPS figures
-([plan](PLAN_REAL_DATA.md)), on 27 December 2026 (UTC).
+**Phase 11, on intraday credit, has its results, but its full repeat is still running** ([plan](PLAN_CREDIT.md)). Phases 1 to 5
+and 7 to 10 are signed off, and Phase 6 is accepted as inconclusive. The owner signed off Phase 10
+([plan](PLAN_WHAT_LIMITS.md)) and approved the Phase 11 plan on 28 December 2026 (UTC). No later phase is approved.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
-phase. It does not yet cover Phase 10. [RESULTS.md](RESULTS.md) remains the full record.
+phase. It does not yet cover Phases 10 and 11. [RESULTS.md](RESULTS.md) remains the full record.
+
+## Phase 11
+
+What does borrowing during the day buy, and what does it cost?
+[On CHAPS-like days](RESULTS.md#what-does-borrowing-during-the-day-buy) a limit of 25% of opening reserves cuts delay by 15.2%
+(14.5 to 16.0), and NEXUS adds nothing to that. Some loan was unpaid at the close on 284 of 400 days. Whether cleverer
+borrowing is worth building is inconclusive: perfect planning could avoid 26.8% (24.5 to 29.2) of the credit, against a bar of 25%.
+
+| Gate 11 condition | Met? | Evidence |
+| --- | --- | --- |
+| The accounts are right | Yes | `tests/test_credit.py`: hand-worked days, and random days on which every entity balances at every step, no limit is broken, total reserves change only by central bank credit, and balances rebuild from the journal. Gate 1 now also attacks loans, in 10,000 random sequences checked against a separate model |
+| Credit off changes nothing | Nearly | The full test suite is still to be run once more. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 82 of Phase 6's 8,200, 82 of Phase 7's 51,400, 46 of Phase 8's 15,400, 48 of Phase 9's 4,260, and 73 and 79 from the two parts of Phase 10 were repeated and matched |
+| Borrowing is right | Yes | `tests/test_credit.py`: a separate, simpler program gives the same payments, debts and credit in use on random days |
+| The limit on cleverer borrowing is right | Yes | The same file: hand-worked cases and a second solver. Every limit reported carries a proof, checked by separate code (D-62) |
+| The finding is reproducible and reported | Not yet | `python -m study.credit_study verify` is running. Reported in RESULTS.md and the README |
+
+Fifty faults were planted in copies of the new code. The tests catch 49, six of them only after tests were strengthened. The
+last is harmless: it can only make the proven limit weaker, never wrong. The cuts, bank tails, avoidable shares, break-evens,
+costs and unpaid loans were also recomputed from the saved rows by separate code with other random draws, and agreed.
+The test took about an hour.
 
 ## Phase 10
 

@@ -19,6 +19,7 @@ economy ──▶ engine ──snapshot──▶ policy
 | `gaia.economy` | Draws a day's trades and opening balances from separate seeded streams |
 | `gaia.engine` | Runs events in a fixed order and calls the policy |
 | `gaia.ledger` | Checks requests and posts them, or rejects them without effect |
+| `gaia.credit` | When banks borrow and repay, if credit is switched on. The ledger enforces the limits |
 | `gaia.journal` | Double-entry records, legal status changes, saving, loading and rebuilding |
 | `gaia.audit` | Checks accumulated balances against each other and against unpaid payments |
 | `nexus.fifo` | FIFO. Proposes an ordered list |
@@ -39,6 +40,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.chaps_study` | Checks those days against the published figures, chooses the simple rule, then runs the test |
 | `study.limits` | CHAPS-like days with corrected sizes, mixtures of the two kinds of day, splitting, and the lowest possible delay |
 | `study.limits_study` | Runs the tests of what limits settlement, the mixtures and the map |
+| `study.credit` | One day with credit, what was borrowed, and the least credit that could do the same |
+| `study.credit_study` | Runs the tests of what credit buys |
 | `study.demo` | Runs one day of each kind and compares it with the saved test |
 | `study.chart` | Draws the chart in the README from the saved results |
 
@@ -94,6 +97,16 @@ Customer Alpha banks at A and buys from customer Beta, who banks at B.
 | Recognition | Dr goods, Cr trade payable | | | Dr trade receivable, Cr sales | |
 | Release | Dr payment in transit, Cr deposit | Dr deposits, Cr interbank payable | Dr interbank receivable, Cr pending credit | | |
 | Settlement | Dr trade payable, Cr payment in transit | Dr interbank payable, Cr reserves | Dr reserves, Cr interbank receivable; Dr pending credit, Cr deposits | Dr deposit, Cr trade receivable | Dr A's reserve account, Cr B's |
+
+If credit is switched on, a loan of 4 to Bank A posts these entries. Repayment reverses them:
+
+| Lender | Bank A | Lender's books | Central bank, if a bank lends |
+| --- | --- | --- | --- |
+| Central bank | Dr reserves, Cr borrowing from the central bank | Dr loans to banks, Cr A's reserve account | |
+| Bank C | Dr reserves, Cr borrowing from banks | Dr lending to banks, Cr reserves | Dr C's reserve account, Cr A's |
+
+Only central bank loans change total reserves. A loan and the payment it is for are posted together or not at all. A loan
+unpaid at cutoff stays on the books.
 
 At cutoff an unpaid payment posts nothing. Its release entries remain as the residual claim.
 

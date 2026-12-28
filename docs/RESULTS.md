@@ -22,6 +22,10 @@ rule. The solver is [not worth having there](#does-it-hold-on-payments-shaped-li
 NEXUS cut delay by 0.2% and splitting cut it by 14.2%. NEXUS's gain goes away
 [mainly because](#what-limits-settlement-then) banks there pay out and receive nearly the same amount.
 
+**Borrowing helps there too.** Letting banks borrow up to a quarter of their opening reserves cut delay by
+[15.2%](#what-does-borrowing-during-the-day-buy) (14.5 to 16.0), and NEXUS added nothing to that. But some loans were
+often still unpaid at the close.
+
 All of these figures are for simulated banks. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
@@ -472,6 +476,88 @@ wide.
 Tables: [test](../results/limits/summary.md), [mixtures and map](../results/limits-mix/summary.md),
 [development](../results/limits-development/summary.md).
 
+## What does borrowing during the day buy?
+
+Phase 10 left one question open: would letting banks borrow during the day help more than choosing better? This test
+followed [a plan](PLAN_CREDIT.md) approved beforehand, on 400 new CHAPS-like days, with three tests fixed in advance.
+A bank borrows only for a queued payment it cannot cover, repays as soon as its queue allows, and takes no new loan in
+the last hour. A limit of 25% means it can owe up to a quarter of the reserves it started the day with.
+
+**The answers**
+
+| Test | Result (98.3% interval) | Finding |
+| --- | --- | --- |
+| 1. Borrowing up to 25% from the central bank, against none, simple rule | Delay cut by 15.2% (14.5 to 16.0) | A modest amount of credit helps materially |
+| 2. NEXUS with that credit, against the simple rule with it | 0.0% (−0.1 to 0.1) | No material difference |
+| 3. Share of the credit in use, at a 100% limit, that perfect planning could have avoided | 26.8% (24.5 to 29.2) | **Inconclusive.** The bar was 25% |
+
+- **Money matters more than method here.** The plan said this idea would be contradicted if NEXUS cut delay by more than
+  the credit did. It did not come close.
+- **Test 3 did not come out as I expected.** I expected it below 25%, which would have ruled out building forecasts of
+  payments or planning payments and loans together. The interval includes the bar, so the test rules them neither in nor
+  out. The share is the most any planner could save, with perfect foresight and payments split freely.
+- **Splitting takes most of that room.** With payments over £100m split, at most 7.1% (6.6 to 7.6) of credit was
+  avoidable. This comparison was planned but is not one of the three tests.
+
+### How much credit, and how much is left unpaid
+
+The simple rule with central bank credit. Shares are of the value simulated:
+
+| Limit | Cut in delay | On loan, average | On loan, peak | Unpaid at the close | Days with a loan unpaid, of 400 |
+| --- | --- | --- | --- | --- | --- |
+| 10% | 6.4% (6.1 to 6.7) | 0.06% | 0.19% | 0.01% | 145 |
+| 25% | 15.2% (14.7 to 15.9) | 0.15% | 0.42% | 0.04% | 284 |
+| 50% | 26.8% (25.9 to 27.8) | 0.26% | 0.71% | 0.12% | 358 |
+| 100% | 42.3% (41.1 to 43.6) | 0.41% | 1.04% | 0.27% | 386 |
+| 200% | 59.6% (58.3 to 60.9) | 0.58% | 1.35% | 0.49% | 397 |
+
+- **The unsolved problem is repayment.** Even at the 25% limit, some loan was unpaid at the close on 284 of 400 days,
+  about £139m a day on average. At 100% it was £846m. What a default would then cause is not modeled.
+- **Stopping loans earlier helps a lot, at some cost.** At the 100% limit, ending new loans two hours before the close
+  instead of one cut the unpaid amount by two-thirds, and the cut in delay fell from 42.3% to 37.4%. At the 25% limit
+  the unpaid amount fell by five-sixths, and the cut from 15.2% to 13.2%.
+- **Splitting and credit add up.** Splitting alone cut delay by 14.0%, and with credit at 25% by 27.6%. Both together
+  leave more unpaid at the close: 0.09%, against 0.04% with credit alone.
+- **Who lends hardly matters for delay.** Loans between banks gave the same cuts as central bank credit, to within 0.1
+  points. No such market exists in the UK, so this is only a comparison.
+- **The worst-off banks gain too.** Delay at the worst-served tenth fell by 1.8 points at the 25% limit and 7.3 at 100%.
+
+### What it costs
+
+**Each pound-hour of credit removed about 1.3 pound-hours of delay,** at every limit from 10% to 200%. So credit pays if an
+hour's delay costs a bank more than about three-quarters of an hour's borrowing. Nobody publishes the cost of
+delay, so I cannot say whether it does.
+
+At hourly rates [implied by overnight loans](RESEARCH.md) of 0.1 and 1.56 basis points (hundredths of a per cent), credit at
+the 25% limit would cost all banks together £0.05m to £0.75m a day, and at 100% £0.14m to £2.1m. That leaves out unpaid
+loans.
+
+### Simple days
+
+On 50 simple days, where money is far shorter, NEXUS still helps, but less as credit grows:
+
+| Limit | Cut from credit, simple rule | What NEXUS adds at the same limit |
+| --- | --- | --- |
+| None | | 15.7% (13.8 to 17.7) |
+| 25% | 5.8% (4.4 to 7.3) | 13.4% (11.8 to 15.0) |
+| 100% | 20.7% (18.5 to 23.0) | 8.4% (7.0 to 9.9) |
+
+Some loans were unpaid at the close on every one of those days. Net payers there owe more than they hold, so borrowing
+mostly moves their shortfall into the evening.
+
+### Limits of this test
+
+- **Banks do not react.** Free credit could change when they send payments or how much they hold.
+- **Some credit may be counted already.** The reserves of CHAPS-like banks come from a published figure for all the
+  intraday money they used, part of which was probably central bank credit.
+- **Backing for the loans is not modeled.** Real central bank credit needs collateral. The peak on loan was about 0.4% of
+  value at the 25% limit and 1.0% at 100%.
+- **One simple way of borrowing was tested.** Test 3 limits what better ones could save, at the 100% limit only.
+- **The test used 400 days, not the plan's 200.** I raised it before any test day ran, because practice days put test 3
+  close to its bar (D-61).
+
+Tables: [test](../results/credit/summary.md), [development](../results/credit-development/summary.md).
+
 ## Limits
 
 - **Banks react in two ways only, one at a time.** They can choose their reserves
@@ -482,7 +568,7 @@ Tables: [test](../results/limits/summary.md), [mixtures and map](../results/limi
   amounts, shocks and arrival patterns are judgments, not estimates from data. That test shows how much this
   matters: the advantage over the simple rule falls from 16.5% to 0.7%.
 - **Reserves are deliberately scarce,** at 4% of daily value, and no bank can borrow during the
-  day. Most value stays unpaid under the simple rules, which leaves unusual room to improve.
+  day, except in the [test of credit](#what-does-borrowing-during-the-day-buy). Most value stays unpaid under the simple rules, which leaves unusual room to improve.
 - **NEXUS looks at one decision at a time.** It ignores what is still to come, so these figures are
   not the best achievable over a day.
 - **The intervals cover day-to-day variation within this model,** not doubt about the model itself.
@@ -529,6 +615,12 @@ uv run python -m study.limits_study verify-limits
 
 ```bash
 uv run python -m study.limits_study verify-mix
+```
+
+The test of credit is being repeated. This takes about an hour:
+
+```bash
+uv run python -m study.credit_study verify
 ```
 
 The test of holding payments back was repeated in full as well, and all 15,400 rows matched. This takes

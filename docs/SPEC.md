@@ -19,7 +19,8 @@ do, without concentrating delay on a few banks or needing too much computation?
 ## Economy and ledger
 
 - One currency, one central bank, configurable commercial banks. Integer minor units.
-- Reserves are prefunded. No intraday credit, fees, overdrafts or issuance during a day.
+- Reserves are prefunded. No intraday credit, fees, overdrafts or issuance during a day. (Phase 11 adds
+  [credit](PLAN_CREDIT.md) as an option. It is off everywhere else.)
 - Every affected entity's books balance at every step. Each bank's reserves equal the central
   bank's liability to it.
 - Obligation, instruction, clearing, settlement and finality are distinct.
