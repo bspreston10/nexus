@@ -16,14 +16,16 @@ from hypothesis import strategies as st
 from contract import Mode, Obligation, Proposal, Reason, Receipt
 from gaia.audit import audit
 from gaia.journal import dumps, fingerprint, loads, rebuild
-from gaia.ledger import Ledger
+from gaia.ledger import Ledger, Loan
 
 SEQUENCES = 10_000
 SHARDS = 10
 
 
 class Model:
-    def __init__(self, reserves: list[int]) -> None:
+    def __init__(self, reserves: list[int], limits: list[int] | None = None) -> None:
+        self.limits = limits or [0] * len(reserves)
+        self.owed: Counter[tuple[int, int | None]] = Counter()  # by borrower and lender
         self.reserves = reserves
         self.terms: dict[str, Obligation] = {}
         self.status: dict[str, str] = {}
@@ -86,6 +88,56 @@ class Model:
         self.version += 2
         return None
 
+    def borrow(self, pid: str, issuer: int, loans: tuple[Loan, ...]) -> Reason | None:
+        if self.closed:
+            return Reason.CLOSED
+        if pid not in self.terms:
+            return Reason.UNKNOWN
+        o = self.terms[pid]
+        if o.sender != issuer:
+            return Reason.UNAUTHORIZED
+        if self.status[pid] != "eligible":
+            return Reason.WRONG_STATUS
+        if not loans:
+            return Reason.EMPTY
+        given = {x.lender: x.amount for x in loans}
+        if len(given) < len(loans):
+            return Reason.DUPLICATE
+        if min(given.values()) < 1 or not given.keys() <= {None, *range(len(self.reserves))} - {
+            issuer
+        }:
+            return Reason.INVALID
+        total = sum(given.values())
+        if total + sum(v for (b, _), v in self.owed.items() if b == issuer) > self.limits[issuer]:
+            return Reason.OVER_LIMIT
+        after = list(self.reserves)
+        for lender, amount in given.items():
+            if lender is not None:
+                after[lender] -= amount
+        after[issuer] += total - o.amount
+        if min(after) < 0:
+            return Reason.UNFUNDED
+        after[o.receiver] += o.amount
+        self.reserves = after
+        self.owed.update({(issuer, lender): amount for lender, amount in given.items()})
+        self.status[pid] = "final"
+        self.version += 3
+        return None
+
+    def repay(self, borrower: int, loan: Loan) -> Reason | None:
+        if self.closed:
+            return Reason.CLOSED
+        if not 1 <= loan.amount <= self.owed[borrower, loan.lender]:
+            return Reason.INVALID
+        if loan.amount > self.reserves[borrower]:
+            return Reason.UNFUNDED
+        self.owed[borrower, loan.lender] -= loan.amount
+        self.reserves[borrower] -= loan.amount
+        if loan.lender is not None:
+            self.reserves[loan.lender] += loan.amount
+        self.version += 1
+        return None
+
     def close(self) -> Reason | None:
         if self.closed:
             return Reason.CLOSED
@@ -97,10 +149,32 @@ class Model:
         return None
 
 
-def run_sequence(rng: Random, *, check: bool = True) -> tuple[str, Counter[str]]:
+def random_loans(rng: Random, o: Obligation | None, model: Model) -> tuple[Loan, ...]:
+    """Usually just enough for the payment, from lenders who can usually afford it."""
+    n = len(model.reserves)
+    lenders: list[int | None] = [None, *range(n + (rng.random() < 0.05))]
+    if o is not None and rng.random() < 0.9:
+        lenders.remove(o.sender)
+    chosen = rng.sample(lenders, min(rng.choice([0, 1, 1, 1, 2, 2]), len(lenders)))
+    left = max(1, o.amount - model.reserves[o.sender]) if o else 5
+    loans = []
+    for k, lender in enumerate(chosen):
+        amount = left if k == len(chosen) - 1 else rng.randint(0, left)
+        loans.append(Loan(lender, amount - (rng.random() < 0.05)))
+        left -= amount
+    if loans and rng.random() < 0.05:
+        loans.append(loans[0])
+    return tuple(loans)
+
+
+def run_sequence(
+    rng: Random, *, check: bool = True, credit: bool = False
+) -> tuple[str, Counter[str]]:
     n = rng.randint(2, 5)
     reserves = [rng.randint(0, 30) for _ in range(n)]
-    ledger, model = Ledger(opening(*reserves), "test", CUTOFF), Model(list(reserves))
+    limits = [rng.randint(0, 30) for _ in range(n)] if credit else None
+    ledger = Ledger(opening(*reserves), "test", CUTOFF, tuple(limits) if limits else None)
+    model = Model(list(reserves), limits)
     tally: Counter[str] = Counter()
     used: list[Proposal] = []
     time = 0
@@ -115,6 +189,24 @@ def run_sequence(rng: Random, *, check: bool = True) -> tuple[str, Counter[str]]
         receipt: Receipt
         if step == close_at:
             op, receipt, expected = "close", ledger.close(), model.close()
+        elif credit and rng.random() < 0.3:
+            waiting = [pid for pid in eligible if model.terms[pid].amount > 0]
+            pid = rng.choice(waiting) if waiting and rng.random() < 0.9 else rng.choice(ids)
+            due = model.terms.get(pid)
+            issuer = due.sender if due and rng.random() < 0.95 else rng.randrange(n)
+            loans = random_loans(rng, due, model)
+            op = "borrow"
+            receipt = ledger.pay_on_credit(time, pid, issuer, loans)
+            expected = model.borrow(pid, issuer, loans)
+        elif credit and rng.random() < 0.25:
+            debts = [key for key, amount in model.owed.items() if amount]
+            key = rng.choice(debts) if debts and rng.random() < 0.9 else (rng.randrange(n), None)
+            loan = Loan(key[1], rng.randint(0, model.owed[key] + (rng.random() < 0.1)))
+            op, receipt, expected = (
+                "repay",
+                ledger.repay(time, key[0], loan),
+                model.repay(key[0], loan),
+            )
         elif roll < 0.35:
             pid = rng.choice(ids) if rng.random() < 0.1 else f"p{step}"
             amount = 0 if rng.random() < 0.05 else rng.randint(1, 25)
@@ -160,6 +252,9 @@ def run_sequence(rng: Random, *, check: bool = True) -> tuple[str, Counter[str]]
         assert ledger.version == receipt.version == model.version
         assert list(ledger.reserves()) == model.reserves
         assert ledger.state.status == model.status
+        for b in range(n):
+            owed = {loan.lender: loan.amount for loan in ledger.debts(b)}
+            assert owed == {k: v for (who, k), v in model.owed.items() if who == b and v}
         audit(ledger.state, n, sum(reserves))
 
     if check:
@@ -185,21 +280,30 @@ def balances_from_text(text: str) -> dict[tuple[str, ...], int]:
 def test_random_sequences_keep_the_books(rng: Random) -> None:
     """A quick version for everyday runs. Hypothesis shrinks any failure to a short sequence."""
     run_sequence(rng)
+    run_sequence(rng, credit=True)
 
 
 @pytest.mark.gate
+@pytest.mark.parametrize("credit", [False, True])
 @pytest.mark.parametrize("shard", range(SHARDS))
-def test_gate_1(shard: int) -> None:
+def test_gate_1(shard: int, credit: bool) -> None:
     tally: Counter[str] = Counter()
     size = SEQUENCES // SHARDS
     for seed in range(shard * size, (shard + 1) * size):
-        journal, counts = run_sequence(Random(seed))
-        replay, _ = run_sequence(Random(seed), check=False)
+        journal, counts = run_sequence(Random(seed), credit=credit)
+        replay, _ = run_sequence(Random(seed), check=False, credit=credit)
         assert journal == replay, f"seed {seed} did not replay identically"
         tally += counts
     print(f"\nshard {shard}: {size} sequences, {sum(tally.values())} events, {dict(tally)}")
     # The run proves little unless every outcome actually occurred.
     seen = {key.split(": ")[1] for key in tally}
-    assert seen == {"accepted", *Reason}
+    never = set() if credit else {Reason.OVER_LIMIT}  # nobody tries to borrow without credit
+    assert seen == {"accepted", *Reason} - never
+    if credit:
+        assert {k for k in tally if k.startswith("borrow")} == {
+            f"borrow: {x}" for x in ("accepted", *Reason) if x is not Reason.STALE
+        }
+        assert tally["borrow: accepted"] > 500
+        assert tally["repay: accepted"] and tally["repay: unfunded"] and tally["repay: invalid"]
     for mode in Mode:
         assert tally[f"commit {mode}: accepted"] and tally[f"commit {mode}: unfunded"]

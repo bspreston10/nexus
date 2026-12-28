@@ -139,3 +139,16 @@ Made while the test was running:
 | ID | Decision | Why |
 | --- | --- | --- |
 | D-57 | The limit on running time rises from 14 hours to 20, with the owner's approval on 27 December 2026 | The mixtures take about seven hours, not the three or four expected. The extra time is only for repeating every row; no setting changed. Later that day the owner allowed the repeats to pass 20 hours if they need to. All the long runs together took about 22 hours |
+
+## Made during Phase 11
+
+The owner approved [the plan](PLAN_CREDIT.md) on 28 December 2026. All of these were committed before any test day was
+run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-58 | A loan and the payment it is for are made together or not at all | Borrowed money can then never sit idle or pay for something else |
+| D-59 | A bank borrows only for a payment it cannot already cover, smallest first, and money its queue needs is not repaid until the last hour | The simplest rule that works. In the trial, four orders of borrowing gave the same cuts in delay, to within 0.1 points |
+| D-60 | Lending banks keep what their own queue needs, and those with the most idle money lend first | They would otherwise delay their own payments |
+| D-61 | The test uses 400 CHAPS-like days, not the plan's 200 | On 20 [development days](../results/credit-development/summary.md) the avoidable share of credit was 27% (18 to 38), close to the 25% bar. More days make a clear answer likelier either way. The bar does not move, and the time stays within the limit |
+| D-62 | The least credit reported is the one proved from the solver's prices | As D-52. Any prices give a true limit |

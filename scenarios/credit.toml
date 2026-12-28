@@ -13,3 +13,8 @@ hourly_basis_points = [0.1, 1.56]    # Jurgilas and Zikes (2012), before and dur
 seed = 1
 first_day = 13000
 days = 20
+
+[test]  # new days, with the base case's seed. Fixed before any of them was run
+first_day = 14000
+chaps = 400
+simple = 50
