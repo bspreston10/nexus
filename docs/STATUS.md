@@ -7,7 +7,8 @@ Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), and Phas
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
-phase. It does not yet cover Phases 10 to 13. [RESULTS.md](RESULTS.md) remains the full record.
+phase. A version that adds Phases 10 to 13 was written on 28 December 2026 at the owner's request, and waits for the
+owner's approval. [RESULTS.md](RESULTS.md) remains the full record.
 
 ## Phase 13
 
