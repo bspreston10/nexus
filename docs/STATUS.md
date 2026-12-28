@@ -1,6 +1,6 @@
 # Status
 
-**Phase 11, on intraday credit, has its results, but its full repeat is still running** ([plan](PLAN_CREDIT.md)). Phases 1 to 5
+**Phase 11, on intraday credit, is finished and awaits the owner's sign-off** ([plan](PLAN_CREDIT.md)). Phases 1 to 5
 and 7 to 10 are signed off, and Phase 6 is accepted as inconclusive. The owner signed off Phase 10
 ([plan](PLAN_WHAT_LIMITS.md)) and approved the Phase 11 plan on 28 December 2026 (UTC). No later phase is approved.
 
@@ -18,15 +18,15 @@ borrowing is worth building is inconclusive: perfect planning could avoid 26.8% 
 | Gate 11 condition | Met? | Evidence |
 | --- | --- | --- |
 | The accounts are right | Yes | `tests/test_credit.py`: hand-worked days, and random days on which every entity balances at every step, no limit is broken, total reserves change only by central bank credit, and balances rebuild from the journal. Gate 1 now also attacks loans, in 10,000 random sequences checked against a separate model |
-| Credit off changes nothing | Nearly | The full test suite is still to be run once more. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 82 of Phase 6's 8,200, 82 of Phase 7's 51,400, 46 of Phase 8's 15,400, 48 of Phase 9's 4,260, and 73 and 79 from the two parts of Phase 10 were repeated and matched |
+| Credit off changes nothing | Yes | All 383 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 82 of Phase 6's 8,200, 82 of Phase 7's 51,400, 46 of Phase 8's 15,400, 48 of Phase 9's 4,260, and 73 and 79 from the two parts of Phase 10 were repeated and matched |
 | Borrowing is right | Yes | `tests/test_credit.py`: a separate, simpler program gives the same payments, debts and credit in use on random days |
 | The limit on cleverer borrowing is right | Yes | The same file: hand-worked cases and a second solver. Every limit reported carries a proof, checked by separate code (D-62) |
-| The finding is reproducible and reported | Not yet | `python -m study.credit_study verify` is running. Reported in RESULTS.md and the README |
+| The finding is reproducible and reported | Yes | `python -m study.credit_study verify` repeated everything from scratch. All 8,300 rows matched, and the 450 describing the days. Reported in RESULTS.md and the README |
 
 Fifty faults were planted in copies of the new code. The tests catch 49, six of them only after tests were strengthened. The
 last is harmless: it can only make the proven limit weaker, never wrong. The cuts, bank tails, avoidable shares, break-evens,
 costs and unpaid loans were also recomputed from the saved rows by separate code with other random draws, and agreed.
-The test took about an hour.
+The test and its repeat took about an hour each, well within the 12 hours allowed.
 
 ## Phase 10
 

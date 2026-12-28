@@ -617,7 +617,8 @@ uv run python -m study.limits_study verify-limits
 uv run python -m study.limits_study verify-mix
 ```
 
-The test of credit is being repeated. This takes about an hour:
+The test of credit was repeated in full too. All 8,300 rows matched, with the 450 describing the days. This takes about
+an hour:
 
 ```bash
 uv run python -m study.credit_study verify
