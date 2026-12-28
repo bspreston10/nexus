@@ -1,6 +1,7 @@
 """Runs one day in a fixed order, so the same inputs always produce the same journal.
 
-At any instant: recognitions, then releases, then the decision and its commit, then cutoff.
+At any instant: recognitions, then releases, then the decision and its commit, then cutoff. If banks
+may borrow, they do so after the decision, and the policy then decides once more.
 Payment ID breaks remaining ties.
 """
 
@@ -10,6 +11,7 @@ from enum import IntEnum
 
 from contract import Obligation, Policy, Proposal, Reason, Receipt
 from gaia.audit import audit
+from gaia.credit import Credit, repay_and_borrow
 from gaia.ledger import Ledger, Opening
 
 
@@ -53,12 +55,19 @@ def run_day(
     cutoff: int,
     policy: Policy,
     *,
+    credit: Credit | None = None,
     audit_every_step: bool = True,
 ) -> DayRun:
     """With `audit_every_step` off, the books are still audited once at the end."""
-    ledger = Ledger(opening, policy.policy_id, cutoff)
+    ledger = Ledger(opening, policy.policy_id, cutoff, credit.limits if credit else None)
     decisions: list[Decision] = []
     refusals: list[Refusal] = []
+
+    def decide(time: int) -> None:
+        proposal = policy.propose(ledger.snapshot(time))
+        outcome = ledger.commit(time, proposal) if proposal.payment_ids else None
+        decisions.append(Decision(time, proposal, outcome))
+
     for time, step, _, obligation in _schedule(obligations, decision_times, cutoff):
         if obligation is not None:
             if step is Step.RECOGNIZE:
@@ -68,9 +77,9 @@ def run_day(
             if receipt.reason is not None:
                 refusals.append(Refusal(time, step, obligation.payment_id, receipt.reason))
         elif step is Step.DECIDE:
-            proposal = policy.propose(ledger.snapshot(time))
-            outcome = ledger.commit(time, proposal) if proposal.payment_ids else None
-            decisions.append(Decision(time, proposal, outcome))
+            decide(time)
+            if credit and repay_and_borrow(ledger, time, credit):
+                decide(time)
         else:
             ledger.close()
         if audit_every_step:

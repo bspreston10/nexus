@@ -44,6 +44,8 @@ class Kind(StrEnum):
     SETTLEMENT = "settlement"
     FINALITY = "finality"
     CUTOFF = "cutoff"
+    LOAN = "loan"
+    REPAYMENT = "repayment"
 
 
 class Status(StrEnum):

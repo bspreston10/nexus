@@ -19,11 +19,18 @@ ASSETS = frozenset(
         "goods",
         "trade_receivable",
         "payment_in_transit",
+        "loans_to_banks",
+        "interbank_lending",
     }
 )
 
 # (holder's account, counterparty's account): the two sides of one claim
-BILATERAL = {"interbank_receivable": "interbank_payable", "trade_receivable": "trade_payable"}
+BILATERAL = {
+    "interbank_receivable": "interbank_payable",
+    "trade_receivable": "trade_payable",
+    "loans_to_banks": "central_bank_borrowing",
+    "interbank_lending": "interbank_borrowing",
+}
 
 
 class AuditError(Exception):
@@ -31,13 +38,19 @@ class AuditError(Exception):
 
 
 def audit(state: State, banks: int, total_reserves: int) -> None:
-    """Raise `AuditError` naming the first broken invariant."""
+    """Raise `AuditError` naming the first broken invariant.
+
+    `total_reserves` is what banks held at the opening. Only central bank credit can add to it.
+    """
     balances = state.balances
     _signs_and_totals(balances)
     _claims(balances, banks)
     reserves = [balances.get(Account(bank(i), "reserves"), 0) for i in range(banks)]
-    if sum(reserves) != total_reserves:
-        raise AuditError(f"bank reserves total {sum(reserves)}, expected {total_reserves}")
+    created = sum(v for a, v in balances.items() if a.name == "loans_to_banks")
+    if sum(reserves) != total_reserves + created:
+        raise AuditError(
+            f"bank reserves total {sum(reserves)}, expected {total_reserves + created}"
+        )
     _subledger(state)
 
 

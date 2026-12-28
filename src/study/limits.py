@@ -350,14 +350,14 @@ def lowest_delay(
         values.append(np.ones(banks))
         limits = np.append(limits, f.reserves.sum())
     entries = np.concatenate(rows), np.concatenate(cols), np.concatenate(values)
-    _, prices, saved = _maximize(cost, upper, limits, entries, "ipm")
+    _, prices, saved = maximize(cost, upper, limits, entries, "ipm")
     short = prices[:first].reshape(steps, banks)
     back = np.vstack([np.zeros(pairs), prices[first : first + later.size].reshape(-1, pairs)])
     limit = certified(f, short, back, placed)
     return 1 - limit / f.possible, 1 - saved / f.possible
 
 
-def _maximize(
+def maximize(
     cost: np.ndarray,
     upper: np.ndarray,
     limits: np.ndarray,
@@ -412,7 +412,7 @@ def one_at_a_time(day: Day, times: Sequence[int], cutoff: int) -> float:
         queued = np.maximum(due - paid, 0.0)
         if queued.any():
             ones, funds = np.ones(len(pair)), np.maximum(held, 0.0)
-            sent, _, _ = _maximize(ones, queued, funds, entries, "simplex")
+            sent, _, _ = maximize(ones, queued, funds, entries, "simplex")
             paid += sent
             np.subtract.at(held, sender, sent)
             np.add.at(held, receiver, sent)

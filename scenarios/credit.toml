@@ -1,0 +1,15 @@
+# What intraday credit buys and costs. Plan: docs/PLAN_CREDIT.md. Days are those of limits.toml.
+
+rule = "Swap, best-placed receiver"
+limits = [0.1, 0.25, 0.5, 1.0, 2.0]  # the most a bank may owe, as a share of its opening reserves
+modest = 0.25                        # the limit in tests 1 and 2
+large = 1.0                          # the limit in test 3
+split = 100                          # £m
+last_loan_hours = 1                  # nobody borrows in the last hour
+other_hours = [0, 2, 3]              # Part D
+hourly_basis_points = [0.1, 1.56]    # Jurgilas and Zikes (2012), before and during the crisis
+
+[development]  # never used in a result
+seed = 1
+first_day = 13000
+days = 20

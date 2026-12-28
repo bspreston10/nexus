@@ -51,8 +51,22 @@ class Opening:
         return tuple(d + e - r for r, d, e in rows)
 
 
+@dataclass(frozen=True, slots=True)
+class Loan:
+    """`lender` is a bank, or None for the central bank."""
+
+    lender: int | None
+    amount: int
+
+
 class Ledger:
-    def __init__(self, opening: Opening, policy_id: str, cutoff: int) -> None:
+    def __init__(
+        self, opening: Opening, policy_id: str, cutoff: int, limits: tuple[int, ...] | None = None
+    ) -> None:
+        """`limits` is the most each bank may owe at once. Without it, nobody can borrow."""
+        self.limits = limits or (0,) * len(opening.reserves)
+        if len(self.limits) != len(opening.reserves) or min(self.limits) < 0:
+            raise ValueError("need one limit for each bank, none of them negative")
         self.banks = len(opening.reserves)
         self.total_reserves = sum(opening.reserves)
         self.policy_id = policy_id
@@ -72,6 +86,16 @@ class Ledger:
     def reserves(self) -> tuple[int, ...]:
         balances = self.state.balances
         return tuple(balances[Account(bank(i), "reserves")] for i in range(self.banks))
+
+    def debts(self, borrower: int) -> tuple[Loan, ...]:
+        """What a bank has borrowed and not repaid, from the central bank first."""
+        balances, b = self.state.balances, bank(borrower)
+        owed = [Loan(None, -balances.get(Account(b, "central_bank_borrowing", CENTRAL_BANK), 0))]
+        owed += [
+            Loan(i, -balances.get(Account(b, "interbank_borrowing", bank(i)), 0))
+            for i in range(self.banks)
+        ]
+        return tuple(loan for loan in owed if loan.amount)
 
     def recognize(self, obligation: Obligation) -> Receipt:
         """Record the trade: goods delivered, payment owed."""
@@ -146,8 +170,62 @@ class Ledger:
         self._append(time, Kind.FINALITY, (), tuple((pid, Status.FINAL) for pid in ids))
         return Receipt(self.version)
 
+    def pay_on_credit(
+        self, time: int, payment_id: str, issued_by: int, loans: tuple[Loan, ...]
+    ) -> Receipt:
+        """The paying bank borrows and settles one queued payment, both or neither."""
+        if self._closed_at(time):
+            return self._reject(Reason.CLOSED)
+        status = self.state.status.get(payment_id)
+        if status is None:
+            return self._reject(Reason.UNKNOWN)
+        o = self.state.obligations[payment_id]
+        if issued_by != o.sender:
+            return self._reject(Reason.UNAUTHORIZED)
+        if status is not Status.ELIGIBLE:
+            return self._reject(Reason.WRONG_STATUS)
+        if not loans:
+            return self._reject(Reason.EMPTY)
+        lenders = [loan.lender for loan in loans]
+        if len(set(lenders)) != len(lenders):
+            return self._reject(Reason.DUPLICATE)
+        if any(
+            type(loan.amount) is not int
+            or loan.amount <= 0
+            or not (loan.lender is None or loan.lender in range(self.banks))
+            or loan.lender == o.sender
+            for loan in loans
+        ):
+            return self._reject(Reason.INVALID)
+        borrowed, reserves = sum(loan.amount for loan in loans), self.reserves()
+        if self._owes(o.sender) + borrowed > self.limits[o.sender]:
+            return self._reject(Reason.OVER_LIMIT)
+        if any(loan.lender is not None and reserves[loan.lender] < loan.amount for loan in loans):
+            return self._reject(Reason.UNFUNDED)
+        if reserves[o.sender] + borrowed < o.amount:
+            return self._reject(Reason.UNFUNDED)
+        lines = tuple(line for loan in loans for line in _loan_lines(o.sender, loan, 1))
+        self._append(time, Kind.LOAN, lines)
+        self._append(time, Kind.SETTLEMENT, _settlement_lines(o), ((payment_id, Status.SETTLED),))
+        self._append(time, Kind.FINALITY, (), ((payment_id, Status.FINAL),))
+        return Receipt(self.version)
+
+    def repay(self, time: int, borrower: int, loan: Loan) -> Receipt:
+        """Pay back part or all of what one lender is owed."""
+        if self._closed_at(time):
+            return self._reject(Reason.CLOSED)
+        if borrower not in range(self.banks) or type(loan.amount) is not int or loan.amount <= 0:
+            return self._reject(Reason.INVALID)
+        owed = {d.lender: d.amount for d in self.debts(borrower)}
+        if loan.amount > owed.get(loan.lender, 0):
+            return self._reject(Reason.INVALID)
+        if self.reserves()[borrower] < loan.amount:
+            return self._reject(Reason.UNFUNDED)
+        self._append(time, Kind.REPAYMENT, _loan_lines(borrower, loan, -1))
+        return Receipt(self.version)
+
     def close(self) -> Receipt:
-        """Cutoff. Unpaid debts stay on the books as residual claims."""
+        """Cutoff. Unpaid payments stay on the books as residual claims, and loans as loans."""
         if self.state.closed:
             return self._reject(Reason.CLOSED)
         unpaid = tuple(
@@ -157,6 +235,9 @@ class Ledger:
         )
         self._append(self.cutoff, Kind.CUTOFF, (), unpaid)
         return Receipt(self.version)
+
+    def _owes(self, borrower: int) -> int:
+        return sum(d.amount for d in self.debts(borrower))
 
     def _append(
         self,
@@ -265,4 +346,27 @@ def _settlement_lines(o: Obligation) -> tuple[Line, ...]:
         Line(Account(buyer, "payment_in_transit"), -o.amount),
         Line(Account(seller, "deposit"), o.amount),
         Line(Account(seller, "trade_receivable", buyer), -o.amount),
+    )
+
+
+def _loan_lines(borrower: int, loan: Loan, sign: int) -> tuple[Line, ...]:
+    """The loan is made if `sign` is 1 and repaid if it is -1. Reserves move the other way."""
+    b, x = bank(borrower), sign * loan.amount
+    credited = (
+        Line(Account(CENTRAL_BANK, "reserve_accounts", b), -x),
+        Line(Account(b, "reserves"), x),
+    )
+    if loan.lender is None:
+        return (
+            *credited,
+            Line(Account(CENTRAL_BANK, "loans_to_banks", b), x),
+            Line(Account(b, "central_bank_borrowing", CENTRAL_BANK), -x),
+        )
+    lender = bank(loan.lender)
+    return (
+        *credited,
+        Line(Account(CENTRAL_BANK, "reserve_accounts", lender), x),
+        Line(Account(lender, "reserves"), -x),
+        Line(Account(lender, "interbank_lending", b), x),
+        Line(Account(b, "interbank_borrowing", lender), -x),
     )

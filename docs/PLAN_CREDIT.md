@@ -1,6 +1,7 @@
 # Plan: what does intraday credit buy, and what does it cost?
 
-**Proposed as Phase 11. It awaits the owner's approval, and nothing in it has been built.** Terms and metrics are defined
+**Approved by the owner on 28 December 2026 as Phase 11, with the recommended choices.** Choices made along the way
+are D-58 and later in [DECISIONS.md](DECISIONS.md). Terms and metrics are defined
 in [SPEC.md](SPEC.md). "The simple rule" is the one from Phases 5, 9 and 10. "Credit" here means money borrowed and meant
 to be repaid within the same day.
 
@@ -153,9 +154,11 @@ before passing it.
 
 Faults are planted in copies of the new code, and the tests must catch each one.
 
-## Choices for the owner
+## Choices the owner approved
 
-| Choice | I recommend | Alternative |
+The owner approved the recommended choice in each row.
+
+| Choice | Approved | Alternative |
 | --- | --- | --- |
 | 1. Scope | This narrower question | All eight mechanisms and five borrowing methods in the directive. Emergency lending is a higher limit under another name. Scheduled lending needs forecasts, which Part C tests at their best |
 | 2. Forecasting and joint optimization | Build neither unless test 3 finds room | Build both now |

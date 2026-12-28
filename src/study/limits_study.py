@@ -51,7 +51,7 @@ type Arms = dict[str, Days]
 # Running
 
 
-def rows(lab: Lab, cells: Iterable[Cell]) -> list[Row]:
+def rows(lab: Lab, cells: Iterable[Any]) -> list[Row]:
     """Everything that a repeat must match, so not the key or the time taken. All have one shape."""
     found = [{k: v for k, v in r.items() if k not in ("key", "slowest")} for r in lab.run(cells)]
     names = list(dict.fromkeys(name for r in found for name in r))

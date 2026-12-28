@@ -2,8 +2,8 @@
 
 **All ten phases are finished. Phases 1 to 5 and 7 to 10 are signed off, and Phase 6 is accepted as
 inconclusive.** The owner signed off Phase 10, on what limits settlement ([plan](PLAN_WHAT_LIMITS.md)), on 28 December
-2026 (UTC). A [plan for Phase 11](PLAN_CREDIT.md), on intraday credit,
-awaits the owner's approval, and nothing in it has been built. The owner signed off Phase 9, on days built from published CHAPS figures
+2026 (UTC). The owner approved a
+[plan for Phase 11](PLAN_CREDIT.md), on intraday credit, on the same day. It is being built. The owner signed off Phase 9, on days built from published CHAPS figures
 ([plan](PLAN_REAL_DATA.md)), on 27 December 2026 (UTC).
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
