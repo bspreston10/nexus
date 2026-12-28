@@ -30,7 +30,11 @@ often still unpaid at the close.
 arrive, they set aside [61% less](#does-it-matter-how-fast-collateral-can-move) at their peaks for the same delay. Faster
 transfers also cut delay.
 
-All of these figures are for simulated banks. They do not predict savings in CHAPS or any real system.
+**For bond trades, settling one by one works only with credit.** Without it, settling trades together cut delay by
+[86.6%](#what-does-settling-bond-trades-one-by-one-cost) (86.1 to 87.1). With automatic credit there was nothing left to gain, and NEXUS
+added nothing in either case.
+
+All of these figures are for simulated banks and dealers. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
 unless it is marked exploratory or another source is named.
@@ -644,6 +648,97 @@ On 50 simple days a limit of 100% cut delay by 18.9% with instant transfers, 17.
 
 Tables: [test](../results/collateral/summary.md), [development](../results/collateral-development/summary.md).
 
+## What does settling bond trades one by one cost?
+
+Instant settlement of each trade gives up the offsetting that batches allow. This test asked what that costs and what makes
+up for it. It followed [a plan](PLAN_SECURITIES.md) approved beforehand, on 400 new days with three tests fixed in advance.
+Each day has about 11,200 trades in UK government bonds, worth £80bn, between 19 dealers and 168 clients. The size of the
+market comes from published figures. Bonds and money change hands together or not at all.
+
+**The answers**
+
+| Test | Cut in delay (98.3% interval) | Finding |
+| --- | --- | --- |
+| 1. Settling together every 2 minutes, against one by one, no credit | 86.6% (86.1 to 87.1) | Offsetting matters |
+| 2. The same, with automatic credit | −2.5% (−2.8 to −2.1) | Credit makes up for losing the offsetting |
+| 3. NEXUS against the simple rule, every 10 minutes, no credit | 0.2% (0.1 to 0.2) | No material gain |
+
+In test 1, delay at the worst-served tenth of dealers also fell, by 47.7 points (46.3 to 49.0).
+
+- **Settling one by one needs either offsetting or credit, and does badly with neither.** Without both, 18.8% of value is
+  still unsettled at the close. With either, almost everything settles.
+- **The two do the same job.** Settling together alone gets 99.2% of what both achieve. Credit alone gets 100.4%, a little
+  more than both, because nothing waits for the next batch.
+- **Automatic credit** means that the central bank lends a buyer what it is short of, backed by all its bonds, including
+  those being bought.
+- **NEXUS adds nothing here either.** It proved its batch best at every one of its decisions, so the simple rule is
+  already close to the best that can be done at each one. That money matters more than cleverness could have been
+  contradicted by this test, and was not.
+
+### Every way of settling
+
+| How trades settle | Average wait per £, no credit | With automatic credit | Settled by the close, no credit | Peak credit |
+| --- | --- | --- | --- | --- |
+| One by one, as soon as each can | 53.7 minutes | 6.6 | 81.2% | £0.75bn |
+| Together, every 2 minutes | 7.1 | 6.8 | 100.0% | £0.31bn |
+| Together, every 10 minutes | 8.0 | 7.7 | 100.0% | £0.27bn |
+| Together, every 10 minutes, NEXUS | 8.0 | 7.7 | 100.0% | £0.27bn |
+| Together, every hour | 13.6 | 13.6 | 100.0% | under £0.01bn |
+
+- **Frequent batches come close to instant settlement without borrowing.** Every 2 minutes without credit, the average pound
+  waits half a minute longer than one by one with credit.
+- **Settling together still saves credit.** It needs less than half as much at the peak, for almost the same delay.
+
+### What safety costs
+
+Letting bonds and money move apart, each as soon as it can, brings the average wait to 6.9 minutes. That is no better than
+settling them jointly with credit, and it leaves one side exposed for 6.5 minutes on the average pound. **So moving both
+together costs almost nothing in delay, if there is offsetting or credit.** What the exposure could lose is not measured.
+
+### Loans and sales do not compete for bonds
+
+[Phase 12](#does-it-matter-how-fast-collateral-can-move) left open whether a bond backing a loan could be stuck when its owner
+wants to sell it. It cannot be here: the buyer pays more than was lent against the bond, so the sale repays the loan. In
+hundreds of random cases every such sale settled. No clever allocation is needed, as long as there is one haircut and both sides
+move together.
+
+### Other settings
+
+The same three comparisons on 100 of the days, described and not tested, with 95% intervals:
+
+| Setting | 1. Together, no credit | 2. Together, with credit | 3. NEXUS |
+| --- | --- | --- | --- |
+| A third of the dealers' own money and bonds | 95.0% (94.9 to 95.1) | −0.3% (−0.8 to 0.4) | 0.4% (0.4 to 0.5) |
+| Three times as much | 45.9% (37.7 to 52.9) | −6.5% (−7.0 to −5.7) | 0.0% (0.0 to 0.1) |
+| Dealers cover their positions every 2 hours, not every hour | 73.3% (71.9 to 74.6) | −0.7% (−1.1 to −0.2) | 0.2% (0.1 to 0.2) |
+| Dealers never cover | 1.4% (1.3 to 1.5) | 0.0% (−0.1 to 0.0) | 2.1% (1.9 to 2.2) |
+| Some clients deliver late | 80.1% (78.9 to 81.1) | −0.4% (−1.0 to 0.2) | 3.3% (2.6 to 4.1) |
+| Trades of up to £5bn, not £1bn | 87.0% (86.1 to 87.7) | −2.5% (−3.1 to −1.8) | 0.1% (0.1 to 0.1) |
+
+- **Covering matters most, and it is my assumption.** Dealers borrow or lend bonds each hour to cover what they have
+  bought or sold. If they never do, no method settles more than 58% of value, and offsetting is worth almost
+  nothing. The first finding depends on this.
+- **With plenty of money and bonds, batches are slightly worse** than settling one by one with credit, because trades wait
+  for the next batch.
+- **NEXUS's best case is 3.3%,** when some clients deliver late. That is still below the 5% bar.
+- **If every trade is known from the opening,** as when trades are agreed the day before, a batch settles everything at
+  once with no credit. One by one, 34% of value stays unsettled without credit, and removing that takes £10.3bn of it at the
+  peak. This follows from how the days are built, because every position is covered.
+
+### Limits of this test
+
+- **The size of these effects is less reliable than their direction.** Dealers' own money and bonds, when trades happen
+  and how positions are covered are assumptions.
+- **The planning trial suggested that offsetting was still worth 6% with credit.** Some clients in it could not always pay
+  or deliver, which was a mistake. The study removes that (D-75), and the 6% goes with it.
+- **Nobody defaults and prices do not move.** So the value of safety is not measured in pounds.
+- **Automatic credit is free and has no limit but the bonds behind it.** Real systems set limits and may charge.
+- **Only one kind of security,** and everyone holds money directly at the central bank.
+- **This says nothing about tokenized systems as such.** It measures speed, joint delivery and offsetting, whatever
+  provides them. Existing systems, such as Europe's, already optimize batches and offer automatic credit.
+
+Tables: [test](../results/securities/summary.md), [development](../results/securities-development/summary.md).
+
 ## Limits
 
 - **Banks react in two ways only, one at a time.** They can choose their reserves
@@ -715,6 +810,12 @@ about 40 minutes:
 
 ```bash
 uv run python -m study.collateral_study verify
+```
+
+The test of bond trades was repeated in full too. All 8,600 rows matched. This takes about 50 minutes:
+
+```bash
+uv run python -m study.securities_study verify
 ```
 
 The test of holding payments back was repeated in full as well, and all 15,400 rows matched. This takes

@@ -1,13 +1,34 @@
 # Status
 
-**All twelve phases are finished. Phases 1 to 5 and 7 to 12 are signed off, and Phase 6 is accepted as inconclusive.**
+**All thirteen phases are finished. Phases 1 to 5 and 7 to 12 are signed off, and Phase 6 is accepted as inconclusive.
+Phase 13 waits for the owner's sign-off.**
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), with its third test recorded as inconclusive,
 and Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), both on 28 December 2026 (UTC). The
-owner approved a [plan for Phase 13](PLAN_SECURITIES.md), on settling bond trades, on the same day. It is being built.
+owner approved a [plan for Phase 13](PLAN_SECURITIES.md), on settling bond trades, on the same day. No later phase is approved.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
-phase. It does not yet cover Phases 10 to 12. [RESULTS.md](RESULTS.md) remains the full record.
+phase. It does not yet cover Phases 10 to 13. [RESULTS.md](RESULTS.md) remains the full record.
+
+## Phase 13
+
+What does settling bond trades one by one cost, and what makes up for it?
+[On days sized like the UK government bond market](RESULTS.md#what-does-settling-bond-trades-one-by-one-cost), settling them together
+every 2 minutes cuts delay by 86.6% (86.1 to 87.1) without credit. With automatic credit it cuts nothing (−2.5%, −2.8 to −2.1).
+NEXUS cuts 0.2% (0.1 to 0.2) against the simple rule, which is no material gain.
+
+| Gate 13 condition | Met? | Evidence |
+| --- | --- | --- |
+| The accounts are right | Yes | `tests/test_securities.py`: hand-worked days, and random days on which the books balance at every step, each bond's total never changes, nobody is short and every loan is backed. Balances rebuild from the journal |
+| Delivery versus payment holds | Yes | The same file: bonds, money and any loan move in one record. 10,000 random sequences of good and bad requests match a separate model |
+| Settlement is right | Yes | The same file: a separate, simpler program gives the same trades, balances and loans on random days |
+| NEXUS is right | Yes | The same file: on 1,000 small random queues it matches the best batch found by trying them all, with and without credit |
+| Earlier phases are undisturbed | Yes | All 499 tests pass. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 41 of Phase 6's 8,200, 41 of Phase 7's 51,400, 23 of Phase 8's 15,400, 25 of Phase 9's, 73 and 79 from the two parts of Phase 10, 92 of Phase 11's and 100 of Phase 12's were repeated and matched |
+| The finding is reproducible and reported | Yes | `python -m study.securities_study verify` repeated everything from scratch, and all 8,600 rows matched. Reported in RESULTS.md and the README |
+
+Sixty-two faults were planted in copies of the new code. The tests catch all of them, ten only after tests were
+strengthened. The cuts, dealers' delay, credit and exposure were also recomputed from the saved rows by separate code
+with other random draws, and agreed. The test and its repeat took about an hour and 40 minutes, of the 8 hours allowed.
 
 ## Phase 12
 

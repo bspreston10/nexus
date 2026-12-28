@@ -40,6 +40,20 @@ Also read on 28 December 2026, for [Phase 12](PLAN_COLLATERAL.md), whose list of
 | [Bank of England haircuts, 2026](https://www.bankofengland.co.uk/-/media/boe/files/markets/eligible-collateral/summary-tables-of-haircuts-for-bank-lending-operations) and [eligible collateral](https://www.bankofengland.co.uk/markets/eligible-collateral) | 3.5% for UK government bonds of 5 to 10 years with coupons. Only the top grade of securities backs loans within the day |
 | [Pinter and others, 2024](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2024/fire-sales-of-safe-assets), abstract | Forced sales cut UK government bond prices by about 10% in autumn 2022, roughly half of the total fall |
 
+Also read on 28 December 2026, for [Phase 13](PLAN_SECURITIES.md), whose list of sources has the full details:
+
+| Source | Finding used here |
+| --- | --- |
+| [UK Debt Management Office](https://www.dmo.gov.uk/data/gilt-market/turnover-data), to 25 September 2026 | £51bn a day over 52 weeks, with a concentration index of 739 |
+| [Bank of England Working Paper 1,019](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2023/an-anatomy-of-the-2022-gilt-market-crisis.pdf), p. 67 | Average trades of £2.5m to £16.5m, by kind of client |
+| [Working Paper 991](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2022/links-between-government-bond-and-futures-markets.pdf), p. 13 | 19 dealers and 168 clients active on an average day in 2016 |
+| [Working Paper 1,026](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2023/the-potential-impact-of-broader-central-clearing-on-dealer-balance-sheet-capacity.pdf), abstract and p. 6 | Clearing through one central party would have cut some dealers' unsettled exposures by up to 80% |
+| [European Central Bank, 2025 report](https://www.ecb.europa.eu/press/targetservar/pdf/ecb.targetservar2025.en.pdf), pp. 30, 32 | 98.0% of value settled on the day due. Automatic credit averaged €141bn a day |
+| [European Central Bank, settlement algorithms](https://www.ecb.europa.eu/paym/target/t2s/profuse/shared/pdf/T2S_NTS_algorithms_objectives_V1.1.pdf), pp. 4–6 | Europe's system already looks for the best set of trades to settle together |
+| [Bank of England service description, 2018](https://www.bankofengland.co.uk/-/media/boe/files/payments/rtgs-and-chaps-service-description), p. 11 | The UK's system created £29.7bn a day of automatic credit in 2017 |
+
+Relevant pages from the Bank for International Settlements and the Federal Reserve Bank of New York could not be opened.
+
 Bech and Soramäki's own paper could not be opened. Its result is cited through Galbiati and
 Soramäki, and proved separately below.
 

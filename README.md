@@ -58,6 +58,9 @@ results. The first run also downloads the packages.
 - **Those loans need far less backing if banks pledge collateral only when needed.** Even if it takes an hour to arrive,
   banks set aside 61% less at their peaks (59 to 63) for the same delay. Moving it at once rather than in ten minutes
   cut delay by a further 7.3%. The transfer times are assumptions.
+- **Settling bond trades one by one works only with credit.** Without it, settling them together every 2 minutes cut delay
+  by 86.6% (86.1 to 87.1). With automatic credit from the central bank, that gain disappears. NEXUS added nothing. This
+  assumes that dealers cover their positions during the day.
 
 [RESULTS.md](docs/RESULTS.md) has the full findings, costs and limits.
 
@@ -85,7 +88,7 @@ The code is in `src/`: `gaia` is the simulator, `nexus` the policies, and `study
 
 ## Run the checks
 
-Every test, in about 15 minutes:
+Every test, in about 20 minutes:
 
 ```bash
 uv run pytest

@@ -15,18 +15,21 @@ economy ──▶ engine ──snapshot──▶ policy
 | Module | Job |
 | --- | --- |
 | `contract` | Types shared by both sides: `Obligation`, `Snapshot`, `Proposal`, `Receipt`, `Policy` |
+| `contract.trades` | The same for bond trades: `Trade`, `TradeSnapshot`, `TradePolicy` |
 | `gaia.scenario` | Settings from TOML. Every value must be present |
 | `gaia.economy` | Draws a day's trades and opening balances from separate seeded streams |
 | `gaia.engine` | Runs events in a fixed order and calls the policy |
 | `gaia.ledger` | Checks requests and posts them, or rejects them without effect |
 | `gaia.credit` | When banks borrow and repay, if credit is switched on. The ledger enforces the limits |
 | `gaia.collateral` | Bonds that back central bank loans: what each bank has, the haircut and how long they take to move |
+| `gaia.securities` | A separate ledger for bond trades, its checks, and the loop that runs a day of them |
 | `gaia.journal` | Double-entry records, legal status changes, saving, loading and rebuilding |
 | `gaia.audit` | Checks accumulated balances against each other and against unpaid payments |
 | `nexus.fifo` | FIFO. Proposes an ordered list |
 | `nexus.lsm` | LSM and LSM+. Propose a simultaneous batch |
 | `nexus.swap` | The simple rule that challenges NEXUS. Proposes a simultaneous batch, with no solver |
 | `nexus.optimizer` | NEXUS. Runs LSM+, then two solver stages, and proposes the best batch found |
+| `nexus.trades` | Bond trades: one by one, the simple rule for batches, and NEXUS for money and bonds at once |
 | `study.runner` | Runs every policy on the same days, resumes after an interruption, saves results and the manifest |
 | `study.metrics` | Works out a day's metrics from its journal alone |
 | `study.stats` | Intervals from resampling days, and the decision rule |
@@ -45,6 +48,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.credit_study` | Runs the tests of what credit buys |
 | `study.collateral` | One day with bonds to pledge, what was set aside, and what the lender could lose |
 | `study.collateral_study` | Runs the tests of how fast collateral can move |
+| `study.securities` | Draws days of bond trades and runs one day one way |
+| `study.securities_study` | Runs the tests of settling bond trades one by one or together |
 | `study.demo` | Runs one day of each kind and compares it with the saved test |
 | `study.chart` | Draws the chart in the README from the saved results |
 
@@ -123,6 +128,16 @@ of four places:
 
 Only bonds pledged back a loan, at their price less the haircut. The ledger refuses a central bank loan, or a request
 for bonds back, that would leave a loan without enough.
+
+Bond trades have a ledger of their own, which shares only the journal. A buyer and a seller of bonds worth 10 post:
+
+| Step | Buyer | Seller | Central bank | Depository |
+| --- | --- | --- | --- | --- |
+| Agreed | Dr bonds due in, Cr money owed | Dr money due in, Cr bonds owed | | |
+| Settled | Dr bonds, Cr money; Dr money owed, Cr bonds due in | Dr money, Cr bonds; Dr bonds owed, Cr money due in | Dr buyer's account, Cr seller's | Dr held for seller, Cr held for buyer |
+
+Any automatic loan or repayment is posted in the same record as the trades it is for. Nobody may end short of money or
+of any bond, and every loan must be backed by the borrower's bonds, less the haircut.
 
 At cutoff an unpaid payment posts nothing. Its release entries remain as the residual claim.
 
