@@ -26,12 +26,13 @@ from study.credit import (
     Cell,
     borrowing,
     certified_credit,
+    credit_for,
     credit_lab,
     least_credit,
     plan,
     run_cell,
 )
-from study.limits import MILLION, Flows, flows
+from study.limits import MILLION, Flows, flows, make
 from study.metrics import measure
 from study.stats import Interval
 
@@ -653,5 +654,43 @@ def test_the_whole_study_on_one_day_of_each_kind(tmp_path: Path) -> None:
     )
     assert credit_study.average_loan(whole, 37_200) == f"{100 * used / 37_200:.2f}%"
     assert run_cell(Cell("chaps", 1, 13000, DESCRIBE))["simulated"] > 1000
+
+    # The three tests and the cost, worked out again from the saved rows.
+    def total(what: credit_study.What, name: str) -> float:
+        return sum(float(r[name]) for r in found[what].values())
+
+    none, modest = (RULE, 0.0, "", 0, 1), (RULE, 0.25, "central bank", 0, 1)
+    solver, large = ("NEXUS", 0.25, "central bank", 0, 1), (RULE, 1.0, "central bank", 0, 1)
+    lines = text.splitlines()
+    tests = [x.split(" | ")[1] for x in lines if x.startswith(("| 1. ", "| 2. ", "| 3. "))]
+    wanted = [1 - total(modest, "delay") / total(none, "delay"),
+              1 - total(solver, "delay") / total(modest, "delay"),
+              1 - total(large, "least") / total(large, "in_use")]  # fmt: skip
+    assert [t.split("%")[0] for t in tests] == [f"{100 * w:+.1f}" for w in wanted]
+    cost = total(large, "in_use") / 3600 * 1.56 / 10_000 / 1e6
+    assert f"£{cost:.2f}m |" in next(x for x in text.splitlines() if x.startswith("| 100% | "))
     with pytest.raises(ValueError, match="twice"):
         credit_study.by_arm([*rows, rows[0]])
+
+
+def test_a_bank_can_lend_what_arrives_after_it_has_borrowed() -> None:
+    """E lends A 1 and C 2, and has nothing left. D's 3 then comes from A, which has just been paid
+    2, and B, which has just been paid 1.
+    """
+    owed = [debt("p", 0, 1, 1), debt("q", 2, 0, 2), debt("r", 3, 1, 3)]
+    run = day((0, 0, 0, 0, 3), owed, (1, 0, 2, 3, 0), banks=True, policy=Idle(), times=(0,))
+    assert run.ledger.debts(0) == (Loan(4, 1),)
+    assert run.ledger.debts(2) == (Loan(4, 2),)
+    assert run.ledger.debts(3) == (Loan(0, 2), Loan(1, 1))
+
+
+def test_a_cell_sets_each_banks_own_limit_and_the_right_lender() -> None:
+    made = make("chaps", 1, 13000)
+    held = made.day.opening.reserves
+    assert len(set(held)) > 5
+    for source, banks in (("central bank", False), ("banks", True)):
+        credit = credit_for(
+            Cell("chaps", 1, 13000, RULE, 0.25, source, hours=2), made.day, made.cutoff
+        )
+        assert credit == Credit(tuple(round(r / 4) for r in held), made.cutoff - 7200, banks)
+    assert credit_for(Cell("chaps", 1, 13000, RULE), made.day, made.cutoff) is None
