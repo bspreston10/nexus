@@ -1,0 +1,48 @@
+{
+ "source_sha256": "2986f8c3ce81a36f5847626c1f8dc4471bfc34461c6a4d43f890611f17f9f75143f058e52f2658c687587843f931208858f827c8e01cdea8317a9a8f1ab9b15fa47fae5beb44a45a9a73e2a9301b9da912fb6354312dc129cf3b03216a25012aeb6709fea6d20dfde1994795f857493dc7870551525b0a060c9dd85ec37903fead78f6dc8eac9b73e73be77a87af48bc1712b0d9ba48c51a48d9f6e032fdb089",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "plan": {
+  "rule": "Swap, best-placed receiver",
+  "limits": [
+   0.1,
+   0.25,
+   0.5,
+   1.0,
+   2.0
+  ],
+  "modest": 0.25,
+  "large": 1.0,
+  "split": 100,
+  "last_loan_hours": 1,
+  "other_hours": [
+   0,
+   2,
+   3
+  ],
+  "hourly_basis_points": [
+   0.1,
+   1.56
+  ],
+  "development": {
+   "seed": 1,
+   "first_day": 13000,
+   "days": 20
+  },
+  "test": {
+   "first_day": 14000,
+   "chaps": 400,
+   "simple": 50
+  }
+ },
+ "outputs": {
+  "days.csv": "e3148d1ac546c3d3aa5892814a00cddd7e96ae44dbd5e978392514f631cb1d2e",
+  "checks.csv": "c2368f3c36fd73b54c6f6fc548168fe2a7aad464be4c01af03d07044f9a5a22a"
+ }
+}
