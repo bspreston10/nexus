@@ -1,8 +1,8 @@
 # Status
 
-**Phase 11, on intraday credit, is finished and awaits the owner's sign-off** ([plan](PLAN_CREDIT.md)). Phases 1 to 5
-and 7 to 10 are signed off, and Phase 6 is accepted as inconclusive. The owner signed off Phase 10
-([plan](PLAN_WHAT_LIMITS.md)) and approved the Phase 11 plan on 28 December 2026 (UTC). No later phase is approved.
+**All eleven phases are finished. Phases 1 to 5 and 7 to 11 are signed off, and Phase 6 is accepted as inconclusive.**
+The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), on 28 December 2026 (UTC), with its third test
+recorded as inconclusive. No later phase is approved.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
