@@ -79,13 +79,13 @@ The code is in `src/`: `gaia` is the simulator, `nexus` the policies, and `study
 
 ## Run the checks
 
-Every test, in about 12 minutes:
+Every test, in about 15 minutes:
 
 ```bash
 uv run pytest
 ```
 
-Only the quick ones, in about four minutes:
+Only the quick ones, in about six minutes:
 
 ```bash
 uv run pytest -m "not gate"

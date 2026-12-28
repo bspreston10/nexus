@@ -1,12 +1,33 @@
 # Status
 
-**All nine phases are finished. Phases 1 to 5 and 7 to 9 are signed off, and Phase 6 is accepted as
-inconclusive.** The owner signed off Phase 9, on days built from published CHAPS figures
+**Phase 10 is finished and awaits the owner's sign-off. Of the nine before it, Phases 1 to 5 and 7 to 9 are signed
+off, and Phase 6 is accepted as inconclusive.** The owner signed off Phase 9, on days built from published CHAPS figures
 ([plan](PLAN_REAL_DATA.md)), on 27 December 2026 (UTC).
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
 phase. [RESULTS.md](RESULTS.md) remains the full record.
+
+## Phase 10
+
+What limits settlement, and what removes NEXUS's gain? [On CHAPS-like days](RESULTS.md#what-limits-settlement-then)
+NEXUS makes no material difference, at 0.2% (0.0 to 0.3). Splitting payments over £100m cuts delay by 14.2% (13.2 to
+15.3). The gain goes away mainly because banks' payments in and out nearly balance
+([plan](PLAN_WHAT_LIMITS.md)).
+
+| Gate 10 condition | Met? | Evidence |
+| --- | --- | --- |
+| The days are right | Yes | On the [200 test days](../results/limits/summary.md), 48.2%, 26.5% and 11.9% of value is in payments over £100m, £250m and £500m, each within 5 points of the real shares. On [development days](../results/limits-development/summary.md) Phase 9's other checks pass, apart from the two the plan expected to fail. Mixed days agree with the original generators at both ends: 15.0% against 15.5%, and 0.1% against 0.2% |
+| The limit is right | Yes | `tests/test_limits.py`: hand-worked cases, every schedule listed on small random days, and a second solver. Every limit reported carries a proof, checked by separate code (D-52) |
+| Splitting is right | Yes | The same file: pieces add up, keep their bank, time and total, and a very high threshold changes nothing |
+| The shares are right | Yes | The same file: they add up to the whole difference and match made-up cases |
+| Earlier phases are undisturbed | Yes | All 315 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 82 of Phase 6's 8,200, 82 of Phase 7's 51,400, 46 of Phase 8's 15,400 and 48 of Phase 9's 4,260 were repeated and matched |
+| The finding is reproducible and reported | Yes | `python -m study.limits_study verify-limits` and `verify-mix` repeated everything from scratch. All 7,660 and 7,525 rows matched, and the 3,975 describing the days. Reported in RESULTS.md and the README |
+
+Forty-four faults planted in copies of the new code are each caught, six of them only after tests were strengthened.
+The cuts, bank tails, shares of the gap, extra reserves, feature shares and the map's averages were also recomputed
+from the saved rows by separate code with other random draws, and agreed. The long runs took about 22 hours, against
+the 14 first allowed (D-57).
 
 ## Phase 9
 
@@ -91,5 +112,3 @@ separate code with other random draws, and agreed.
 **V1's Gate 4.** All 2,000 days were repeated from the manifest with V1's own code, at commit
 `22dc972`, and all 10,000 rows matched. With newer code, `verify` warns that the source has changed
 and still compares every value.
-
-**Next:** a [plan for Phase 10](PLAN_WHAT_LIMITS.md) was put to the owner. It was approved on 27 December 2026. All four parts have run; the repeat runs, the remaining checks and the write-up are still to come.

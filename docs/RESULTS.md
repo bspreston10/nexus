@@ -469,8 +469,6 @@ wide.
 - **Two of Phase 9's checks on the days fail, as the plan expected:** payments of £1m or less are 91% of all payments,
   just under the accepted 92%, and the average wait is about 8 minutes, not 27.
 
-**The repeat run is not finished yet,** so these figures are provisional.
-
 Tables: [test](../results/limits/summary.md), [mixtures and map](../results/limits-mix/summary.md),
 [development](../results/limits-development/summary.md).
 
@@ -520,6 +518,17 @@ uv run python -m study.reaction_study verify
 
 ```bash
 uv run python -m study.reaction_retest verify
+```
+
+The test of what limits settlement was repeated in full as well. All 7,660 rows of the first part matched, and all 7,525
+of the mixtures and map. They take about two hours and nine. Run one after the other:
+
+```bash
+uv run python -m study.limits_study verify-limits
+```
+
+```bash
+uv run python -m study.limits_study verify-mix
 ```
 
 The test of holding payments back was repeated in full as well, and all 15,400 rows matched. This takes

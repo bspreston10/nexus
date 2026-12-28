@@ -138,4 +138,4 @@ Made while the test was running:
 
 | ID | Decision | Why |
 | --- | --- | --- |
-| D-57 | The limit on running time rises from 14 hours to 20, with the owner's approval on 27 December 2026 | The mixtures take about seven hours, not the three or four expected. The extra time is only for repeating every row; no setting changed. Later that day the owner allowed the repeats to pass 20 hours if they need to |
+| D-57 | The limit on running time rises from 14 hours to 20, with the owner's approval on 27 December 2026 | The mixtures take about seven hours, not the three or four expected. The extra time is only for repeating every row; no setting changed. Later that day the owner allowed the repeats to pass 20 hours if they need to. All the long runs together took about 22 hours |
