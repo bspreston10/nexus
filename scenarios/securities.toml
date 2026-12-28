@@ -1,0 +1,55 @@
+# Settling bond trades. Plan: docs/PLAN_SECURITIES.md. Money and bonds are in £1,000.
+
+[market]
+# UK Debt Management Office, 52 weeks to 25 September 2026: £21.3bn a day with customers, and £29.7bn
+# with professionals. Trades between dealers are reported by both, so half of that is counted.
+customer_value = 21_300_000
+dealer_value = 14_800_000
+# Its shares of turnover by maturity band, October 2025 to September 2026: under 1 year, 1 to 3, 3 to 5,
+# 5 to 7, 7 to 10, 10 to 15 and over 15 years, then index-linked.
+bands = [2.33, 8.14, 15.46, 8.00, 15.05, 24.64, 13.70, 12.68]
+dealers = 19                # Bank of England Working Paper 991, 2016
+dealer_slope = 0.6          # gives a concentration index of 725. The published average is 739
+# Bank of England Working Paper 1,019, Table 4, before the 2022 crisis: daily turnover in £bn, average
+# trade in £1,000 and share of firms, for pension funds and their managers, hedge funds, asset managers and others.
+turnover = [3.35, 5.13, 2.58, 1.00]
+mean_trade = [5_010, 16_450, 2_540, 3_420]
+clients = [42, 27, 65, 34]  # 168 in all (Working Paper 991), split as in Working Paper 1,019
+# The rest are assumptions.
+dealer_mean_trade = 8_000
+log_sd = 1.5                # spread of trade sizes within a kind of client
+largest = 1_000_000         # £1bn. Without a limit some trades would be larger than any dealer could settle
+bonds_per_band = 8
+bond_slope = 0.8            # how trading is spread over the bonds of a band
+client_slope = 0.5          # and over the clients of a kind
+lean = 0.35                 # how far clients lean to one side in a bond on a day
+last_trade = 32_400         # seconds. Trades are agreed evenly from the opening
+cutoff = 36_000
+cover_piece = 25_000        # the most in one trade that covers a dealer's position
+
+[settings]
+own_money = 0.10            # of a dealer's share of a day's trading
+own_bonds = 0.20
+haircut = 350               # basis points, as in Phase 12
+cover = 3600                # seconds between trades that cover dealers' positions
+
+[study]
+often = 120                 # seconds between batches, in tests 1 and 2
+choice = 600                # in test 3
+seldom = 3600
+scarce = [0.333333, 3.0]    # dealers' own money and bonds, multiplied by each of these
+covers = [7200, 0]          # 0 means that they never cover
+larger = 5_000_000          # £5bn, for the largest trade
+late_share = 0.02           # of the value that clients sell. TARGET Services Annual Report 2025
+late_by = 7200              # seconds
+
+[development]  # never used in a result
+seed = 1
+first_day = 16000
+days = 20
+few_days = 10               # the first of them, for the variations
+
+[test]  # new days, with the base case's seed. Fixed before any of them was run
+first_day = 17000
+days = 400
+few_days = 100

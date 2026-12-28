@@ -166,3 +166,19 @@ run.
 | D-66 | Bonds carry a haircut of 3.5%, the Bank of England's for UK government bonds of 5 to 10 years | One published figure. It scales every arrangement alike |
 | D-67 | Nine limits with everything pledged at the start, not the plan's five | Test 1 reads between them along straight lines, which overstates the saving a little. Closer limits reduce that |
 | D-68 | The test uses 400 CHAPS-like days, with the bars unchanged | As planned. On 20 [development days](../results/collateral-development/summary.md) the last step was worth 7.1% (6.0 to 8.8), close to its 5% bar |
+
+## Made during Phase 13
+
+The owner approved [the plan](PLAN_SECURITIES.md) on 28 December 2026. All of these were committed before any test day was
+run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-69 | Bond trades have a ledger of their own, which shares only the journal with the payment ledger | Earlier phases cannot be disturbed, and a trade is not a payment |
+| D-70 | A trade's bonds, its money and any loan for it are posted in one record | Delivery versus payment then holds by construction, and the journal shows it |
+| D-71 | Participants hold money at the central bank directly, not through settlement banks | Simpler. It leaves out any offsetting inside a settlement bank |
+| D-72 | Dealers cover each hour's position with trades of at most £25m | An assumption the plan left open. Without covering, half of the value never settles whatever the method, so it is varied |
+| D-73 | The Debt Management Office's figure for trades with professionals is halved | Both dealers report a trade between them |
+| D-74 | No trade is larger than £1bn. A variation allows £5bn | Without any limit a few trades would be larger than any dealer could settle. On 10 development days the higher limit changed no finding |
+| D-75 | Clients can always pay and deliver, whatever the order of settlement | In the planning trial some could not, which is why offsetting still seemed worth 6% with credit. On [development days](../results/securities-development/summary.md) it is worth nothing |
+| D-76 | Variations run on 100 of the 400 days | They are described and not tested |

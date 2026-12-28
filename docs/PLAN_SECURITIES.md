@@ -1,6 +1,7 @@
 # Plan: what does settling bond trades at once cost, and what makes up for it?
 
-**Proposed as Phase 13. Not yet approved, and nothing is built.** Metrics are defined in [SPEC.md](SPEC.md). Three terms
+**Approved by the owner on 28 December 2026 as Phase 13, with the recommended choices.** Choices made along the way
+are D-69 and later in [DECISIONS.md](DECISIONS.md). Metrics are defined in [SPEC.md](SPEC.md). Three terms
 matter here. **Delivery versus payment** means that bonds and money change hands together or not at all. **Settling
 together** means that a group of trades is settled as one batch, so that what a bank buys can pay for what it sells.
 **Automatic credit** means that the central bank lends a buyer the money at once, backed by the very bonds being bought.
@@ -142,9 +143,11 @@ more than 2 points.
 
 Faults are planted in copies of the new code, and the tests must catch each one, or the miss is shown to be harmless.
 
-## Choices for the owner
+## Choices the owner approved
 
-| Choice | Recommended | Alternative |
+The owner approved the recommended choice in each row.
+
+| Choice | Approved | Alternative |
 | --- | --- | --- |
 | 1. Scope | This narrower question, with one kind of security | Everything in the directive's list, much of which needs data I could not find |
 | 2. Tokenization and ledger technology | No separate switch. Report what speed, joint delivery and offsetting are worth, whatever provides them | Model a technology's own costs, which would be guesses |

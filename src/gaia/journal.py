@@ -49,6 +49,7 @@ class Kind(StrEnum):
     PLEDGE = "pledge"
     TAKE_BACK = "take_back"
     DELIVERY = "delivery"
+    TRADE = "trade"
 
 
 class Status(StrEnum):
