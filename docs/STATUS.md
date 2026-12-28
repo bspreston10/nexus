@@ -1,13 +1,32 @@
 # Status
 
-**All eleven phases are finished. Phases 1 to 5 and 7 to 11 are signed off, and Phase 6 is accepted as inconclusive.**
+**Phase 12, on how fast collateral can move, has its results, but its full repeat is still running.** Phases 1 to 5 and 7 to 11 are signed off, and Phase 6 is accepted as inconclusive.
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), on 28 December 2026 (UTC), with its third test
 recorded as inconclusive. The owner approved a [plan for Phase 12](PLAN_COLLATERAL.md), on how fast collateral can
-move, on the same day. It is being built.
+move, on the same day. No later phase is approved.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
-phase. It does not yet cover Phases 10 and 11. [RESULTS.md](RESULTS.md) remains the full record.
+phase. It does not yet cover Phases 10 to 12. [RESULTS.md](RESULTS.md) remains the full record.
+
+## Phase 12
+
+How much less collateral do banks need if they pledge it only when needed, and how fast must it move?
+[On CHAPS-like days](RESULTS.md#does-it-matter-how-fast-collateral-can-move) they set aside 61.2% less at their peaks (59.0 to
+63.2) for the same delay, even if it takes an hour to arrive. Moving it at once cuts delay by 18.8% against an hour and
+7.3% against ten minutes.
+
+| Gate 12 condition | Met? | Evidence |
+| --- | --- | --- |
+| The accounts are right | Yes | `tests/test_collateral.py`: hand-worked days, and random days on which every entity balances at every step, every central bank loan is backed and no bond is in two places. Balances rebuild from the journal. Gate 1 now also attacks bonds, in 10,000 more random sequences checked against a separate model |
+| Collateral off changes nothing | Yes | All 427 tests pass, Gates 1 to 3 included. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 41 of Phase 6's 8,200, 41 of Phase 7's 51,400, 23 of Phase 8's 15,400, 25 of Phase 9's, 73 and 79 from the two parts of Phase 10 and 92 of Phase 11's 8,300 were repeated and matched |
+| Pledging is right | Yes | `tests/test_collateral.py`: a separate, simpler program gives the same payments, pledges and debts on 800 random days. With no wait, or everything pledged at the start, days match Phase 11's credit exactly |
+| The risk measure is right | Yes | The same file: hand-worked cases. A separate calculation from the saved form of the journal agreed on 12 days, the six largest losses included |
+| The finding is reproducible and reported | Not yet | `python -m study.collateral_study verify` is running. Reported in RESULTS.md and the README |
+
+Fifty-five faults were planted in copies of the new code. The tests catch 54, four of them only after tests were
+strengthened. The last changed nothing, so the code was simplified. The savings, cuts, bank tails and
+losses were also recomputed from the saved rows by separate code with other random draws, and agreed.
 
 ## Phase 11
 

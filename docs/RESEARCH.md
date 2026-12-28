@@ -30,6 +30,16 @@ Read on 28 December 2026, for [Phase 11](PLAN_CREDIT.md). Page numbers are those
 | [Ball and others, 2011](https://www.bankofengland.co.uk/-/media/boe/files/financial-stability-paper/2011/intraday-liquidity-risk-and-regulation), pp. 7, 21 | UK intraday credit needs eligible collateral. A bank short of cash late in the day may be unable to repay |
 | [Bank of England Settlement Accounts, 2021](https://www.bankofengland.co.uk/-/media/boe/files/payments/boesettlementaccounts), p. 13 | CHAPS settlement banks must be able to obtain intraday liquidity on demand |
 
+Also read on 28 December 2026, for [Phase 12](PLAN_COLLATERAL.md), whose list of sources has the full details:
+
+| Source | Finding used here |
+| --- | --- |
+| [Becher and others, 2008](https://www.newyorkfed.org/medialibrary/media/research/epr/08v14n2/0809becher.pdf), pp. 4–5 | CHAPS banks typically posted collateral at the start of the day, and used about a third of it at most. Posting for part of a day was probably no cheaper |
+| [Bank of England service description, 2018](https://www.bankofengland.co.uk/-/media/boe/files/payments/rtgs-and-chaps-service-description), pp. 11, 29 | Banks can change what they pledge during the day. In 2017 the Bank lent £18.7bn a day on average for CHAPS |
+| [Bank of England workshop, 2018](https://www.bankofengland.co.uk/-/media/boe/files/minutes/2018/global-liquidity-management-workshop-29-january-2018.pdf), p. 2 | Banks thought it could be useful to raise CHAPS money on demand from securities held elsewhere |
+| [Bank of England haircuts, 2026](https://www.bankofengland.co.uk/-/media/boe/files/markets/eligible-collateral/summary-tables-of-haircuts-for-bank-lending-operations) and [eligible collateral](https://www.bankofengland.co.uk/markets/eligible-collateral) | 3.5% for UK government bonds of 5 to 10 years with coupons. Only the top grade of securities backs loans within the day |
+| [Pinter and others, 2024](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2024/fire-sales-of-safe-assets), abstract | Forced sales cut UK government bond prices by about 10% in autumn 2022, roughly half of the total fall |
+
 Bech and Soramäki's own paper could not be opened. Its result is cited through Galbiati and
 Soramäki, and proved separately below.
 

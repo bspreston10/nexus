@@ -1,0 +1,68 @@
+{
+ "source_sha256": "dd8011fa2a05e7e87d480eaa6fb037b5188aa9dc5415f8b64a7e77cf22e5fce543f058e52f2658c687587843f931208858f827c8e01cdea8317a9a8f1ab9b15fa47fae5beb44a45a9a73e2a9301b9da912fb6354312dc129cf3b03216a25012aeb6709fea6d20dfde1994795f857493dc7870551525b0a060c9dd85ec37903fead78f6dc8eac9b73e73be77a87af48bc1712b0d9ba48c51a48d9f6e032fdb0891539fd0188398b34c10810f2312db7a91b739c95376ebfb5697b41369b578087",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "plan": {
+  "rule": "Swap, best-placed receiver",
+  "last_loan_hours": 1,
+  "limit": 1.0,
+  "low_limit": 0.25,
+  "start": 0.25,
+  "upfront": [
+   0.1,
+   0.2,
+   0.25,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.75,
+   1.0
+  ],
+  "waits": [
+   0,
+   2,
+   10,
+   30,
+   60,
+   120,
+   240
+  ],
+  "few_waits": [
+   0,
+   10,
+   60
+  ],
+  "haircut": 350,
+  "split": 100,
+  "price_falls": [
+   0.05,
+   0.1,
+   0.2
+  ],
+  "other_haircuts": [
+   350,
+   850
+  ],
+  "development": {
+   "seed": 1,
+   "first_day": 14500,
+   "days": 20
+  },
+  "test": {
+   "first_day": 15000,
+   "chaps": 400,
+   "simple": 50
+  }
+ },
+ "outputs": {
+  "days.csv": "0aa9d2a9f1287646f06f096fab958f0dd3784e382070fd05815ecd4be092d44e",
+  "checks.csv": "3182bb98a15532b5bf3e6a552e8599b14402c2b46a09ffccec912ea2f32274bf"
+ }
+}

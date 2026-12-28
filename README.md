@@ -55,6 +55,9 @@ results. The first run also downloads the packages.
 - **So does borrowing during the day, but loans go unpaid.** Letting banks borrow up to a quarter of their opening reserves
   cut delay by 15.2% (14.5 to 16.0), and NEXUS added nothing to that. On 284 of 400 days some loan was unpaid at the
   close. Whether cleverer planning of loans is worth building came out inconclusive.
+- **Those loans need far less backing if banks pledge collateral only when needed.** Even if it takes an hour to arrive,
+  banks set aside 61% less at their peaks (59 to 63) for the same delay. Moving it at once rather than in ten minutes
+  cut delay by a further 7.3%. The transfer times are assumptions.
 
 [RESULTS.md](docs/RESULTS.md) has the full findings, costs and limits.
 

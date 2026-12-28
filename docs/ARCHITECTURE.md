@@ -20,6 +20,7 @@ economy ──▶ engine ──snapshot──▶ policy
 | `gaia.engine` | Runs events in a fixed order and calls the policy |
 | `gaia.ledger` | Checks requests and posts them, or rejects them without effect |
 | `gaia.credit` | When banks borrow and repay, if credit is switched on. The ledger enforces the limits |
+| `gaia.collateral` | Bonds that back central bank loans: what each bank has, the haircut and how long they take to move |
 | `gaia.journal` | Double-entry records, legal status changes, saving, loading and rebuilding |
 | `gaia.audit` | Checks accumulated balances against each other and against unpaid payments |
 | `nexus.fifo` | FIFO. Proposes an ordered list |
@@ -42,6 +43,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.limits_study` | Runs the tests of what limits settlement, the mixtures and the map |
 | `study.credit` | One day with credit, what was borrowed, and the least credit that could do the same |
 | `study.credit_study` | Runs the tests of what credit buys |
+| `study.collateral` | One day with bonds to pledge, what was set aside, and what the lender could lose |
+| `study.collateral_study` | Runs the tests of how fast collateral can move |
 | `study.demo` | Runs one day of each kind and compares it with the saved test |
 | `study.chart` | Draws the chart in the README from the saved results |
 
@@ -107,6 +110,19 @@ If credit is switched on, a loan of 4 to Bank A posts these entries. Repayment r
 
 Only central bank loans change total reserves. A loan and the payment it is for are posted together or not at all. A loan
 unpaid at cutoff stays on the books.
+
+If loans must be backed, each bank also starts with bonds, paid for by long-term funding. They stay on its books, at one
+of four places:
+
+| Step | Bank A |
+| --- | --- |
+| Bonds sent to be pledged | Dr bonds sent, Cr bonds |
+| They arrive | Dr bonds pledged, Cr bonds sent |
+| Bonds asked for back | Dr bonds returning, Cr bonds pledged |
+| They arrive | Dr bonds, Cr bonds returning |
+
+Only bonds pledged back a loan, at their price less the haircut. The ledger refuses a central bank loan, or a request
+for bonds back, that would leave a loan without enough.
 
 At cutoff an unpaid payment posts nothing. Its release entries remain as the residual claim.
 

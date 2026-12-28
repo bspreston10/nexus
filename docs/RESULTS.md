@@ -26,6 +26,10 @@ NEXUS cut delay by 0.2% and splitting cut it by 14.2%. NEXUS's gain goes away
 [15.2%](#what-does-borrowing-during-the-day-buy) (14.5 to 16.0), and NEXUS added nothing to that. But some loans were
 often still unpaid at the close.
 
+**Backing those loans takes far less collateral if banks pledge it only when needed.** Even if it takes an hour to
+arrive, they set aside [61% less](#does-it-matter-how-fast-collateral-can-move) at their peaks for the same delay. Faster
+transfers also cut delay.
+
 All of these figures are for simulated banks. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
@@ -550,13 +554,95 @@ mostly moves their shortfall into the evening.
 - **Banks do not react.** Free credit could change when they send payments or how much they hold.
 - **Some credit may be counted already.** The reserves of CHAPS-like banks come from a published figure for all the
   intraday money they used, part of which was probably central bank credit.
-- **Backing for the loans is not modeled.** Real central bank credit needs collateral. The peak on loan was about 0.4% of
+- **Backing for the loans is not modeled here.** Real central bank credit needs collateral, which
+  [Phase 12](#does-it-matter-how-fast-collateral-can-move) adds. The peak on loan was about 0.4% of
   value at the 25% limit and 1.0% at 100%.
 - **One simple way of borrowing was tested.** Test 3 limits what better ones could save, at the 100% limit only.
 - **The test used 400 days, not the plan's 200.** I raised it before any test day ran, because practice days put test 3
   close to its bar (D-61).
 
 Tables: [test](../results/credit/summary.md), [development](../results/credit-development/summary.md).
+
+## Does it matter how fast collateral can move?
+
+Phase 11 assumed that every loan was backed. This test asked what the backing takes, and followed
+[a plan](PLAN_COLLATERAL.md) approved beforehand, on 400 new CHAPS-like days with three tests fixed in advance. Banks back
+central bank loans with government bonds, worth 3.5% less than their price for this purpose (the haircut). A bank may
+owe up to 100% of its opening reserves. Bonds are "set aside" from when they are sent until they are back.
+
+**The answers**
+
+| Test | Result (98.3% interval) | Finding |
+| --- | --- | --- |
+| 1. Bonds set aside at banks' peaks, if sent only when needed and an hour on the way, against pledging at the start for the same delay | 61.2% less (59.0 to 63.2) | Pledging when needed saves collateral materially |
+| 2. Moving bonds at once, against one hour | Delay cut by 18.8% (17.8 to 19.8) | Speed matters |
+| 3. Moving bonds at once, against ten minutes | Delay cut by 7.3% (6.8 to 7.8) | Being instant is worth something |
+
+- **For collateral, most of the gain comes from pledging when needed, not from speed.** The saving is 61% with a one-hour
+  transfer and 77% with an instant one.
+- **For delay, speed matters all the way down.** That instant transfer is what matters would have been contradicted if
+  test 3 had come within 5%. It was not.
+- **The last step is still small in time.** The average pound waits 4.4 minutes with instant transfers, 4.8 with ten-minute
+  ones and 5.4 with one-hour ones. So the step from ten minutes to none is worth about 20 seconds. Without credit it waits 7.7.
+- **The transfer times are assumptions.** I found no published figure for how long a real transfer takes. An hour stands
+  for conventional transfers, ten minutes for one central manager, and none for instant tokenized ones. The table lets
+  anyone read off their own figure. It says nothing about whether tokenized systems are that fast.
+
+### The value of each step in speed
+
+| Time for bonds to move | Cut in delay, against no credit | Less set aside at banks' peaks, for the same delay | Delay that instant transfer would cut |
+| --- | --- | --- | --- |
+| At once | 42.9% (41.6 to 44.1) | 76.8% (76.0 to 77.6) | |
+| 2 minutes | 41.5% | 75.6% | 2.3% (2.2 to 2.5) |
+| 10 minutes | 38.4% | 72.3% | 7.3% (6.9 to 7.7) |
+| 30 minutes | 34.0% | 66.9% | 13.4% (12.8 to 14.0) |
+| 1 hour | 29.6% (28.6 to 30.7) | 61.2% (59.4 to 62.9) | 18.8% (18.0 to 19.6) |
+| 2 hours | 22.8% | 49.4% | 26.0% (24.9 to 27.0) |
+| 4 hours | 13.0% | 19.5% (13.9 to 24.9) | 34.3% (33.1 to 35.5) |
+
+- **In pounds,** banks set aside £5.4bn at their peaks with instant transfers, against £23.1bn if they pledge for the full
+  limit at the start. Both give the same delay.
+- **Pledging some at the start makes up for part of the wait.** With a quarter pledged at the start, a one-hour transfer
+  cuts delay by 33.5%, not 29.6%, but peaks rise to £8.8bn.
+- **Taking bonds back early backfires unless they move at once.** With a one-hour transfer it brings the cut in delay down
+  from 29.6% to 15.9%, because banks soon need the bonds again.
+- **At a 25% limit speed matters less.** The cut is 15.9% with instant transfers, 13.3% with ten minutes and 10.3% with an
+  hour.
+- **Splitting payments over £100m still helps,** and by more when bonds are slow. It takes the cut with a one-hour transfer
+  from 29.6% to 42.5%, about what instant transfers achieve without splitting.
+
+### The lender's risk
+
+What the central bank would lose if the bank worst for it failed at the close and its bonds then sold for less,
+averaged over all days:
+
+| How bonds are pledged, limit 100% | Prices fall 5% | 10% | 20% |
+| --- | --- | --- | --- |
+| All at the start | £0m | £3m | £21m |
+| When needed, at once, kept until the close | £0m | £3m | £22m |
+| When needed, in an hour, kept until the close | £0m | £2m | £17m |
+| When needed, at once, taken back when not needed | £10m | £42m | £106m |
+
+**Pledging when needed does not raise this risk if the bonds stay until the close.** Taking them back early does, because
+no spare bonds are left to cover a fall in prices. The averages hide bad days: with everything pledged at the start, the
+worst day's loss in a 20% fall was £565m. As in Phase 11, about 0.3% of value was still on loan at the close.
+
+### Simple days
+
+On 50 simple days a limit of 100% cut delay by 18.9% with instant transfers, 17.8% with ten minutes and 16.0% with an hour.
+
+### Limits of this test
+
+- **The saving may be worth little in pounds.** One [study of CHAPS](RESEARCH.md) says that pledging for part of a day was
+  probably no cheaper than for all of it. What freed bonds are worth depends on their other uses, which are not modeled.
+- **A bank that planned ahead would need less speed.** One that knew its needs an hour early could do as well with a slow
+  transfer. So the value of speed here is also a guide to the value of forecasting.
+- **Only one kind of asset and one use.** The Bank of England accepts only its top grade of securities for loans within
+  the day, so there was nothing for a cleverer allocation to choose.
+- **Test 1 reads between nine limits along straight lines,** which overstates the saving slightly.
+- **Banks do not react,** and prices do not move during the day.
+
+Tables: [test](../results/collateral/summary.md), [development](../results/collateral-development/summary.md).
 
 ## Limits
 
@@ -622,6 +708,12 @@ an hour:
 
 ```bash
 uv run python -m study.credit_study verify
+```
+
+The test of collateral is being repeated. This takes about 40 minutes:
+
+```bash
+uv run python -m study.collateral_study verify
 ```
 
 The test of holding payments back was repeated in full as well, and all 15,400 rows matched. This takes
