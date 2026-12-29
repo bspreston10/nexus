@@ -182,3 +182,18 @@ run.
 | D-74 | No trade is larger than £1bn. A variation allows £5bn | Without any limit a few trades would be larger than any dealer could settle. On 10 development days the higher limit changed no finding |
 | D-75 | Clients can always pay and deliver, whatever the order of settlement | In the planning trial some could not, which is why offsetting still seemed worth 6% with credit. On [development days](../results/securities-development/summary.md) it is worth nothing |
 | D-76 | Variations run on 100 of the 400 days | They are described and not tested |
+
+## Made during Phase 17
+
+The owner approved [the plan](PLAN_CONTAGION.md) on 29 December 2026. All of these were committed before any test day was
+run.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| D-77 | A loan that is above the limit after credit stops or a haircut rises stands, but may not grow. What is repaid cannot be borrowed again while credit is off | One rule covers both shocks, and changes nothing on days without one |
+| D-78 | When someone fails, its unsettled trades are cancelled and leave nothing on the books. Its money, bonds and loan stay where they are | The ledger records what moved. What others lose by replacing a trade depends on later prices, so the study works it out |
+| D-79 | After a failure nobody trades with the failed dealer. The others cover their positions each hour as if the lost trades had settled | The harsher case that the plan chose. Replacing the lost trades is a variation |
+| D-80 | Replacements are with clients, who can always pay and deliver, and come at least a second after the failure | As in D-75, so that damage never comes from clients left short |
+| D-81 | Trades that others had sold to a failed dealer are netted within a bond and not between bonds | It overstates losses slightly. Whether bonds may be netted depends on contracts |
+| D-82 | Test 1 measures only waiting after the shock, over all trades that are not cancelled | Everything before the shock is the same as without it |
+| D-83 | Variations run on 100 of the 400 days | They are described and not tested |

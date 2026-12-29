@@ -1,0 +1,133 @@
+{
+ "source_sha256": "00a90bc0e9011ed9540aeb2eb6e38c8e571194f518671ebc3ad423e0df5026eedbedda1bc4e39c70de07d39f4c1a7529f198d065c3368e9d46d27de739168a2ab0d3f54dde01c04e8729d876cdffe9799e3f9526ca0db4e24594780bbf109487",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ortools": "9.14.6206"
+ },
+ "plan": {
+  "settings": {
+   "earliest": 3600,
+   "latest": 28800,
+   "often": 120,
+   "seldom": 3600,
+   "last": 36000
+  },
+  "variations": {
+   "outages": [
+    1800,
+    3600,
+    7200
+   ],
+   "haircuts": [
+    2000,
+    5000
+   ],
+   "replace_after": [
+    0,
+    3600
+   ],
+   "scarce": [
+    0.333333,
+    3.0
+   ],
+   "falls": [
+    2,
+    5,
+    10
+   ]
+  },
+  "development": {
+   "seed": 1,
+   "first_day": 18000,
+   "days": 20,
+   "few_days": 10
+  },
+  "market": {
+   "market": {
+    "customer_value": 21300000,
+    "dealer_value": 14800000,
+    "bands": [
+     2.33,
+     8.14,
+     15.46,
+     8.0,
+     15.05,
+     24.64,
+     13.7,
+     12.68
+    ],
+    "dealers": 19,
+    "dealer_slope": 0.6,
+    "turnover": [
+     3.35,
+     5.13,
+     2.58,
+     1.0
+    ],
+    "mean_trade": [
+     5010,
+     16450,
+     2540,
+     3420
+    ],
+    "clients": [
+     42,
+     27,
+     65,
+     34
+    ],
+    "dealer_mean_trade": 8000,
+    "log_sd": 1.5,
+    "largest": 1000000,
+    "bonds_per_band": 8,
+    "bond_slope": 0.8,
+    "client_slope": 0.5,
+    "lean": 0.35,
+    "last_trade": 32400,
+    "cutoff": 36000,
+    "cover_piece": 25000
+   },
+   "settings": {
+    "own_money": 0.1,
+    "own_bonds": 0.2,
+    "haircut": 350,
+    "cover": 3600
+   },
+   "study": {
+    "often": 120,
+    "choice": 600,
+    "seldom": 3600,
+    "scarce": [
+     0.333333,
+     3.0
+    ],
+    "covers": [
+     7200,
+     0
+    ],
+    "larger": 5000000,
+    "late_share": 0.02,
+    "late_by": 7200
+   },
+   "development": {
+    "seed": 1,
+    "first_day": 16000,
+    "days": 20,
+    "few_days": 10
+   },
+   "test": {
+    "first_day": 17000,
+    "days": 400,
+    "few_days": 100
+   }
+  }
+ },
+ "outputs": {
+  "days.csv": "b9edd07ddb907184ee519dbb8d1897d7e403ef8e7a0746963d8ed2a49bddddfd",
+  "checks.csv": "020576beb95bb8143d5165fc40277f5662a99ea087ad4ac57aa9b42bac72a648"
+ }
+}

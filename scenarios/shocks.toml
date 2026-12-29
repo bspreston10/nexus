@@ -19,3 +19,8 @@ seed = 1
 first_day = 18000
 days = 20
 few_days = 10                   # the first of them, for the variations
+
+[test]  # new days, with the base case's seed. Fixed before any of them was run
+first_day = 20000
+days = 400
+few_days = 100
