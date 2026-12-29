@@ -34,6 +34,10 @@ transfers also cut delay.
 [86.6%](#what-does-settling-bond-trades-one-by-one-cost) (86.1 to 87.1). With automatic credit there was nothing left to gain, and NEXUS
 added nothing in either case.
 
+**If that credit stops, settling one by one breaks down, and frequent batches do not.** They cut the delay that follows by
+[79.4%](#when-something-breaks-does-fast-settlement-contain-it) (78.0 to 80.5). Settling through the day also contains the failure of
+the largest dealer: 0.1% of the value between the others goes unsettled as a result.
+
 All of these figures are for simulated banks and dealers. They do not predict savings in CHAPS or any real system.
 
 Every figure below comes from [`results/evaluation/summary.md`](../results/evaluation/summary.md)
@@ -666,7 +670,8 @@ market comes from published figures. Bonds and money change hands together or no
 In test 1, delay at the worst-served tenth of dealers also fell, by 47.7 points (46.3 to 49.0).
 
 - **Settling one by one needs either offsetting or credit, and does badly with neither.** Without both, 18.8% of value is
-  still unsettled at the close. With either, almost everything settles.
+  still unsettled at the close. With either, almost everything settles. This holds only [while the credit
+  lasts](#when-something-breaks-does-fast-settlement-contain-it).
 - **The two do the same job.** Settling together alone gets 99.2% of what both achieve. Credit alone gets 100.4%, a little
   more than both, because nothing waits for the next batch.
 - **Automatic credit** means that the central bank lends a buyer what it is short of, backed by all its bonds, including
@@ -731,13 +736,108 @@ The same three comparisons on 100 of the days, described and not tested, with 95
   and how positions are covered are assumptions.
 - **The planning trial suggested that offsetting was still worth 6% with credit.** Some clients in it could not always pay
   or deliver, which was a mistake. The study removes that (D-75), and the 6% goes with it.
-- **Nobody defaults and prices do not move.** So the value of safety is not measured in pounds.
+- **Nobody defaults and prices do not move.** So the value of safety is not measured in pounds. The [next
+  test](#when-something-breaks-does-fast-settlement-contain-it) adds failures and lost credit.
 - **Automatic credit is free and has no limit but the bonds behind it.** Real systems set limits and may charge.
 - **Only one kind of security,** and everyone holds money directly at the central bank.
 - **This says nothing about tokenized systems as such.** It measures speed, joint delivery and offsetting, whatever
   provides them. Existing systems, such as Europe's, already optimize batches and offer automatic credit.
 
 Tables: [test](../results/securities/summary.md), [development](../results/securities-development/summary.md).
+
+## When something breaks, does fast settlement contain it?
+
+The test above covers days when nothing goes wrong. This one runs the same kind of day, stops the credit, fails the largest
+dealer, or both, at a random time between one and eight hours after the opening. It followed [a plan](PLAN_CONTAGION.md)
+approved beforehand, on 400 new days with three tests fixed in advance. **Knock-on damage** is the extra share of value that
+goes unsettled between the others, against the same day with nothing wrong. The failed dealer's own trades do not count.
+
+**The answers**
+
+| Test | Result (98.3% interval) | Finding |
+| --- | --- | --- |
+| 1. Credit stops: cut in delay after it, together every 2 minutes against one by one | 79.4% (78.0 to 80.5) | Settling one by one is fragile |
+| 2. The largest dealer fails: knock-on damage, together every 2 minutes with credit | 0.10% of value (0.08 to 0.12) | The failure is contained |
+| 3. Both at once: knock-on damage, one by one less once at the end of the day | 5.86 points more (4.76 to 6.90) | The fastest way is the more dangerous |
+
+- **"Either offsetting or credit is enough" holds only while the credit lasts.** That was the finding of the
+  [test above](#what-does-settling-bond-trades-one-by-one-cost). If credit stops for the rest of the day, 8.2% of value goes
+  unsettled one by one, and none in batches. The average pound waits 36 minutes after the shock, against 7.
+- **Settling through the day contains a dealer's failure.** Trades worth £0.2bn are open with the failed dealer when it
+  goes, against £6.7bn if everything settles at the end of the day.
+- **One by one was worse than the end of the day on 311 of the 400 days** when both happened. The third finding depends on
+  the setting, though, and [can reverse](#the-third-finding-depends-on-the-setting).
+- **Batches every 2 minutes did well in every case tried.** Knock-on damage stayed below 1% of value on average, even
+  with both shocks at once.
+
+### Every way of settling, when things go wrong
+
+| How trades settle | Unsettled if credit stops | Knock-on damage, largest dealer fails | Both at once | Open with the failed dealer |
+| --- | --- | --- | --- | --- |
+| One by one, with credit | 8.22% | 0.10% | 9.07% | £0.21bn |
+| Together, every 2 minutes, with credit | 0.00% | 0.10% | 0.18% | £0.22bn |
+| Together, every hour, with credit | 0.00% | 0.14% | 0.22% | £0.46bn |
+| Together, once at the end of the day, no credit | no credit to lose | 3.20% | 3.20% | £6.65bn |
+
+**A backup removes the damage.** On 100 days, settling one by one and switching to batches when credit stops left nothing
+unsettled. The wait after the shock was the same as with batches all day.
+
+### The third finding depends on the setting
+
+On 100 of the days, described and not tested, with 95% intervals. A positive figure means that one by one is worse:
+
+| Setting | Knock-on damage, both shocks: one by one | End of the day | Difference, points |
+| --- | --- | --- | --- |
+| Base case, all 400 days | 9.07% | 3.20% | 5.9 (5.0 to 6.7) |
+| A third of the dealers' own money and bonds | 33.31% | 53.37% | −20.1 (−26.7 to −13.4) |
+| Three times as much | 1.08% | 0.78% | 0.3 (−0.1 to 0.7) |
+| Lost trades replaced at once | 8.78% | 0.00% | 8.8 (7.6 to 9.9) |
+| A middle-sized dealer fails | 8.16% | 0.45% | 7.7 (6.6 to 8.8) |
+| The three largest dealers fail | 9.74% | 9.59% | 0.1 (−2.7 to 2.8) |
+
+- **When money and bonds are very short, the end of the day is far worse.** So the result does not show that slow
+  settlement is safe.
+- **The two fail for different reasons.** One by one suffers mostly from the lost credit. The end of the day suffers from the
+  lost trades, and only if nobody replaces them.
+
+### How long credit is gone, and what it costs
+
+| Setting, no dealer failing | Cut from settling together | Unsettled, one by one |
+| --- | --- | --- |
+| Credit back after half an hour | 1.8% (−0.2 to 4.7) | 0.03% |
+| After an hour | 9.2% (6.3 to 12.6) | 0.03% |
+| After two hours | 30.1% (25.8 to 34.3) | 0.04% |
+| Haircut raised to 20% | −0.6% (−2.6 to 2.4) | 0.03% |
+| Haircut raised to 50% | 20.5% (12.9 to 27.5) | 0.58% |
+| Haircut raised to 50%, a third of the money and bonds | 71.4% (68.1 to 74.1) | 6.62% |
+| Credit gone for the day, a third of the money and bonds | 92.3% (91.8 to 92.8) | 33.14% |
+| Credit gone for the day, three times as much | 38.9% (31.0 to 45.5) | 0.92% |
+
+Short outages delay trades but leave almost none unsettled. In the plan's trial a 50% haircut did no harm in the base case. On
+these days it did some.
+
+### What the others could lose
+
+If bond prices then fell 10%, the others would lose £10m on average with batches every 2 minutes, and £322m at the end of the
+day. The worst days cost £117m and £696m. This is on bonds they had sold to the failed dealer and must now sell for less.
+
+**The central bank lost nothing, but the tests hardly put it at risk.** In the base case the failed dealer never owed it
+anything at the moment of failure. In the variations it did on a few days, by up to £229m, and the bonds behind the loan
+covered it even with prices down 20%.
+
+### Limits of this test
+
+- **Everyone else carries on as planned.** Real dealers might hold back payments, refuse to trade or call in loans. That
+  probably makes the damage too small here.
+- **It covers one day.** There are no chains of bankruptcies and no forced sales, so "contained" means within the day's
+  settlement and nothing more.
+- **It says how bad the shocks are, not how likely.** Losing credit for most of a day is severe, though central banks'
+  systems have been down for eight to ten hours.
+- **The damage at the end of the day rests on lost trades not being replaced.** If they are, it disappears.
+- **The size of these effects is less reliable than their direction,** as in the test above. The amount of money and bonds
+  that dealers hold is an assumption, and it changes the third finding.
+
+Tables: [test](../results/shocks/summary.md), [development](../results/shocks-development/summary.md).
 
 ## Limits
 
@@ -816,6 +916,13 @@ The test of bond trades was repeated in full too. All 8,600 rows matched. This t
 
 ```bash
 uv run python -m study.securities_study verify
+```
+
+The full repeat of the test of failures and lost credit is still running, so its results are provisional. It covers
+13,200 rows and takes about an hour:
+
+```bash
+uv run python -m study.shocks_study verify
 ```
 
 The test of holding payments back was repeated in full as well, and all 15,400 rows matched. This takes

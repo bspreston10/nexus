@@ -1,16 +1,41 @@
 # Status
 
-**All thirteen phases are finished. Phases 1 to 5 and 7 to 13 are signed off, and Phase 6 is accepted as inconclusive.**
+**Phases 1 to 13 are finished. Phases 1 to 5 and 7 to 13 are signed off, and Phase 6 is accepted as
+inconclusive. Phase 17's test is finished and its full repeat is running.**
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), with its third test recorded as inconclusive,
 Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), and Phase 13, on settling bond trades
 ([plan](PLAN_SECURITIES.md)), all on 28 December 2026 (UTC). The owner
-approved a [plan for Phase 17](PLAN_CONTAGION.md), on failures and lost credit, on 29 December 2026. It is being built.
-Phases 14 to 16 are not planned.
+approved a [plan for Phase 17](PLAN_CONTAGION.md), on failures and lost credit, on 29 December 2026.
+Phases 14 to 16 and 18 to 20 are not planned or approved.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that
 phase. A version that adds Phases 10 to 13 was written on 28 December 2026, and the owner approved it on
-28 December 2026 (UTC). [RESULTS.md](RESULTS.md) remains the full record.
+28 December 2026 (UTC). It does not yet cover Phase 17.
+[RESULTS.md](RESULTS.md) remains the full record.
+
+## Phase 17
+
+When something breaks, does fast settlement contain it or spread it?
+[On the same kind of day as Phase 13](RESULTS.md#when-something-breaks-does-fast-settlement-contain-it), if credit stops, settling
+together every 2 minutes cuts the delay that follows by 79.4% (78.0 to 80.5), so settling one by one is fragile. If the largest
+dealer fails, 0.10% of the others' value goes unsettled (0.08 to 0.12), so the failure is contained. If both happen, one by one
+does 5.86 points more damage than settling once at the end of the day (4.76 to 6.90). That last finding reverses when dealers
+have a third of the money and bonds.
+
+| Gate 17 condition | Met? | Evidence |
+| --- | --- | --- |
+| The accounts are right | Yes | `tests/test_shocks.py`: hand-worked days for each event. On random days with shocks the books balance at every step, no bond is lost, and nothing moves to or from a failed dealer. Balances rebuild from the journal. 10,000 random sequences of requests match a separate model |
+| Shocks do only what they say | Yes | The same file: before the shock, days match the same day without one. Without a shock, they match Phase 13 exactly |
+| Settlement is right | Yes | The same file: a separate, simpler program gives the same trades, balances and loans on 600 random days with shocks |
+| Damage is measured right | Yes | The same file: hand-worked cases and a separate calculation |
+| Earlier phases are undisturbed | Yes | All 534 tests pass. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 41 of Phase 6's 8,200, 41 of Phase 7's 51,400, 23 of Phase 8's 15,400, 25 of Phase 9's, 73 and 79 from the two parts of Phase 10, 92 of Phase 11's, 100 of Phase 12's and 86 of Phase 13's were repeated and matched |
+| The finding is reproducible and reported | Not yet | `python -m study.shocks_study verify` is repeating all 13,200 rows from scratch. Reported in RESULTS.md and the README as provisional |
+
+Seventy-three faults were planted in copies of the new code. The tests catch 71, five of them only after a test was added. The other
+two were in code that did nothing, which was removed. One older test was changed, because its list of refusal reasons did not know
+the new one. The results were also recomputed from the saved rows by separate code with other random draws, and agreed. The
+test took about 65 minutes of the 8 hours allowed for it and its repeat.
 
 ## Phase 13
 

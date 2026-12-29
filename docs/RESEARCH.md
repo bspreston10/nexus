@@ -54,6 +54,23 @@ Also read on 28 December 2026, for [Phase 13](PLAN_SECURITIES.md), whose list of
 
 Relevant pages from the Bank for International Settlements and the Federal Reserve Bank of New York could not be opened.
 
+Read on 29 December 2026, for [Phase 17](PLAN_CONTAGION.md):
+
+| Source | Finding used here |
+| --- | --- |
+| [Capponi and Chang, 2026](https://www.federalreserve.gov/econres/feds/files/2025101r1pap.pdf), abstract and pp. 3–4 | In theory, faster settlement makes a crisis less likely but more severe, because it loses offsetting and needs more cash |
+| [European Central Bank Occasional Paper 183, 2017](https://www.ecb.europa.eu/pub/pdf/scpops/ecbop183.en.pdf), abstract | Even with collateral values down 70%, 80% to 90% of value would have settled |
+| [European Central Bank, 2025](https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf) | On 27 February 2025 payments were down for about 10 hours and securities settlement for about 8 |
+| [Deloitte for the Bank of England, 2015](https://www.bankofengland.co.uk/-/media/boe/files/report/2015/independent-review-of-rtgs-outage-on-20-october-2014.pdf) | The UK's payment system was down for about nine hours on 20 October 2014. Securities went on settling |
+| [Eisenbach and others, revised 2021](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr909.pdf), abstract | If any of the five most active US banks could not pay, 38% of the network would be affected on average |
+
+The simulation agrees with the second half of Capponi and Chang's theory for trades settled one by one: once credit is lost, the
+fastest way does more damage than the slowest, in the base case. Batches every 2 minutes escape it. Theirs is a theory of crises
+over time and this is one simulated day, so neither proves the other.
+
+Relevant papers from the International Monetary Fund, the Dutch central bank, the Reserve Bank of Australia and the Federal
+Reserve Bank of Kansas City could not be opened, nor the classic theory by Freixas and Parigi.
+
 Bech and Soramäki's own paper could not be opened. Its result is cited through Galbiati and
 Soramäki, and proved separately below.
 

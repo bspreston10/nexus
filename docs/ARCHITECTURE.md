@@ -50,6 +50,8 @@ economy ──▶ engine ──snapshot──▶ policy
 | `study.collateral_study` | Runs the tests of how fast collateral can move |
 | `study.securities` | Draws days of bond trades and runs one day one way |
 | `study.securities_study` | Runs the tests of settling bond trades one by one or together |
+| `study.shocks` | Stops credit, raises haircuts or fails dealers on a day of bond trades, and measures the damage |
+| `study.shocks_study` | Runs the tests of failures and lost credit |
 | `study.demo` | Runs one day of each kind and compares it with the saved test |
 | `study.chart` | Draws the chart in the README from the saved results |
 
@@ -138,6 +140,11 @@ Bond trades have a ledger of their own, which shares only the journal. A buyer a
 
 Any automatic loan or repayment is posted in the same record as the trades it is for. Nobody may end short of money or
 of any bond, and every loan must be backed by the borrower's bonds, less the haircut.
+
+Three things can go wrong, and each is recorded in the journal. If credit stops or the haircut changes, nothing moves:
+loans already made stand, even above the new limit, but may not grow. If a participant fails, its unsettled trades are
+cancelled by reversing what was posted when they were agreed. After that it can neither pay nor deliver. Its money, bonds
+and loan stay where they are.
 
 At cutoff an unpaid payment posts nothing. Its release entries remain as the residual claim.
 

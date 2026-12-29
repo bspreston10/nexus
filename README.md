@@ -61,6 +61,10 @@ results. The first run also downloads the packages.
 - **Settling bond trades one by one works only with credit.** Without it, settling them together every 2 minutes cut delay
   by 86.6% (86.1 to 87.1). With automatic credit from the central bank, that gain disappears. NEXUS added nothing. This
   assumes that dealers cover their positions during the day.
+- **If that credit stops, one by one breaks down and frequent batches do not.** Batches cut the delay that follows by 79.4%
+  (78.0 to 80.5). They also keep the failure of the largest dealer contained: 0.1% of the value between the others goes
+  unsettled. With both shocks at once, one by one did worse than settling at the end of the day, but better when
+  dealers had little money and few bonds of their own.
 
 [RESULTS.md](docs/RESULTS.md) has the full findings, costs and limits.
 
@@ -69,7 +73,8 @@ results. The first run also downloads the packages.
 - **The bar came first.** A win needed the whole 95% interval above 5%, and delay at the worst-served tenth of
   banks rising by no more than 2 points. Each test's plan was approved before it ran.
 - **Settings were chosen on separate days** from those used for the results.
-- **Every test was repeated in full** from its saved settings, and every row matched, on one machine.
+- **Every test was repeated in full** from its saved settings, and every row matched, on one machine. The repeat of the
+  newest, on failures and lost credit, is still running.
 - **The optimizer was checked** against every possible answer on 1,000 small queues.
 - **Bad results are reported,** including the inconclusive tests, and the explanation that a later test found wrong.
 
