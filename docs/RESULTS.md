@@ -918,8 +918,7 @@ The test of bond trades was repeated in full too. All 8,600 rows matched. This t
 uv run python -m study.securities_study verify
 ```
 
-The full repeat of the test of failures and lost credit is still running, so its results are provisional. It covers
-13,200 rows and takes about an hour:
+The test of failures and lost credit was repeated in full too. All 13,200 rows matched. This takes about an hour:
 
 ```bash
 uv run python -m study.shocks_study verify

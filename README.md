@@ -73,8 +73,7 @@ results. The first run also downloads the packages.
 - **The bar came first.** A win needed the whole 95% interval above 5%, and delay at the worst-served tenth of
   banks rising by no more than 2 points. Each test's plan was approved before it ran.
 - **Settings were chosen on separate days** from those used for the results.
-- **Every test was repeated in full** from its saved settings, and every row matched, on one machine. The repeat of the
-  newest, on failures and lost credit, is still running.
+- **Every test was repeated in full** from its saved settings, and every row matched, on one machine.
 - **The optimizer was checked** against every possible answer on 1,000 small queues.
 - **Bad results are reported,** including the inconclusive tests, and the explanation that a later test found wrong.
 

@@ -1,7 +1,7 @@
 # Status
 
-**Phases 1 to 13 are finished. Phases 1 to 5 and 7 to 13 are signed off, and Phase 6 is accepted as
-inconclusive. Phase 17's test is finished and its full repeat is running.**
+**Fourteen phases are finished: 1 to 13, and 17. Phases 1 to 5 and 7 to 13 are signed off, and Phase 6 is accepted as
+inconclusive. Phase 17 waits for the owner's sign-off.**
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), with its third test recorded as inconclusive,
 Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), and Phase 13, on settling bond trades
 ([plan](PLAN_SECURITIES.md)), all on 28 December 2026 (UTC). The owner
@@ -30,12 +30,12 @@ have a third of the money and bonds.
 | Settlement is right | Yes | The same file: a separate, simpler program gives the same trades, balances and loans on 600 random days with shocks |
 | Damage is measured right | Yes | The same file: hand-worked cases and a separate calculation |
 | Earlier phases are undisturbed | Yes | All 534 tests pass. 100 of V1's 10,000 rows, 30 of Phase 5's 600, 41 of Phase 6's 8,200, 41 of Phase 7's 51,400, 23 of Phase 8's 15,400, 25 of Phase 9's, 73 and 79 from the two parts of Phase 10, 92 of Phase 11's, 100 of Phase 12's and 86 of Phase 13's were repeated and matched |
-| The finding is reproducible and reported | Not yet | `python -m study.shocks_study verify` is repeating all 13,200 rows from scratch. Reported in RESULTS.md and the README as provisional |
+| The finding is reproducible and reported | Yes | `python -m study.shocks_study verify` repeated everything from scratch, and all 13,200 rows matched. Reported in RESULTS.md and the README |
 
 Seventy-three faults were planted in copies of the new code. The tests catch 71, five of them only after a test was added. The other
 two were in code that did nothing, which was removed. One older test was changed, because its list of refusal reasons did not know
 the new one. The results were also recomputed from the saved rows by separate code with other random draws, and agreed. The
-test took about 65 minutes of the 8 hours allowed for it and its repeat.
+test and its repeat took about 2 hours and 15 minutes, of the 8 hours allowed.
 
 ## Phase 13
 
