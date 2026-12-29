@@ -1,7 +1,7 @@
 # Plan: when something breaks, does fast settlement contain it or spread it?
 
-**Proposed as Phase 17. Not approved, and nothing is built.** The owner asked for this plan ahead of Phases 14 to 16,
-which stay unplanned. It builds on [Phase 13](PLAN_SECURITIES.md). **Settling together** means that a group of trades
+**Approved by the owner on 29 December 2026 as Phase 17, with the recommended choices.** Phases 14 to 16 stay
+unplanned. Choices made along the way are D-77 and later in [DECISIONS.md](DECISIONS.md). It builds on [Phase 13](PLAN_SECURITIES.md). **Settling together** means that a group of trades
 settles as one batch, so that what a dealer buys can pay for what it sells. **Automatic credit** means that the central
 bank lends a buyer what it is short of, backed by its bonds. **Knock-on damage** is value that fails to settle between
 the others, over and above the trades of whoever failed.
@@ -144,11 +144,11 @@ was 4.2 points, with an interval from −0.8 to 10.1.
 
 Faults are planted in copies of the new code, and the tests must catch each one, or the miss is shown to be harmless.
 
-## Choices for the owner
+## Choices the owner approved
 
-I recommend the first option in each row.
+The owner approved the recommended choice in each row.
 
-| Choice | Recommended | Alternative |
+| Choice | Approved | Alternative |
 | --- | --- | --- |
 | 1. Scope | One day, three questions: credit stops, a dealer fails, or both | Several days with chains of bankruptcies and forced sales, resting on balance sheets I would have to guess |
 | 2. How long credit is gone | The rest of the day in the tests, with shorter outages as variations | Two hours in the tests, which is milder |
