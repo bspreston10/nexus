@@ -80,7 +80,7 @@ def without(
         extra = []
         for t in trades:
             who = {t.buyer, t.seller} - set(failing)
-            if t.agreed_at > strike or len(who) != 1 or (dealer := who.pop()) >= m["dealers"]:
+            if len(who) != 1 or (dealer := who.pop()) >= m["dealers"]:
                 continue
             client = m["dealers"] + int(rng.integers(clients))
             sides = (dealer, client) if dealer == t.buyer else (client, dealer)
@@ -242,7 +242,7 @@ def run_cell(cell: Cell) -> dict[str, Any]:
         raise ValueError(f"only batches need a time between them: {cell.key}")
     times: Iterable[int] | None = range(0, day.cutoff + 1, cell.every) if cell.every else None
     if cell.policy == BACKUP:
-        times = {*(times or ()), *(t.ready_at for t in day.trades), *(e.time for e in events)}
+        times = {*(times or ()), *(t.ready_at for t in day.trades)}
         policy: Any = Backup(cell.every)
     else:
         policy = POLICIES[cell.policy]()

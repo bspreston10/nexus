@@ -728,12 +728,14 @@ def test_shocks_follow_the_cell() -> None:
 
 
 def test_keys_tell_every_cell_apart() -> None:
-    changes: list[dict[str, Any]] = [
-               {}, {"seed": 2}, {"day": 3}, {"policy": SIMPLE}, {"every": 5}, {"credit": True},
-               {"outage": 5}, {"haircut": 5}, {"group": "middle"}, {"fails": True},
-               {"replace": 5}, {"scarce": 5.0}]  # fmt: skip
-    cells = [Cell(**({"seed": 1, "day": 1, "policy": ONE} | c)) for c in changes]
-    assert len({c.key for c in cells}) == len(changes) == len(Cell.__slots__) + 1
+    first: dict[str, Any] = {"seed": 1, "day": 1, "policy": ONE}
+    changes: dict[str, Any] = {
+        "seed": 2, "day": 3, "policy": SIMPLE, "every": 5, "credit": True, "outage": 5,
+        "haircut": 5, "group": "middle", "fails": True, "replace": 5, "scarce": 5.0,
+    }  # fmt: skip
+    assert list(changes) == list(Cell.__slots__)
+    keys = {Cell(**(first | {name: value})).key for name, value in changes.items()}
+    assert len(keys | {Cell(**first).key}) == 12
 
 
 def test_without_a_shock_a_day_is_that_of_phase_13() -> None:
@@ -747,11 +749,44 @@ def test_without_a_shock_a_day_is_that_of_phase_13() -> None:
         assert ours["others_value"] < ours["value"]
 
 
+def test_a_cell_runs_the_day_it_describes(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Asked(Exception):
+        pass
+
+    def tell(*args: Any, **kwargs: Any) -> TradeRun:  # noqa: ANN401
+        raise Asked(args, kwargs)
+
+    def asked(**changes: Any) -> tuple[Any, Any]:  # noqa: ANN401
+        cell: dict[str, Any] = {"seed": 1, "day": DAY, "policy": ONE, "credit": True}
+        with pytest.raises(Asked) as found:
+            run_cell(Cell(**(cell | changes)))
+        args, kwargs = found.value.args
+        return args, kwargs
+
+    monkeypatch.setattr("study.shocks.run_trades", tell)
+    strike = strikes_at(1, DAY)
+    args, kwargs = asked(outage=1800, scarce=3.0)
+    assert args[0] == usual(1, DAY, 3.0).opening != usual(1, DAY, 1.0).opening
+    assert kwargs["shocks"] == [Terms(strike, None), Terms(strike + 1800, 350)]
+    assert (kwargs["haircut"], kwargs["stand_ins"]) == (350, {})
+    assert asked(credit=False)[1]["haircut"] is None
+    for wait in (-1, 0, 3600):
+        args, kwargs = asked(group="middle", fails=True, replace=wait, scarce=3.0)
+        want = without(1, DAY, 3.0, (9,), strike, None if wait < 0 else wait)
+        assert (args[0], args[1], kwargs["stand_ins"]) == (
+            want.day.opening, want.day.trades, want.stand_ins,
+        )  # fmt: skip
+        assert bool(kwargs["stand_ins"]) == (wait >= 0)
+    times = asked(policy=BACKUP, every=120)[0][2]
+    assert times == sorted(times)
+    assert set(times) == {*range(0, 36_001, 120), *(t.ready_at for t in usual(1, DAY, 1.0).trades)}
+
+
 def test_nothing_changes_before_the_strike(monkeypatch: pytest.MonkeyPatch) -> None:
     """Up to the strike the journals are the same record by record, but for what clients hold."""
     kept = []
 
-    def keep(*args: Any, **kwargs: Any) -> TradeRun:
+    def keep(*args: Any, **kwargs: Any) -> TradeRun:  # noqa: ANN401
         run = run_trades(*args, **kwargs)
         kept.append(run.ledger.journal)
         return run
