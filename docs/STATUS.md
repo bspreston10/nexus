@@ -1,11 +1,12 @@
 # Status
 
-**Fourteen phases are finished: 1 to 13, and 17. Phases 1 to 5 and 7 to 13 are signed off, and Phase 6 is accepted as
-inconclusive. Phase 17 waits for the owner's sign-off.**
+**Fourteen phases are finished: 1 to 13, and 17. All are signed off except Phase 6,
+which is accepted as inconclusive.**
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), with its third test recorded as inconclusive,
 Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), and Phase 13, on settling bond trades
 ([plan](PLAN_SECURITIES.md)), all on 28 December 2026 (UTC). The owner
-approved a [plan for Phase 17](PLAN_CONTAGION.md), on failures and lost credit, on 29 December 2026.
+approved a [plan for Phase 17](PLAN_CONTAGION.md), on failures and lost credit, on 29 December 2026,
+and signed off the phase the same day (UTC).
 Phases 14 to 16 and 18 to 20 are not planned or approved.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
