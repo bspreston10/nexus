@@ -1,5 +1,7 @@
 # Status
 
+**The project is complete.** The owner closed it on 29 December 2026.
+
 **Fourteen phases are finished: 1 to 13, and 17. All are signed off except Phase 6,
 which is accepted as inconclusive.**
 The owner signed off Phase 11, on intraday credit ([plan](PLAN_CREDIT.md)), with its third test recorded as inconclusive,
@@ -7,7 +9,7 @@ Phase 12, on how fast collateral can move ([plan](PLAN_COLLATERAL.md)), and Phas
 ([plan](PLAN_SECURITIES.md)), all on 28 December 2026 (UTC). The owner
 approved a [plan for Phase 17](PLAN_CONTAGION.md), on failures and lost credit, on 29 December 2026,
 and signed off the phase the same day (UTC).
-Phases 14 to 16 and 18 to 20 are not planned or approved.
+Phases 14 to 16 and 18 to 20 were never planned or approved, and will not be done.
 
 A short paper on the findings, for readers new to the project, is kept as a private document outside this
 repository. The owner approved it on 26 December 2026, and approved the version with Phase 9 along with that

@@ -869,6 +869,12 @@ This repeats the whole run, which takes about four hours on four cores:
 uv run python -m study verify evaluation
 ```
 
+Add `--every 100` to repeat only one day in every 100, in a few minutes. For the quick tests alone, in about six minutes:
+
+```bash
+uv run pytest -m "not gate"
+```
+
 The test of the simple rule was also repeated in full, and all 600 rows matched. This takes about 20
 minutes:
 
