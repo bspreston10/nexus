@@ -33,11 +33,11 @@ class TradeSnapshot:
 
     version: int
     time: int
-    money: np.ndarray  # by participant, less anything borrowed
+    money: np.ndarray  # by participant, less anything borrowed. No loan above its limit may grow
     bonds: np.ndarray  # by participant and bond, at market value
     queue: tuple[Trade, ...]
     fresh: int
-    haircut: int | None  # in basis points. None if there is no automatic credit
+    haircut: int | None  # in basis points. None if no new automatic credit is given
 
 
 class TradePolicy(Protocol):
@@ -47,7 +47,8 @@ class TradePolicy(Protocol):
 
 
 def room(money: np.ndarray, bonds: np.ndarray, haircut: int | None) -> np.ndarray:
-    """What each participant could still pay, times 10,000. Negative if it is short.
+    """What each participant could still pay, times 10,000. Negative if it is short, or if it
+    owes more than it could borrow now.
 
     With automatic credit, all of a participant's bonds back what it borrows, less the haircut.
     """

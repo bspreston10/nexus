@@ -6,6 +6,7 @@ batch at once, so that what a participant buys can pay for, or deliver, what it 
 
 from collections import defaultdict
 from collections.abc import Sequence
+from dataclasses import replace
 
 import numpy as np
 from ortools.sat.python import cp_model
@@ -74,7 +75,8 @@ class Together:
 
 def by_rule(snapshot: TradeSnapshot) -> list[bool]:
     queue, each = snapshot.queue, cost(snapshot.haircut)
-    left = room(snapshot.money, snapshot.bonds, snapshot.haircut)
+    # Whoever owes more than it could borrow now may do anything that adds nothing to its loan.
+    left = np.maximum(room(snapshot.money, snapshot.bonds, snapshot.haircut), 0)
     bonds = snapshot.bonds.copy()
     buys: defaultdict[int, set[int]] = defaultdict(set)
     sells: defaultdict[tuple[int, int], set[int]] = defaultdict(set)
@@ -125,6 +127,25 @@ def by_rule(snapshot: TradeSnapshot) -> list[bool]:
                 break
     out = set(dropped)
     return [k not in out for k in range(len(queue))]
+
+
+class Backup:
+    """One by one while there is automatic credit. Without it, batches at regular times."""
+
+    policy_id = "backup"
+
+    def __init__(self, every: int) -> None:
+        self.every = every
+        self.alone, self.batches = OneByOne(), Together()
+
+    def propose(self, snapshot: TradeSnapshot) -> Proposal:
+        if snapshot.haircut is not None:
+            found = self.alone.propose(snapshot)
+        elif snapshot.time % self.every == 0:
+            found = self.batches.propose(snapshot)
+        else:
+            return Proposal(snapshot.version, self.policy_id, (), Mode.SIMULTANEOUS)
+        return replace(found, policy_id=self.policy_id)
 
 
 class NexusTrades:
@@ -190,7 +211,7 @@ class NexusTrades:
         if self.work_limit <= 0 or sum(objective) > LARGEST_TOTAL:
             return None, float(sum(objective)), False, 0.0
         queue, each = snapshot.queue, cost(snapshot.haircut)
-        left = room(snapshot.money, snapshot.bonds, snapshot.haircut).tolist()
+        left = np.maximum(room(snapshot.money, snapshot.bonds, snapshot.haircut), 0).tolist()
         model = cp_model.CpModel()
         take = [model.new_bool_var("") for _ in queue]
         money: defaultdict[int, list[tuple[int, int]]] = defaultdict(list)
@@ -241,7 +262,9 @@ def payable(snapshot: TradeSnapshot, chosen: Sequence[bool]) -> bool:
             money[t.seller] += t.amount
             bonds[t.buyer, t.bond] += t.amount
             bonds[t.seller, t.bond] -= t.amount
-    enough: bool = bonds.min() >= 0 and np.min(room(money, bonds, snapshot.haircut)) >= 0
+    before = np.minimum(room(snapshot.money, snapshot.bonds, snapshot.haircut), 0)
+    after = room(money, bonds, snapshot.haircut)
+    enough: bool = bonds.min() >= 0 and np.min(after - before) >= 0
     return bool(enough)
 
 

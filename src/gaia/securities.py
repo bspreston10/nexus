@@ -4,10 +4,13 @@ It works like `gaia.ledger`: every request returns a `Receipt`, a rejected one c
 the state is the journal applied in order. Participants hold money at the central bank and bonds at
 a depository. With automatic credit, the central bank lends whatever a participant is short of
 when a trade settles, backed by its bonds, and is repaid from the first money that comes in.
+
+The terms of that credit can change during the day, and participants can fail. A loan that is above
+the limit after a change stands, but may not grow.
 """
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -50,7 +53,8 @@ class SecuritiesLedger:
         if haircut is not None and not 0 <= haircut < WHOLE:
             raise ValueError("a haircut must be below 100%")
         self.opening, self.policy_id, self.cutoff = opening, policy_id, cutoff
-        self.haircut = haircut
+        self.haircut = self.first_haircut = haircut
+        self.failed: set[int] = set()
         self.trades: dict[str, Trade] = {}
         self.state = State()
         self._journal: list[Record] = []
@@ -78,6 +82,8 @@ class SecuritiesLedger:
             return self._reject(Reason.INVALID)
         if t.trade_id in self.trades:
             return self._reject(Reason.DUPLICATE)
+        if self.failed & {t.buyer, t.seller}:
+            return self._reject(Reason.FAILED)
         self._append(t.agreed_at, Kind.TRADE, _agreed_lines(t), ((t.trade_id, Status.RECOGNIZED),))
         self.trades[t.trade_id] = t
         return Receipt(self.version)
@@ -93,6 +99,47 @@ class SecuritiesLedger:
         self._append(time, Kind.RELEASE, (), ((trade_id, Status.ELIGIBLE),))
         self._queue[trade_id] = self.trades[trade_id]
         self._fresh += 1
+        return Receipt(self.version)
+
+    def set_terms(self, time: int, haircut: int | None) -> Receipt:
+        """From now on credit is given at this haircut, or not at all. It is never easier to get
+        than at the opening.
+        """
+        if self._closed_at(time):
+            return self._reject(Reason.CLOSED)
+        first = self.first_haircut
+        if haircut is not None and (first is None or not first <= haircut < WHOLE):
+            return self._reject(Reason.INVALID)
+        named = "none" if haircut is None else str(haircut)
+        self._append(time, Kind.TERMS, (Line(Account(CENTRAL_BANK, "terms", named), 0),))
+        self.haircut = haircut
+        self._fresh = len(self._queue)
+        return Receipt(self.version)
+
+    def fail(self, time: int, who: int) -> Receipt:
+        """The participant neither pays nor delivers from now on. Its unsettled trades are
+        cancelled. Its money, bonds and any loan stay where they are.
+        """
+        if self._closed_at(time):
+            return self._reject(Reason.CLOSED)
+        if who not in range(len(self.opening.money)):
+            return self._reject(Reason.UNKNOWN)
+        if who in self.failed:
+            return self._reject(Reason.DUPLICATE)
+        lost = [
+            self.trades[i]
+            for i, status in self.state.status.items()
+            if status in (Status.RECOGNIZED, Status.ELIGIBLE)
+            and who in (self.trades[i].buyer, self.trades[i].seller)
+        ]
+        lines = [Line(Account(participant(who), "failed"), 0)]
+        lines += [Line(account, -amount) for t in lost for account, amount in _agreed_lines(t)]
+        cancelled = tuple((t.trade_id, Status.CANCELLED) for t in lost)
+        self._append(time, Kind.FAILURE, tuple(lines), cancelled)
+        for t in lost:
+            self._queue.pop(t.trade_id, None)
+        self.failed.add(who)
+        self._fresh = len(self._queue)
         return Receipt(self.version)
 
     def snapshot(self, time: int) -> TradeSnapshot:
@@ -153,27 +200,30 @@ class SecuritiesLedger:
         held: dict[int, int] = {}  # all bonds of a participant
         bonds: dict[tuple[int, int], int] = {}
         for step in steps:
+            before: dict[int, int] = {}
             for t in step:
                 for who, sign in ((t.buyer, 1), (t.seller, -1)):
                     if who not in money:
                         money[who] = int(self._money[who])
                         held[who] = int(self._bonds[who].sum())
+                    if who not in before:
+                        before[who] = min(0, self._room(money[who], held[who]))
                     key = who, t.bond
                     if key not in bonds:
                         bonds[key] = int(self._bonds[key])
                     money[who] -= sign * t.amount
                     held[who] += sign * t.amount
                     bonds[key] += sign * t.amount
-            touched = {who for t in step for who in (t.buyer, t.seller)}
             if any(bonds[t.seller, t.bond] < 0 for t in step):
                 return Reason.UNFUNDED
-            for who in touched:
-                if self.haircut is None:
-                    if money[who] < 0:
-                        return Reason.UNFUNDED
-                elif money[who] * WHOLE + held[who] * (WHOLE - self.haircut) < 0:
-                    return Reason.UNBACKED
+            if any(self._room(money[who], held[who]) < least for who, least in before.items()):
+                return Reason.UNFUNDED if self.haircut is None else Reason.UNBACKED
         return None
+
+    def _room(self, money: int, held: int) -> int:
+        """What a participant could still pay, times 10,000. Negative if it owes too much."""
+        lent = 0 if self.haircut is None else held * (WHOLE - self.haircut)
+        return money * WHOLE + lent
 
     def _settle(self, time: int, step: Sequence[Trade]) -> None:
         lines = [line for t in step for line in _settlement_lines(t)]
@@ -313,7 +363,9 @@ class SecuritiesAuditError(Exception):
 
 
 def audit(state: State, opening: Holdings, trades: dict[str, Trade], haircut: int | None) -> None:
-    """Raise `SecuritiesAuditError` naming the first broken invariant."""
+    """Raise `SecuritiesAuditError` naming the first broken invariant. `haircut` is the opening one,
+    which every loan must meet all day.
+    """
 
     def require(ok: bool, what: str) -> None:
         if not ok:
@@ -359,7 +411,7 @@ def audit(state: State, opening: Holdings, trades: dict[str, Trade], haircut: in
 
     unsettled: defaultdict[tuple[str, str], int] = defaultdict(int)
     for trade_id, status in state.status.items():
-        if status not in (Status.SETTLED, Status.FINAL):
+        if status not in (Status.SETTLED, Status.FINAL, Status.CANCELLED):
             t = trades[trade_id]
             unsettled[participant(t.buyer), participant(t.seller)] += t.amount
     booked = {
@@ -371,6 +423,20 @@ def audit(state: State, opening: Holdings, trades: dict[str, Trade], haircut: in
 
 
 # Running a day
+
+
+@dataclass(frozen=True, slots=True)
+class Failure:
+    time: int
+    who: int
+
+
+@dataclass(frozen=True, slots=True)
+class Terms:
+    """Credit is given at this haircut from now on, or not at all."""
+
+    time: int
+    haircut: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -388,25 +454,46 @@ def run_trades(
     *,
     haircut: int | None = None,
     audit_every_step: bool = True,
+    shocks: Sequence[Failure | Terms] = (),
+    stand_ins: Mapping[str, str] | None = None,
 ) -> TradeRun:
-    """At any instant trades are agreed, then become ready, then the policy decides.
+    """At any instant trades are agreed, then become ready, then shocks strike, then the policy
+    decides.
 
-    Without `decision_times`, the policy decides whenever trades have become ready. A trade that is
-    not ready by the cutoff never settles. The books are always audited once at the end.
+    Without `decision_times`, the policy decides whenever trades have become ready, and after a
+    shock. A trade that is not ready by the cutoff never settles. The books are always audited once
+    at the end. `stand_ins` names, for some trades, the one that each replaces: it is agreed only if
+    that one was cancelled.
     """
+    originals = stand_ins or {}
     ledger = SecuritiesLedger(opening, policy.policy_id, cutoff, haircut)
     ready = [t for t in trades if t.ready_at <= cutoff]
-    times = {t.ready_at for t in ready} if decision_times is None else set(decision_times)
+    if decision_times is None:
+        times = {t.ready_at for t in ready} | {shock.time for shock in shocks}
+    else:
+        times = set(decision_times)
     events = [(t.agreed_at, 0, t.trade_id) for t in trades]
     events += [(t.ready_at, 1, t.trade_id) for t in ready]
-    events += [(time, 2, "") for time in times]
+    events += [(shock.time, 2, str(k)) for k, shock in enumerate(shocks)]
+    events += [(time, 3, "") for time in times]
     by_id = {t.trade_id: t for t in trades}
     proposals = []
+    status = ledger.state.status
     for time, step, trade_id in sorted(events):
         if step == 0:
+            if trade_id in originals and status[originals[trade_id]] is not Status.CANCELLED:
+                continue
             receipt = ledger.agree(by_id[trade_id])
         elif step == 1:
+            if status.get(trade_id, Status.CANCELLED) is Status.CANCELLED:
+                continue
             receipt = ledger.ready(time, trade_id)
+        elif step == 2:
+            shock = shocks[int(trade_id)]
+            if isinstance(shock, Failure):
+                receipt = ledger.fail(time, shock.who)
+            else:
+                receipt = ledger.set_terms(time, shock.haircut)
         else:
             proposal = policy.propose(ledger.snapshot(time))
             ledger.seen()

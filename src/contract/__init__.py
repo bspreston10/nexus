@@ -68,6 +68,7 @@ class Reason(StrEnum):
     UNFUNDED = "unfunded"
     OVER_LIMIT = "over_limit"
     UNBACKED = "unbacked"
+    FAILED = "failed"
 
 
 @dataclass(frozen=True, slots=True)

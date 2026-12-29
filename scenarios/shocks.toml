@@ -1,0 +1,21 @@
+# When something breaks. Plan: docs/PLAN_CONTAGION.md. The market is that of scenarios/securities.toml.
+
+[settings]
+earliest = 3600         # the shock strikes at a random second between these two
+latest = 28800
+often = 120             # seconds between batches, in the tests
+seldom = 3600
+last = 36000            # one batch, at the close
+
+[variations]
+outages = [1800, 3600, 7200]    # seconds until credit comes back
+haircuts = [2000, 5000]         # basis points, from 350
+replace_after = [0, 3600]       # seconds until dealers replace the trades they lost
+scarce = [0.333333, 3.0]        # dealers' own money and bonds, multiplied by each of these
+falls = [2, 5, 10]              # per cent by which prices then fall
+
+[development]  # never used in a result
+seed = 1
+first_day = 18000
+days = 20
+few_days = 10                   # the first of them, for the variations

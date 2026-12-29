@@ -50,6 +50,8 @@ class Kind(StrEnum):
     TAKE_BACK = "take_back"
     DELIVERY = "delivery"
     TRADE = "trade"
+    TERMS = "terms"
+    FAILURE = "failure"
 
 
 class Status(StrEnum):
@@ -58,15 +60,17 @@ class Status(StrEnum):
     SETTLED = "settled"
     FINAL = "final"
     RESIDUAL = "residual"
+    CANCELLED = "cancelled"
 
 
 ALLOWED: dict[Status | None, frozenset[Status]] = {
     None: frozenset({Status.RECOGNIZED}),
-    Status.RECOGNIZED: frozenset({Status.ELIGIBLE, Status.RESIDUAL}),
-    Status.ELIGIBLE: frozenset({Status.SETTLED, Status.RESIDUAL}),
+    Status.RECOGNIZED: frozenset({Status.ELIGIBLE, Status.RESIDUAL, Status.CANCELLED}),
+    Status.ELIGIBLE: frozenset({Status.SETTLED, Status.RESIDUAL, Status.CANCELLED}),
     Status.SETTLED: frozenset({Status.FINAL}),
     Status.FINAL: frozenset(),
     Status.RESIDUAL: frozenset(),
+    Status.CANCELLED: frozenset(),
 }
 
 

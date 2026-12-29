@@ -415,7 +415,7 @@ def test_hostile_requests_keep_the_books() -> None:
         run_sequence(random.Random(seed), tally)
     for mode in Mode:
         reasons = {k.split(": ")[1] for k in tally if k.startswith(f"commit {mode}")}
-        assert reasons == {"accepted", *Reason} - {Reason.INVALID, Reason.OVER_LIMIT}
+        assert reasons == {"accepted", *Reason} - {Reason.INVALID, Reason.OVER_LIMIT, Reason.FAILED}
         assert tally[f"commit {mode}: accepted"] > 200
 
 
