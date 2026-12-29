@@ -374,8 +374,9 @@ def test_gate_1(shard: int, extra: str) -> None:
     print(f"\nshard {shard}: {size} sequences, {sum(tally.values())} events, {dict(tally)}")
     # The run proves little unless every outcome actually occurred.
     seen = {key.split(": ")[1] for key in tally}
-    # Nobody tries to borrow without credit, and nothing needs backing without bonds.
-    never = {Reason.OVER_LIMIT} if not credit else set()
+    # Nobody tries to borrow without credit, and nothing needs backing without bonds. Banks do not
+    # fail in this ledger, only in the one for bond trades.
+    never = {Reason.FAILED} | ({Reason.OVER_LIMIT} if not credit else set())
     never |= {Reason.UNBACKED} if not bonds else set()
     assert seen == {"accepted", *Reason} - never
     if credit:
